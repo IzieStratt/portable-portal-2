@@ -54,6 +54,7 @@ INLINE_ON_PS3 CThread::~CThread()
 		}
 	}
 #if defined(POSIX) || defined( _PS3 )
+	ThreadMemoryBarrier();
 	if ( m_threadZombieId )
 	{
 		// just clean up zombie threads immediately (the destructor is fired from the hosting thread)
@@ -75,7 +76,7 @@ INLINE_ON_PS3 const char *CThread::GetName()
 #elif defined( _PS3 )
 		snprintf( m_szName, sizeof(m_szName) - 1, "Thread(%p)", this );
 #elif defined( POSIX )
-		_snprintf( m_szName, sizeof(m_szName) - 1, "Thread(%p/0x%x)", this, (uint)m_threadId );
+		_snprintf( m_szName, sizeof(m_szName) - 1, "Thread(%p/0x%x)", this, (uint)(uintptr_t)m_threadId );
 #endif
 		m_szName[sizeof(m_szName) - 1] = 0;
 	}
@@ -250,7 +251,11 @@ INLINE_ON_PS3 bool CThread::Join( unsigned timeout )
 #ifdef _WIN32
 	if ( m_hThread )
 #elif defined(POSIX)
-	if ( m_threadId || m_threadZombieId )
+	ThreadHandle_t hThread = (ThreadHandle_t)m_threadId;
+	ThreadMemoryBarrier();
+	if ( !hThread )
+		hThread = (ThreadHandle_t)m_threadZombieId;
+	if ( hThread )
 #endif
 	{
 		AssertMsg(GetCurrentCThread() != this, _T("Thread cannot be joined with self"));
@@ -258,7 +263,7 @@ INLINE_ON_PS3 bool CThread::Join( unsigned timeout )
 #ifdef _WIN32
 		return ThreadJoin( (ThreadHandle_t)m_hThread, timeout );
 #elif defined(POSIX)
-		bool ret = ThreadJoin(  (ThreadHandle_t)(m_threadId ? m_threadId : m_threadZombieId), timeout );
+		bool ret = ThreadJoin( hThread, timeout );
 		m_threadZombieId = 0;
 		return ret;
 #endif
@@ -603,6 +608,7 @@ INLINE_ON_PS3 void* CThread::ThreadProc(LPVOID pv)
 	pThread->m_threadId = 0;
 #elif defined(POSIX)
 	pThread->m_threadZombieId = pThread->m_threadId;
+	ThreadMemoryBarrier(); // pairs with Join and the destructor, which must not find both ids clear
 	pThread->m_threadId = 0;
 #else
 #error
@@ -620,7 +626,7 @@ INLINE_ON_PS3 void* CThread::ThreadProc(LPVOID pv)
 #endif
 
 #if defined( POSIX )|| defined( _PS3 )
-	return (void*)pInit->pThread->m_result;
+	return (void*)(intp)pInit->pThread->m_result;
 #else
 	return pInit->pThread->m_result;
 #endif

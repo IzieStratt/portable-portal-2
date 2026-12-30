@@ -27,13 +27,16 @@ static void InitializeCharacterSets()
 }
 
 
-const char* ParseFile( const char* pFileBytes, char* pToken, bool* pWasQuoted, characterset_t *pCharSet )
+const char* ParseFile( const char* pFileBytes, char* pTokenOut, int nMaxTokenLen, bool* pWasQuoted, characterset_t *pCharSet )
 {
 	if (pWasQuoted)
 		*pWasQuoted = false;
 
 	if (!pFileBytes)
-		return 0;
+		return NULL;
+
+	if (nMaxTokenLen <= 1)
+		return NULL;
 
 	InitializeCharacterSets();
 
@@ -43,15 +46,15 @@ const char* ParseFile( const char* pFileBytes, char* pToken, bool* pWasQuoted, c
 	
 	int c;
 	int len = 0;
-	pToken[0] = 0;
-	
+	pTokenOut[0] = 0;
+
 // skip whitespace
 skipwhite:
 
 	while ( (c = *pFileBytes) <= ' ')
 	{
 		if (c == 0)
-			return 0;                    // end of file;
+			return NULL;                    // end of file;
 		pFileBytes++;
 	}
 	
@@ -96,36 +99,49 @@ skipwhite:
 			c = *pFileBytes++;
 			if (c=='\"' || !c)
 			{
-				pToken[len] = 0;
+				pTokenOut[len] = 0;
 				return pFileBytes;
 			}
-			pToken[len] = c;
+			pTokenOut[len] = c;
 			len++;
+			if ( len == nMaxTokenLen - 1 )
+			{
+				pTokenOut[len] = 0;
+				return pFileBytes;
+			}
 		}
 	}
 
 // parse single characters
 	if ( IN_CHARACTERSET( breaks, c ) )
 	{
-		pToken[len] = c;
+		pTokenOut[len] = c;
 		len++;
-		pToken[len] = 0;
+		pTokenOut[len] = 0;
 		return pFileBytes+1;
 	}
 
 // parse a regular word
-	do
+	while (1)
 	{
-		pToken[len] = c;
+		pTokenOut[len] = c;
 		pFileBytes++;
 		len++;
-		c = *pFileBytes;
-		if ( IN_CHARACTERSET( breaks, c ) )
+		if ( len == nMaxTokenLen - 1 )
 			break;
-	} while (c>32);
-	
-	pToken[len] = 0;
+		c = *pFileBytes;
+		if ( IN_CHARACTERSET( breaks, c ) || c <= 32 )
+			break;
+	}
+
+	pTokenOut[len] = 0;
 	return pFileBytes;
+}
+
+
+const char* ParseFile( const char* pFileBytes, char* pToken, bool* pWasQuoted, characterset_t *pCharSet )
+{
+	return ParseFile( pFileBytes, pToken, INT_MAX, pWasQuoted, pCharSet );
 }
 
 

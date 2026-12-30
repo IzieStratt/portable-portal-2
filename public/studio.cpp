@@ -830,10 +830,12 @@ const studiohdr_t *CStudioHdr::GroupStudioHdr( int i )
 		if ( *m_pFrameUnlockCounter != m_nFrameUnlockCounter ) // i.e., this thread got the mutex
 		{
 			memset( m_pStudioHdrCache.Base(), 0, m_pStudioHdrCache.Count() * sizeof(studiohdr_t *) );
+			ThreadMemoryBarrier();
 			m_nFrameUnlockCounter = *m_pFrameUnlockCounter;
 		}
 		m_FrameUnlockCounterMutex.Unlock();
 	}
+	ThreadMemoryBarrier(); // a current counter means the cache is cleared
 
 	if ( !m_pStudioHdrCache.IsValidIndex( i ) )
 	{

@@ -55,6 +55,19 @@
 #define PLATFORM_PPC 1
 #endif
 
+#if defined( __aarch64__ ) || defined( __arm__ )
+#define PLATFORM_ARM 1
+#endif
+
+// valve's 32-bit mac code, which sdl and freetype replace
+#if defined( OSX ) && !defined( USE_SDL )
+#define PLATFORM_COCOA 1
+#endif
+
+#if defined( LINUX ) || ( defined( OSX ) && !defined( PLATFORM_COCOA ) )
+#define PLATFORM_FREETYPE 1
+#endif
+
 
 #ifdef COMPILER_MSVC
 #pragma once
@@ -105,10 +118,11 @@
 	#include <memory.h>
 	#include <limits.h>
 	#include <float.h>
-	#include <stdlib.h>
+	#include <cstdlib>
 	#include <string.h>
-#ifdef OSX
+#if defined( OSX ) || defined( LINUX )
 	#include <signal.h>
+	#include <time.h>
 #endif
 
 #endif
@@ -295,7 +309,11 @@
 	#elif defined ( OSX )
 		#define IsPlatformLinux() 0
 		#define IsPlatformOSX() 1
+	#ifdef PLATFORM_COCOA
 		#define IsOSXOpenGL() 1
+	#else
+		#define IsOSXOpenGL() 0
+	#endif
 		#define PLATFORM_OSX 1
 	    #define PLATFORM_OPENGL 1
 	#else
@@ -585,12 +603,12 @@ typedef void * HINSTANCE;
 
 #define  INT8_MAX			SCHAR_MAX
 #define  INT16_MAX			SHRT_MAX
-#define  INT32_MAX			LONG_MAX
+#define  INT32_MAX			INT_MAX
 #define  INT64_MAX			(((int64)~0) >> 1)
 
 #define  INT8_MIN			SCHAR_MIN
 #define  INT16_MIN			SHRT_MIN
-#define  INT32_MIN			LONG_MIN
+#define  INT32_MIN			INT_MIN
 #define  INT64_MIN			(((int64)1) << 63)
 
 #define  UINT8_MAX			((uint8)~0)
@@ -966,6 +984,8 @@ typedef void * HINSTANCE;
 #elif COMPILER_GCC
 	#if defined( _PS3 )
 		#define DebuggerBreak() {  __asm volatile ("tw 31,1,1"); } 
+	#elif defined( PLATFORM_ARM )
+		#define DebuggerBreak()  if ( Plat_IsInDebugSession() ) __builtin_debugtrap(); else { raise(SIGTRAP); }
 	#elif defined( OSX )
 		#define DebuggerBreak()  if ( Plat_IsInDebugSession() ) __asm ( "int $3" ); else { raise(SIGTRAP); }
 	#elif defined( PLATFORM_CYGWIN ) || defined( PLATFORM_POSIX )
@@ -1061,7 +1081,7 @@ PLATFORM_INTERFACE void Plat_MessageBox( const char *pTitle, const tchar *pMessa
 #define _stat stat
 #define _O_RDONLY O_RDONLY
 #define _stricmp strcasecmp
-#define _finite finite
+#define _finite isfinite
 #define _unlink unlink
 #define _putenv putenv
 #define _chdir chdir
@@ -1086,7 +1106,9 @@ PLATFORM_INTERFACE void Plat_MessageBox( const char *pTitle, const tchar *pMessa
 #define _wtoi(arg) wcstol(arg, NULL, 10)
 #define _wtoi64(arg) wcstoll(arg, NULL, 10)
 
-#ifndef _PS3
+#ifdef PLATFORM_64BITS
+typedef void *HMODULE;
+#else
 typedef uint32 HMODULE;
 #endif
 typedef void *HANDLE;
@@ -1190,7 +1212,7 @@ typedef int socklen_t;
 // Works for PS3 
 	inline void SetupFPUControlWord()
 	{
-#ifdef _PS3
+#if defined(_PS3) || defined( PLATFORM_ARM )
 // TODO: PS3 compiler spits out the following errors:
 // C:/tmp/ccIN0aaa.s: Assembler messages:
 // C:/tmp/ccIN0aaa.s(80): Error: Unrecognized opcode: `fnstcw'
@@ -1209,7 +1231,7 @@ typedef int socklen_t;
 // Works for PS3 
 	inline void SetupFPUControlWord()
 	{
-#ifdef _PS3
+#if defined(_PS3) || defined( PLATFORM_ARM )
 // TODO: PS3 compiler spits out the following errors:
 // C:/tmp/ccIN0aaa.s: Assembler messages:
 // C:/tmp/ccIN0aaa.s(80): Error: Unrecognized opcode: `fnstcw'
@@ -1546,6 +1568,15 @@ inline uint64 Plat_Rdtsc()
 	uint32 lo, hi;
 	__asm__ __volatile__ ( "rdtsc" : "=a" (lo), "=d" (hi));
 	return ( ( ( uint64 )hi ) << 32 ) | lo;
+#elif defined( __aarch64__ )
+	uint64 val;
+	__asm__ __volatile__ ( "mrs %0, cntvct_el0" : "=r" (val) );
+	return val;
+#elif defined( __arm__ )
+	// ARMv7 does not guarantee user access to a cycle or timer register
+	struct timespec now;
+	clock_gettime( CLOCK_MONOTONIC, &now );
+	return ( uint64 )now.tv_sec * 1000000000 + now.tv_nsec;
 #else
 #error
 #endif

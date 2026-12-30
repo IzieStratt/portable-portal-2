@@ -306,6 +306,7 @@ public:
 	virtual void			VCollideFreeUserData( vcollide_t *pVCollide ) = 0;
 	virtual void			VCollideCheck( vcollide_t *pVCollide, const char *pName ) = 0;
 	virtual bool			TraceBoxAA( const Ray_t &ray, const CPhysCollide *pCollide, trace_t *ptr ) = 0;
+	virtual void			DuplicateAndScale( vcollide_t *pOut, const vcollide_t *pIn, float flScale ) = 0;
 };
 
 
@@ -961,6 +962,9 @@ struct surfaceaudioparams_t
 	float			hardThreshold;	// surface hardness > this causes "hard" impacts, < this causes "soft" impacts
 	float			hardVelocityThreshold;	// collision velocity > this causes "hard" impacts, < this causes "soft" impacts
 									// NOTE: Hard impacts must meet both hardnessFactor AND velocity thresholds
+	float			highPitchOcclusion;
+	float			midPitchOcclusion;
+	float			lowPitchOcclusion;
 };
 
 struct surfacesoundnames_t
@@ -1008,11 +1012,15 @@ struct surfacegameprops_t
 // game movement data
 	float			maxSpeedFactor;			// Modulates player max speed when walking on this surface
 	float			jumpFactor;				// Indicates how much higher the player should jump when on the surface
+	float			penetrationModifier;
+	float			damagemodifier;
 // Game-specific data
 	unsigned short	material;
 	// Indicates whether or not the player is on a ladder.
 	unsigned char	climbable;
 	unsigned char	pad;
+	bool			hidetargetid;
+	float			damageLossPercentPerPenetration;
 };
 
 //-----------------------------------------------------------------------------

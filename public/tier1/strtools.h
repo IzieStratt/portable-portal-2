@@ -358,6 +358,9 @@ void V_SetExtension( char *path, const char *extension, int pathStringLength );
 void V_StripFilename( char *path );
 // Remove the final directory from the path
 bool V_StripLastDir( char *dirName, int maxlen );
+
+// copies the text before the separator and returns the text after it
+const char *nexttoken( char *token, size_t nMaxTokenLen, const char *str, char sep );
 // Returns a pointer to the unqualified file name (no path) of a file name
 const char * V_UnqualifiedFileName( const char * in );
 // Given a path and a filename, composes "path\filename", inserting the (OS correct) separator if necessary

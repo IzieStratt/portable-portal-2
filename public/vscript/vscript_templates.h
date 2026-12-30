@@ -76,9 +76,9 @@ template <typename FUNCPTR_TYPE>
 inline ScriptFunctionBindingStorageType_t ScriptConvertFreeFuncPtrToVoid( FUNCPTR_TYPE pFunc )
 {
 #if defined(_PS3) || defined(POSIX)
-	COMPILE_TIME_ASSERT( sizeof( FUNCPTR_TYPE ) == 4 + 4 || sizeof( FUNCPTR_TYPE ) == 4 );
+	COMPILE_TIME_ASSERT( sizeof( FUNCPTR_TYPE ) == 2 * sizeof(void*) || sizeof( FUNCPTR_TYPE ) == sizeof(void*) );
 	
-	if ( sizeof( FUNCPTR_TYPE ) == 4 )
+	if ( sizeof( FUNCPTR_TYPE ) == sizeof(void*) )
 	{
 		union FuncPtrConvertMI
 		{
@@ -98,7 +98,7 @@ inline ScriptFunctionBindingStorageType_t ScriptConvertFreeFuncPtrToVoid( FUNCPT
 			struct
 			{
 				ScriptFunctionBindingStorageType_t stype;
-				int32 iToc;
+				intp iToc;
 			} fn8;
 		};
 
@@ -107,6 +107,14 @@ inline ScriptFunctionBindingStorageType_t ScriptConvertFreeFuncPtrToVoid( FUNCPT
 		convert.pFunc = pFunc;
 		if ( !convert.fn8.iToc )
 			return convert.fn8.stype;
+#ifdef PLATFORM_ARM
+		// bit 0 of iToc marks a virtual function and stype is then a small, even vtable offset
+		if ( convert.fn8.iToc & 1 )
+		{
+			uintptr_t encoded = ( (uintptr_t)convert.fn8.iToc << ( sizeof( uintptr_t ) * 4 ) ) | (uintptr_t)convert.fn8.stype | 1;
+			return (ScriptFunctionBindingStorageType_t)encoded;
+		}
+#endif
 		
 		Assert( 0 );
 		DebuggerBreak();
@@ -121,9 +129,9 @@ template <typename FUNCPTR_TYPE>
 inline FUNCPTR_TYPE ScriptConvertFreeFuncPtrFromVoid( ScriptFunctionBindingStorageType_t p )
 {
 #if defined(_PS3) || defined(POSIX)
-	COMPILE_TIME_ASSERT( sizeof( FUNCPTR_TYPE ) == 4 + 4 || sizeof( FUNCPTR_TYPE ) == 4 );
+	COMPILE_TIME_ASSERT( sizeof( FUNCPTR_TYPE ) == 2 * sizeof(void*) || sizeof( FUNCPTR_TYPE ) == sizeof(void*) );
 
-	if ( sizeof( FUNCPTR_TYPE ) == 4 )
+	if ( sizeof( FUNCPTR_TYPE ) == sizeof(void*) )
 	{
 		union FuncPtrConvertMI
 		{
@@ -144,12 +152,21 @@ inline FUNCPTR_TYPE ScriptConvertFreeFuncPtrFromVoid( ScriptFunctionBindingStora
 			struct
 			{
 				ScriptFunctionBindingStorageType_t stype;
-				int32 iToc;
+				intp iToc;
 			} fn8;
 		};
 
 		FuncPtrConvertMI convert;
 		convert.pFunc = 0;
+#ifdef PLATFORM_ARM
+		if ( (uintptr_t)p & 1 )
+		{
+			const int nHalfBits = sizeof( uintptr_t ) * 4;
+			convert.fn8.stype = (ScriptFunctionBindingStorageType_t)( (uintptr_t)p & ( ( (uintptr_t)1 << nHalfBits ) - 2 ) );
+			convert.fn8.iToc = (intp)( (uintptr_t)p >> nHalfBits );
+			return convert.pFunc;
+		}
+#endif
 		convert.fn8.stype = p;
 		convert.fn8.iToc = 0;
 		return convert.pFunc;
@@ -181,7 +198,7 @@ inline ScriptFunctionBindingStorageType_t ScriptConvertFuncPtrToVoid( FUNCPTR_TY
 		return convert.p;
 	}
 #if MSVC
-	else if ( ( sizeof( FUNCPTR_TYPE ) == sizeof( void * ) + sizeof( int ) ) )
+	else if ( ( sizeof( FUNCPTR_TYPE ) == AlignValue( sizeof( void * ) + sizeof( int ), sizeof( void * ) ) ) )
 	{
 		struct MicrosoftUnknownMFP
 		{
@@ -203,7 +220,7 @@ inline ScriptFunctionBindingStorageType_t ScriptConvertFuncPtrToVoid( FUNCPTR_TY
 		}
 		AssertMsg( 0, "Function pointer must be from primary vtable" );
 	}
-	else if ( ( sizeof( FUNCPTR_TYPE ) == sizeof( void * ) + ( sizeof( int ) * 3 ) ) )
+	else if ( ( sizeof( FUNCPTR_TYPE ) == AlignValue( sizeof( void * ) + ( sizeof( int ) * 3 ), sizeof( void * ) ) ) )
 	{
 		struct MicrosoftUnknownMFP
 		{
@@ -315,7 +332,7 @@ inline FUNCPTR_TYPE ScriptConvertFuncPtrFromVoid( ScriptFunctionBindingStorageTy
 	}
 
 #if MSVC
-	if ( ( sizeof( FUNCPTR_TYPE ) == sizeof( void * ) + sizeof( int ) ) )
+	if ( ( sizeof( FUNCPTR_TYPE ) == AlignValue( sizeof( void * ) + sizeof( int ), sizeof( void * ) ) ) )
 	{
 		struct MicrosoftUnknownMFP
 		{
@@ -334,7 +351,7 @@ inline FUNCPTR_TYPE ScriptConvertFuncPtrFromVoid( ScriptFunctionBindingStorageTy
 		convert.mfp.m_delta = 0;
 		return convert.pFunc;
 	}
-	if ( ( sizeof( FUNCPTR_TYPE ) == sizeof( void * ) + ( sizeof( int ) * 3 ) ) )
+	if ( ( sizeof( FUNCPTR_TYPE ) == AlignValue( sizeof( void * ) + ( sizeof( int ) * 3 ), sizeof( void * ) ) ) )
 	{
 		struct MicrosoftUnknownMFP
 		{

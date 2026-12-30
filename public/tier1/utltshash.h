@@ -60,7 +60,7 @@ class CUtlTSHashGenericHash
 public:
 	static int Hash( const KEYTYPE &key, int nBucketMask )
 	{
-		int nHash = HashIntConventional( (intp)key );
+		int nHash = HashIntConventional( (int)(intp)key );
 		if ( BUCKET_COUNT <= USHRT_MAX )
 		{
 			nHash ^= ( nHash >> 16 );

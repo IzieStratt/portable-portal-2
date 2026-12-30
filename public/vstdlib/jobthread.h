@@ -483,10 +483,10 @@ public:
 	//-----------------------------------------------------
 	// Fast queries
 	//-----------------------------------------------------
-	bool Executed() const							{ return ( m_status == JOB_OK );	}
+	bool Executed() const							{ return ( GetStatus() == JOB_OK );	}
 	bool CanExecute() const							{ return ( m_status == JOB_STATUS_PENDING || m_status == JOB_STATUS_UNSERVICED ); }
-	bool IsFinished() const							{ return ( m_status != JOB_STATUS_PENDING && m_status != JOB_STATUS_INPROGRESS && m_status != JOB_STATUS_UNSERVICED ); }
-	JobStatus_t GetStatus() const					{ return m_status; }
+	bool IsFinished() const							{ JobStatus_t status = GetStatus(); return ( status != JOB_STATUS_PENDING && status != JOB_STATUS_INPROGRESS && status != JOB_STATUS_UNSERVICED ); }
+	JobStatus_t GetStatus() const					{ JobStatus_t status = m_status; ThreadMemoryBarrier(); return status; }
 	
 	//-----------------------------------------------------
 	// Try to acquire ownership (to satisfy). If you take the lock, you must either execute or abort.
@@ -520,6 +520,9 @@ public:
 private:
 	//-----------------------------------------------------
 	friend class CThreadPool;
+
+	// release: a thread that sees the job finished also sees its results
+	static JobStatus_t Released( JobStatus_t status )	{ ThreadMemoryBarrier(); return status; }
 
 	JobStatus_t			m_status;
 	JobPriority_t		m_priority;
@@ -1266,7 +1269,7 @@ private:
 // Raw thread launching
 //-----------------------------------------------------------------------------
 
-inline unsigned FunctorExecuteThread( void *pParam )
+inline uintp FunctorExecuteThread( void *pParam )
 {
 	CFunctor *pFunctor = (CFunctor *)pParam;
 	(*pFunctor)();
@@ -1371,10 +1374,10 @@ inline JobStatus_t CJob::Execute()
 			//replace thread parent trace with job parent
 			{
 				CStackTop_ReferenceParentStack stackTop( m_ParentStackTrace, ARRAYSIZE( m_ParentStackTrace ) );
-				result = m_status = DoExecute();
+				result = m_status = Released( DoExecute() );
 			}
 #else
-			result = m_status = DoExecute();
+			result = m_status = Released( DoExecute() );
 #endif			
 			
 			DoCleanup();
@@ -1436,7 +1439,7 @@ inline JobStatus_t CJob::Abort( bool bDiscard )
 	case JOB_STATUS_UNSERVICED:
 	case JOB_STATUS_PENDING:
 		{
-			result = m_status = DoAbort( bDiscard );
+			result = m_status = Released( DoAbort( bDiscard ) );
 			if ( bDiscard )
 				DoCleanup();
 			m_CompleteEvent.Set();

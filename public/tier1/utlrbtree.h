@@ -491,19 +491,19 @@ inline	I  CUtlRBTree<T, I, L, M>::MaxElement() const
 //-----------------------------------------------------------------------------
 
 template < class T, class I, typename L, class M >
-inline	I CUtlRBTree<T, I, L, M>::Parent( I i ) const      
+I CUtlRBTree<T, I, L, M>::Parent( I i ) const      
 { 
 	return Links(i).m_Parent; 
 }
 
 template < class T, class I, typename L, class M >
-inline	I CUtlRBTree<T, I, L, M>::LeftChild( I i ) const   
+I CUtlRBTree<T, I, L, M>::LeftChild( I i ) const   
 { 
 	return Links(i).m_Left; 
 }
 
 template < class T, class I, typename L, class M >
-inline	I CUtlRBTree<T, I, L, M>::RightChild( I i ) const  
+I CUtlRBTree<T, I, L, M>::RightChild( I i ) const  
 { 
 	return Links(i).m_Right; 
 }
@@ -636,7 +636,7 @@ inline bool CUtlRBTree<T, I, L, M>::IsRed( I i ) const
 }
 
 template < class T, class I, typename L, class M >
-inline bool CUtlRBTree<T, I, L, M>::IsBlack( I i ) const             
+bool CUtlRBTree<T, I, L, M>::IsBlack( I i ) const             
 { 
 	return (Links(i).m_Tag == BLACK); 
 }
@@ -647,7 +647,7 @@ inline bool CUtlRBTree<T, I, L, M>::IsBlack( I i ) const
 //-----------------------------------------------------------------------------
 
 template < class T, class I, typename L, class M >
-inline typename CUtlRBTree<T, I, L, M>::NodeColor_t  CUtlRBTree<T, I, L, M>::Color( I i ) const            
+typename CUtlRBTree<T, I, L, M>::NodeColor_t  CUtlRBTree<T, I, L, M>::Color( I i ) const            
 { 
 	return (NodeColor_t)Links(i).m_Tag; 
 }

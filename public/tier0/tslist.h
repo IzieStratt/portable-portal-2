@@ -14,7 +14,7 @@
 #pragma once
 #endif
 
-#if ( defined( PLATFORM_X360 ) || defined( PLATFORM_WINDOWS_PC64 ) )
+#if defined( PLATFORM_X360 )
 #define USE_NATIVE_SLIST
 #endif
 
@@ -117,6 +117,10 @@ public:
 
 #ifdef USE_NATIVE_SLIST
 		InitializeSListHead( &m_Head );
+#elif defined(PLATFORM_64BITS)
+		m_Head.value.Next = NULL;
+		m_Head.value.Depth = 0;
+		m_Head.value.Sequence = 0;
 #else
 		m_Head.value64 = (int64)0;
 #endif
@@ -144,6 +148,14 @@ public:
 #else
 		return (TSLNodeBase_t *)InterlockedPushEntrySList( &m_Head, pNode );
 #endif
+#elif defined(PLATFORM_64BITS)
+		AUTO_LOCK( m_Lock );
+		TSLNodeBase_t *pOld = m_Head.value.Next;
+		pNode->Next = pOld;
+		m_Head.value.Next = pNode;
+		m_Head.value.Depth++;
+		m_Head.value.Sequence++;
+		return pOld;
 #else
 		TSLHead_t oldHead;
 		TSLHead_t newHead;
@@ -182,6 +194,13 @@ public:
 		TSLNodeBase_t *pNode = (TSLNodeBase_t *)InterlockedPopEntrySList( &m_Head );
 #endif
 		return pNode;
+#elif defined(PLATFORM_64BITS)
+		AUTO_LOCK( m_Lock );
+		TSLNodeBase_t *pNode = m_Head.value.Next;
+		if ( !pNode ) return NULL;
+		m_Head.value.Next = pNode->Next;
+		m_Head.value.Depth--;
+		return pNode;
 #else
 		TSLHead_t oldHead;
 		TSLHead_t newHead;
@@ -217,6 +236,13 @@ public:
 #if defined( _X360 ) || defined( _PS3 )
 		__lwsync(); // read-acquire barrier
 #endif
+		return pBase;
+#elif defined(PLATFORM_64BITS)
+		AUTO_LOCK( m_Lock );
+		TSLNodeBase_t *pBase = m_Head.value.Next;
+		if ( !pBase ) return NULL;
+		m_Head.value.Next = NULL;
+		m_Head.value.Depth = 0;
 		return pBase;
 #else
 		TSLHead_t oldHead;
@@ -258,6 +284,9 @@ public:
 
 private:
 	TSLHead_t m_Head;
+#if defined(PLATFORM_64BITS) && !defined(USE_NATIVE_SLIST)
+	mutable CThreadFastMutex m_Lock;
+#endif
 }
 TSLIST_HEAD_ALIGN_POST;
 
@@ -664,6 +693,10 @@ public:
 		}
 #endif
 
+#if defined( PLATFORM_64BITS ) || defined( PLATFORM_ARM )
+		AUTO_LOCK( m_Lock ); // 64-bit swaps leave out the sequence that detects a reused node, and ARM reorders the reads
+#endif
+
 		NodeLink_t oldTail;
 
 		pNode->pNext = End();
@@ -693,6 +726,9 @@ public:
 	Node_t *Pop()
 	{
 		#define TSQUEUE_BAD_NODE_LINK ( (Node_t *)INT_TO_POINTER( 0xdeadbeef ) )
+#if defined( PLATFORM_64BITS ) || defined( PLATFORM_ARM )
+		AUTO_LOCK( m_Lock );
+#endif
 		NodeLink_t * volatile		pHead = &m_Head;
 		NodeLink_t * volatile		pTail = &m_Tail;
 		Node_t * volatile *			pHeadNode = &m_Head.value.pNode;
@@ -843,6 +879,10 @@ private:
 	}
 
 	CThreadFastMutex m_ExchangeMutex;
+#endif
+
+#if defined( PLATFORM_64BITS ) || defined( PLATFORM_ARM )
+	CThreadFastMutex m_Lock;
 #endif
 
 	NodeLink_t m_Head;

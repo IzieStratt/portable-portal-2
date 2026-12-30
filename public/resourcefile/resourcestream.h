@@ -213,7 +213,7 @@ public:
 
 	void WriteDirect( int nCount, void *pData )
 	{
-		m_nOffset = ((intp)pData) - (intp)&m_nOffset;
+		m_nOffset = (int32)( ((intp)pData) - (intp)&m_nOffset );
 		m_nCount = nCount;
 	}
 
@@ -247,7 +247,7 @@ public:
 
 	CResourceArray<T>& operator = ( const CLockedResource<T> & lockedResource )
 	{
-		m_nOffset = ((intp)(const T*)lockedResource) - (intp)&m_nOffset;
+		m_nOffset = (int32)( ((intp)(const T*)lockedResource) - (intp)&m_nOffset );
 		m_nCount = lockedResource.Count();
 		return *this;
 	}

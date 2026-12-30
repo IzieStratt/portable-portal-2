@@ -37,6 +37,10 @@ typedef ExprNode *ExprTree;
 typedef bool (*GetSymbolProc_t)( const char *pKey );
 typedef void (*SyntaxErrorProc_t)( const char *pReason );
 
+#if defined( OSX ) && defined( PLATFORM_FREETYPE )
+bool FreeTypeSymbolProc( const char *pKey );
+#endif
+
 class CExpressionEvaluator
 {
 public:
