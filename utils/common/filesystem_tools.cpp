@@ -78,6 +78,11 @@ bool FileSystem_Init_Normal( const char *pFilename, FSInitType_t initType, bool 
 {
 	if ( initType == FS_INIT_FULL )
 	{
+#ifndef _WIN32
+		// the file system's threads take up to 100 ms to pause here, once for each search path. the tools read nothing in the background
+		CommandLine()->AppendParm( "-noasync", NULL );
+#endif
+
 		// First, get the name of the module
 		char fileSystemDLLName[MAX_PATH];
 		bool bSteam;

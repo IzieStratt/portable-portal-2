@@ -201,6 +201,8 @@ public:
 	void Shutdown();
 
 	// iterate all the instanced static props and compute their vertex lighting
+	vertexFileHeader_t* FindCachedVertexData( studiohdr_t* pHdr );
+	void CacheVertexDataForHdr( studiohdr_t* pHdr, vertexFileHeader_t* pVertexData );
 	void ComputeLighting( int iThread );
 
 private:
@@ -232,6 +234,7 @@ private:
 		Vector			m_Mins;			// Bounding box is in local coordinates
 		Vector			m_Maxs;
 		studiohdr_t*	m_pStudioHdr;
+		vertexFileHeader_t*	m_pVertexData;	// side table: pVertexBase is a 32-bit disk slot
 		CUtlBuffer		m_VtxBuf;
 		CUtlVector<int>	m_textureShadowIndex;	// each texture has an index if this model casts texture shadows
 		CUtlVector<int>	m_triangleMaterialIndex;// each triangle has an index if this model casts texture shadows
@@ -920,6 +923,7 @@ void CVradStaticPropMgr::CreateCollisionModel( char const* pModelName )
 	int i = m_StaticPropDict.AddToTail();
 	m_StaticPropDict[i].m_pModel = NULL;
 	m_StaticPropDict[i].m_pStudioHdr = NULL;
+	m_StaticPropDict[i].m_pVertexData = NULL;
 
 	if ( !LoadStudioModel( pModelName, buf ) )
 	{
@@ -1077,9 +1081,9 @@ void CVradStaticPropMgr::Shutdown()
 		studiohdr_t *pStudioHdr = m_StaticPropDict[i].m_pStudioHdr;
 		if ( pStudioHdr )
 		{
-			if ( pStudioHdr->pVertexBase )
+			if ( m_StaticPropDict[i].m_pVertexData )
 			{
-				free( pStudioHdr->pVertexBase );
+				free( m_StaticPropDict[i].m_pVertexData );
 			}
 			free( pStudioHdr );
 		}
@@ -1573,7 +1577,7 @@ void CVradStaticPropMgr::SerializeLighting()
 
 		// align to start of vertex data
 		unsigned char *pVertexData = (unsigned char *)(sizeof( HardwareVerts::FileHeader_t ) + m_StaticProps[i].m_MeshData.Count()*sizeof(HardwareVerts::MeshHeader_t));
-		pVertexData = (unsigned char*)pVhvHdr + ALIGN_TO_POW2( (unsigned int)pVertexData, 512 );
+		pVertexData = (unsigned char*)pVhvHdr + ALIGN_TO_POW2( (uintp)pVertexData, 512 );
 		
 		// construct header
 		pVhvHdr->m_nVersion     = VHV_VERSION;
@@ -1589,7 +1593,7 @@ void CVradStaticPropMgr::SerializeLighting()
 			HardwareVerts::MeshHeader_t *pMesh = pVhvHdr->pMesh( n );
 			pMesh->m_nLod      = m_StaticProps[i].m_MeshData[n].m_nLod;
 			pMesh->m_nVertexes = m_StaticProps[i].m_MeshData[n].m_numVerts;
-			pMesh->m_nOffset   = (unsigned int)pVertexData - (unsigned int)pVhvHdr; 
+			pMesh->m_nOffset   = (unsigned int)( (uintp)pVertexData - (uintp)pVhvHdr );
 
 			// construct vertexes
 			for (int k=0; k<m_StaticProps[i].m_MeshData[n].m_VertColorData.Count(); k++)
@@ -1611,8 +1615,8 @@ void CVradStaticPropMgr::SerializeLighting()
 		}
 
 		// align to end of file
-		pVertexData = (unsigned char *)((unsigned int)pVertexData - (unsigned int)pVhvHdr);
-		pVertexData = (unsigned char*)pVhvHdr + ALIGN_TO_POW2( (unsigned int)pVertexData, 512 );
+		pVertexData = (unsigned char *)( (uintp)pVertexData - (uintp)pVhvHdr );
+		pVertexData = (unsigned char*)pVhvHdr + ALIGN_TO_POW2( (uintp)pVertexData, 512 );
 
 		AddBufferToPak( GetPakFile(), filename, (void*)pVhvHdr, pVertexData - (unsigned char*)pVhvHdr, false );
 	}
@@ -2088,14 +2092,38 @@ void CVradStaticPropMgr::BuildTriList( CStaticProp &prop )
 	}
 }
 
+vertexFileHeader_t* CVradStaticPropMgr::FindCachedVertexData( studiohdr_t* pHdr )
+{
+	for ( int i = 0; i < m_StaticPropDict.Count(); ++i )
+	{
+		if ( m_StaticPropDict[i].m_pStudioHdr == pHdr )
+		{
+			return m_StaticPropDict[i].m_pVertexData;
+		}
+	}
+	return NULL;
+}
+
+void CVradStaticPropMgr::CacheVertexDataForHdr( studiohdr_t* pHdr, vertexFileHeader_t* pVertexData )
+{
+	for ( int i = 0; i < m_StaticPropDict.Count(); ++i )
+	{
+		if ( m_StaticPropDict[i].m_pStudioHdr == pHdr )
+		{
+			m_StaticPropDict[i].m_pVertexData = pVertexData;
+			break;
+		}
+	}
+}
+
 const vertexFileHeader_t * mstudiomodel_t::CacheVertexData( void *pModelData )
 {
 	studiohdr_t *pActiveStudioHdr = static_cast<studiohdr_t *>(pModelData);
 	Assert( pActiveStudioHdr );
 
-	if ( pActiveStudioHdr->pVertexBase )
+	if ( vertexFileHeader_t *pCached = g_StaticPropMgr.FindCachedVertexData( pActiveStudioHdr ) )
 	{
-		return (vertexFileHeader_t *)pActiveStudioHdr->pVertexBase;
+		return pCached;
 	}
 
 	// mandatory callback to make requested data resident
@@ -2150,6 +2178,6 @@ const vertexFileHeader_t * mstudiomodel_t::CacheVertexData( void *pModelData )
 	// discard original
 	pVvdHdr = pNewVvdHdr;
 
-	pActiveStudioHdr->pVertexBase = (void*)pVvdHdr;
+	g_StaticPropMgr.CacheVertexDataForHdr( pActiveStudioHdr, pVvdHdr );
 	return pVvdHdr;
 }

@@ -203,7 +203,7 @@ CTransmitRateMgr::CTransmitRateMgr()
 	m_flLastBroadcastTime = 0;
 
 	// Build a (hopefully) unique ID.
-	m_UniqueID = (unsigned long)this;
+	m_UniqueID = (unsigned long)(uintp)this;
 	CCycleCount cnt;
 	cnt.Sample();
 	m_UniqueID += cnt.GetMicroseconds();

@@ -50,6 +50,10 @@ void LoadMaterialSystemInterface( CreateInterfaceFn fileSystemFactory )
 		Error( "Could not find factory interface in library materialsystem" );
 	}
     
+#ifdef POSIX
+	// the material system does not start without SDL unless this is set
+	setenv( "PORTAL2_NO_LAUNCHERMGR_REQUIRED_IN_MATERIAL_SYSTEM", "1", 1 );
+#endif
     if (!g_pMaterialSystem->Init( "shaderapiempty" DLL_EXT_STRING, 0, fileSystemFactory ))
 	{
 		Error( "Could not start the empty shader (shaderapiempty)!" );

@@ -14,7 +14,9 @@
 #include "tier0/memdbgon.h"
 
 
-float rint(float f)
+// Named vbsp_rint: a global `rint` collides with the libc declaration, which is a hard error
+// on the macOS/arm64 SDK.
+float vbsp_rint(float f)
 {
 	if (f > 0.0f) {
 		return (float) floor(f + 0.5f);
@@ -223,7 +225,7 @@ void BoundBox::GetBoundsSize(Vector& size)
 //-----------------------------------------------------------------------------
 static int Snap(/*int*/ float iValue, int iGridSize)
 {
-	return (int)(rint(iValue/iGridSize) * iGridSize);
+	return (int)(vbsp_rint(iValue/iGridSize) * iGridSize);
 }
 
 

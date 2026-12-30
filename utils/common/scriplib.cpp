@@ -1120,8 +1120,8 @@ int CScriptLib::GetFileList( const char* pDirPath, const char* pPattern, CUtlVec
 #elif defined(POSIX)
 	FIND_DATA findData;
 	Q_FixSlashes( fullPath );
-	void *h = FindFirstFile( fullPath, &findData );
-	if ( (int)h == -1 )
+	HANDLE h = FindFirstFile( fullPath, &findData );
+	if ( h == (HANDLE)-1 )
 	{
 		return 0;
 	}

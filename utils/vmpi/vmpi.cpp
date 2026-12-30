@@ -635,7 +635,7 @@ void SetupDependenciesForPatch( CDependencyInfo *pInfo, const char *pPatchDirect
 	V_ComposeFileName( pPatchDirectory, "*.*", searchStr, sizeof( searchStr ) );
 	
 	_finddata_t data;
-	long handle = _findfirst( searchStr, &data );
+	intp handle = _findfirst( searchStr, &data );
 	if ( handle != -1 )
 	{
 		do

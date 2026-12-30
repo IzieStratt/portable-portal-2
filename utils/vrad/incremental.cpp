@@ -37,14 +37,14 @@ static bool CompareLights( dworldlight_t *a, dworldlight_t *b )
 }
 
 
-long FileOpen( char const *pFilename, bool bRead )
+intp FileOpen( char const *pFilename, bool bRead )
 {
 	g_bFileError = false;
-	return (long)g_pFileSystem->Open( pFilename, bRead ? "rb" : "wb" );
+	return (intp)g_pFileSystem->Open( pFilename, bRead ? "rb" : "wb" );
 }
 
 
-void FileClose( long fp )
+void FileClose( intp fp )
 {
 	if( fp )
 		g_pFileSystem->Close( (FILE*)fp );
@@ -57,7 +57,7 @@ bool FileError()
 	return g_bFileError;
 }
 
-static inline void FileRead( long fp, void *pOut, int size )
+static inline void FileRead( intp fp, void *pOut, int size )
 {
 	if( g_bFileError || g_pFileSystem->Read( pOut, size, (FileHandle_t)fp ) != size )
 	{
@@ -68,13 +68,13 @@ static inline void FileRead( long fp, void *pOut, int size )
 
 
 template<class T>
-static inline void FileRead( long fp, T &out )
+static inline void FileRead( intp fp, T &out )
 {
 	FileRead( fp, &out, sizeof(out) );
 }
 
 
-static inline void FileWrite( long fp, void const *pData, int size )
+static inline void FileWrite( intp fp, void const *pData, int size )
 {
 	if( g_bFileError || g_pFileSystem->Write( pData, size, (FileHandle_t)fp ) != size )
 	{
@@ -84,7 +84,7 @@ static inline void FileWrite( long fp, void const *pData, int size )
 
 
 template<class T>
-static inline void FileWrite( long fp, T out )
+static inline void FileWrite( intp fp, T out )
 {
 	FileWrite( fp, &out, sizeof(out) );
 }
@@ -211,7 +211,7 @@ bool CIncremental::PrepareForLighting()
 }
 
 
-bool CIncremental::ReadIncrementalHeader( long fp, CIncrementalHeader *pHeader )
+bool CIncremental::ReadIncrementalHeader( intp fp, CIncrementalHeader *pHeader )
 {
 	int version;
 	FileRead( fp, version );
@@ -228,7 +228,7 @@ bool CIncremental::ReadIncrementalHeader( long fp, CIncrementalHeader *pHeader )
 }
 
 
-bool CIncremental::WriteIncrementalHeader( long fp )
+bool CIncremental::WriteIncrementalHeader( intp fp )
 {
 	int version = INCREMENTALFILE_VERSION;
 	FileWrite( fp, version );
@@ -253,7 +253,7 @@ bool CIncremental::WriteIncrementalHeader( long fp )
 
 bool CIncremental::IsIncrementalFileValid()
 {
-	long fp = FileOpen( m_pIncrementalFilename, true );
+	intp fp = FileOpen( m_pIncrementalFilename, true );
 	if( !fp )
 		return false;
 
@@ -586,7 +586,7 @@ bool CIncremental::LoadIncrementalFile()
 	if( !IsIncrementalFileValid() )
 		return false;
 
-	long fp = FileOpen( m_pIncrementalFilename, true );
+	intp fp = FileOpen( m_pIncrementalFilename, true );
 	if( !fp )
 		return false;
 
@@ -648,7 +648,7 @@ bool CIncremental::LoadIncrementalFile()
 
 bool CIncremental::SaveIncrementalFile()
 {
-	long fp = FileOpen( m_pIncrementalFilename, false );
+	intp fp = FileOpen( m_pIncrementalFilename, false );
 	if( !fp )
 		return false;
 

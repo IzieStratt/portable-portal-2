@@ -750,6 +750,10 @@ void EmitStaticProps()
 }
 
 static studiohdr_t *g_pActiveStudioHdr;
+// pVertexBase is a 32-bit disk slot (StudioPtr32_t) and cannot hold a heap pointer
+// on LP64, so the malloc'd vertex copy lives in this side table instead.
+static CUtlVector<vertexFileHeader_t *> s_CachedVertexData;
+static CUtlVector<studiohdr_t *> s_CachedVertexDataOwner;
 static void SetCurrentModel( studiohdr_t *pStudioHdr )
 {
 	// track the correct model
@@ -760,10 +764,14 @@ static void FreeCurrentModelVertexes()
 {
 	Assert( g_pActiveStudioHdr );
 
-	if ( g_pActiveStudioHdr->pVertexBase )
+	for ( int i = s_CachedVertexDataOwner.Count(); --i >= 0; )
 	{
-		free( g_pActiveStudioHdr->pVertexBase );
-		g_pActiveStudioHdr->pVertexBase = NULL;
+		if ( s_CachedVertexDataOwner[i] == g_pActiveStudioHdr )
+		{
+			free( s_CachedVertexData[i] );
+			s_CachedVertexDataOwner.Remove( i );
+			s_CachedVertexData.Remove( i );
+		}
 	}
 }
 
@@ -771,9 +779,12 @@ const vertexFileHeader_t * mstudiomodel_t::CacheVertexData( void * pModelData )
 {
 	studiohdr_t *pActiveStudioHdr = static_cast<studiohdr_t *>(pModelData);
 
-	if ( pActiveStudioHdr->pVertexBase )
+	for ( int i = s_CachedVertexDataOwner.Count(); --i >= 0; )
 	{
-		return (vertexFileHeader_t *)pActiveStudioHdr->pVertexBase;
+		if ( s_CachedVertexDataOwner[i] == pActiveStudioHdr )
+		{
+			return s_CachedVertexData[i];
+		}
 	}
 
 	// mandatory callback to make requested data resident
@@ -829,6 +840,10 @@ const vertexFileHeader_t * mstudiomodel_t::CacheVertexData( void * pModelData )
 	// discard original
 	pVvdHdr = pNewVvdHdr;
 
-	pActiveStudioHdr->pVertexBase = (void*)pVvdHdr;
+	if ( s_CachedVertexDataOwner.Find( pActiveStudioHdr ) == s_CachedVertexDataOwner.InvalidIndex() )
+	{
+		s_CachedVertexDataOwner.AddToTail( pActiveStudioHdr );
+		s_CachedVertexData.AddToTail( pVvdHdr );
+	}
 	return pVvdHdr;
 }

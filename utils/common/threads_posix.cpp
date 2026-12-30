@@ -139,8 +139,7 @@ void ThreadSetDefault (void)
         
         numthreads = MIN( MAX( physicalCPUS, logicalCPUS ), MAX_THREADS );
 #else
-        Assert( !"implement ThreadSetDefault" );
-        numthreads = 1;
+        numthreads = MIN( MAX( GetCPUInformation().m_nLogicalProcessors, 1 ), MAX_THREADS );
 #endif
 	}
 
@@ -170,7 +169,7 @@ void ThreadUnlock (void)
 
 
 // This runs in the thread and dispatches a RunThreadsFn call.
-DWORD InternalRunThreadsFn( void* pParameter )
+uintp InternalRunThreadsFn( void* pParameter )
 {
 	CRunThreadsData *pData = (CRunThreadsData*)pParameter;
 	pData->m_Fn( pData->m_iThread, pData->m_pUserData );
@@ -193,7 +192,7 @@ void RunThreads_Start( RunThreadsFn fn, void *pUserData, ERunThreadsPriority ePr
 		g_RunThreadsData[i].m_Fn = fn;
 
 		DWORD dwDummy;
-        g_ThreadHandles[i] = CreateSimpleThread( (ThreadFunc_t)fn, pUserData );
+        g_ThreadHandles[i] = CreateSimpleThread( InternalRunThreadsFn, &g_RunThreadsData[i] );
 
 		if ( ePriority == k_eRunThreadsPriority_UseGlobalState )
 		{
