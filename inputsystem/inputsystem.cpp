@@ -169,6 +169,9 @@ InitReturnVal_t CInputSystem::Init()
 	{
 #if !defined( POSIX )
 		m_pXInputDLL = Sys_LoadModule( "XInput1_3.dll" );
+		// windows 8 and later come with this one instead
+		if ( !m_pXInputDLL )
+			m_pXInputDLL = Sys_LoadModule( "XInput1_4.dll" );
 		if ( m_pXInputDLL )
 		{
 			InitializeXDevices();
@@ -236,7 +239,7 @@ bool CInputSystem::Connect( CreateInterfaceFn factory )
 	if ( !BaseClass::Connect( factory ) )
 		return false;
 
-#ifdef OSX
+#ifdef PLATFORM_COCOA
 	m_pLauncherMgr = (ILauncherMgr *)factory(  COCOAMGR_INTERFACE_VERSION, NULL );
 #endif
 #ifdef USE_SDL
@@ -755,7 +758,7 @@ bool MapCocoaVirtualKeyToButtonCode( int nCocoaVirtualKeyCode, ButtonCode_t *pOu
 	{
 		int modified = nCocoaVirtualKeyCode & 255;
 	
-#ifdef OSX
+#ifdef PLATFORM_COCOA
 		if ( modified > 127)
 			return false;
 #else
@@ -770,7 +773,7 @@ bool MapCocoaVirtualKeyToButtonCode( int nCocoaVirtualKeyCode, ButtonCode_t *pOu
 
 
 
-#ifdef LINUX
+#if defined( POSIX ) && defined( USE_SDL )
 void CInputSystem::PollInputState_Linux()
 #elif defined( OSX )
 void CInputSystem::PollInputState_OSX()
@@ -948,9 +951,9 @@ void CInputSystem::PollInputState()
 	// the LastPollTick not updated (not 100% sure though)
 	m_nLastPollTick = m_nLastSampleTick;
 
-#if defined( OSX )
+#if defined( PLATFORM_COCOA )
 	PollInputState_OSX();
-#elif defined( LINUX )
+#elif defined( POSIX ) && defined( USE_SDL )
 	PollInputState_Linux();
 #elif defined( WIN32 )
 	PollInputState_Windows();
@@ -1458,7 +1461,7 @@ LRESULT CInputSystem::WindowProc( HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lP
 	if ( ShouldGenerateUIEvents() && ( hwnd != m_hLastIMEHWnd ) )
 	{
 		m_hLastIMEHWnd = hwnd;
-		PostEvent( IE_IMESetWindow, m_nLastSampleTick, (intp)hwnd );
+		PostEvent( IE_IMESetWindow, m_nLastSampleTick, (int)(intp)hwnd );
 	}
 
 	// Allow ActivateApp messages to get through so we know when to reset input state
@@ -1716,12 +1719,11 @@ LRESULT CInputSystem::WindowProc( HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lP
 		{
 			if ( m_bRawInputSupported )
 			{
-				UINT dwSize = 40;
-				static BYTE lpb[40];
+				UINT dwSize = sizeof( RAWINPUT );
+				static RAWINPUT raw[1];
 
-				pfnGetRawInputData((HRAWINPUT)lParam, RID_INPUT, lpb, &dwSize, sizeof(RAWINPUTHEADER));
+				pfnGetRawInputData((HRAWINPUT)lParam, RID_INPUT, raw, &dwSize, sizeof(RAWINPUTHEADER));
 
-				RAWINPUT* raw = (RAWINPUT*)lpb;
 				if (raw->header.dwType == RIM_TYPEMOUSE) 
 				{
 					m_mouseRawAccumX += raw->data.mouse.lLastX;

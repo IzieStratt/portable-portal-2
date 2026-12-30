@@ -492,6 +492,14 @@ bool CreateDefaultVideoKeyValues( VidMatConfigData_t &configData )
 	// Set the default resolution based on the aspect ratio mode 
 	int nWidth = configData.pConfigKeys->GetInt( "setting.defaultres" );
 	int nHeight = configData.pConfigKeys->GetInt( "setting.defaultresheight" );
+#if defined( OSX )
+	// togl reports vendor and device 1, which moddefaults does not list
+	if ( nWidth <= 0 || nHeight <= 0 )
+	{
+		nWidth = configData.nPhysicalScreenWidth;
+		nHeight = configData.nPhysicalScreenHeight;
+	}
+#endif
 	if ( GetNearestFullscreenResolution( nWidth, nHeight, configData ) )
 	{
 		configData.pConfigKeys->SetInt( "setting.defaultres", nWidth );

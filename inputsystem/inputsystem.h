@@ -33,7 +33,7 @@ typedef char xKey_t;
 #endif
 
 #if defined(PLATFORM_POSIX) && !defined(_PS3)
-#ifdef PLATFORM_OSX
+#ifdef PLATFORM_COCOA
 #define DWORD DWORD
 #define CARBON_WORKAROUND
 
@@ -155,7 +155,7 @@ public:
 
 #ifdef PLATFORM_WINDOWS
 	LRESULT WindowProc( HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam );
-#elif defined(OSX)
+#elif defined( PLATFORM_COCOA )
 	// helper function for callbacks
 	struct JoystickInfo_t;
 	void HIDAddElement(CFTypeRef refElement, JoystickInfo_t &info );
@@ -195,7 +195,7 @@ private:
 	};
 
 public:
-#if defined(OSX)
+#if defined( PLATFORM_COCOA )
 	struct OSXInputValue_t
 	{
 		bool m_bSet;
@@ -214,7 +214,7 @@ public:
 	{
 #if defined(WIN32) || defined(_GAMECONSOLE)
 		JOYINFOEX m_JoyInfoEx;
-#elif defined(OSX)
+#elif defined( PLATFORM_COCOA )
 		FFDeviceObjectReference m_FFInterface;
 		IOHIDDeviceInterface **m_Interface;
 		long usage;  // from IOUSBHID Parser.h
@@ -230,7 +230,7 @@ public:
 		OSXInputValue_t m_vaxis;
 		OSXInputValue_t m_POV;
 		OSXInputValue_t m_Buttons[MAX_JOYSTICK_BUTTONS];
-#elif defined(LINUX)
+#elif defined( USE_SDL )
 		void *m_pDevice;  // Really an SDL_GameController*, NULL if not present.
 		void *m_pHaptic;  // Really an SDL_Haptic*
 		float m_fCurrentRumble;
@@ -471,7 +471,7 @@ private:
 	#endif
 
 	// Poll input state for different OSes.
-#elif defined( PLATFORM_OSX )
+#elif defined( PLATFORM_COCOA )
 	void PollInputState_OSX();
 	void HIDGetElementInfo( CFTypeRef refElement, OSXInputValue_t &input );
 	bool HIDBuildDevice( io_object_t ioHIDDeviceObject, JoystickInfo_t &info );
@@ -486,7 +486,7 @@ private:
 	
 
 ILauncherMgr *m_pLauncherMgr;
-#elif defined(LINUX)
+#elif defined( USE_SDL )
 public:
 	void PollInputState_Linux();
 	void JoystickHotplugAdded( int joystickIndex );

@@ -486,6 +486,11 @@ GLMDisplayInfo::GLMDisplayInfo()
 
         m_info.m_displayPixelWidth = ( uint )Width;
         m_info.m_displayPixelHeight = ( uint )Height;
+
+#ifdef OSX
+        uint nRefreshHz;
+        g_pLauncherMgr->GetNativeDisplayInfo( -1, m_info.m_displayPixelWidth, m_info.m_displayPixelHeight, nRefreshHz );
+#endif
 }
 
 GLMDisplayInfo::~GLMDisplayInfo( void )
@@ -542,7 +547,22 @@ void    GLMDisplayInfo::PopulateModes( void )
 
                 if ( !SDL_GetDisplayBounds( i, &rect ) && rect.w && rect.h )
                 {
+#ifdef OSX
+                        uint nWidth, nHeight, nRefreshHz;
+                        g_pLauncherMgr->GetNativeDisplayInfo( i, nWidth, nHeight, nRefreshHz );
+                        m_modes->AddToTail( new GLMDisplayMode( nWidth, nHeight, 0 ) );
+
+                        for ( int j = 0; j < SDL_GetNumDisplayModes( i ); j++ )
+                        {
+                                SDL_DisplayMode displayMode;
+                                if ( !SDL_GetDisplayMode( i, j, &displayMode ) )
+                                {
+                                        m_modes->AddToTail( new GLMDisplayMode( displayMode.w, displayMode.h, displayMode.refresh_rate ) );
+                                }
+                        }
+#else
                         m_modes->AddToTail( new GLMDisplayMode( rect.w, rect.h, 0 ) );
+#endif
                 }
         }
 

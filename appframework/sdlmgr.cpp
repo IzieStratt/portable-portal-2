@@ -6,6 +6,11 @@
 
 #include "SDL.h"
 #include "SDL_opengl.h"
+#ifdef OSX
+#include <OpenGL/OpenGL.h>
+
+int GetCameraHousingHeight( int nWidth, int nHeight );
+#endif
 
 #include "appframework/ilaunchermgr.h"
 #include "inputsystem/buttoncode.h"
@@ -261,6 +266,11 @@ private:
 #endif
 
 #if defined( OSX )
+	void UpdateDrawable();
+	float m_flPixelScale;
+	int m_nModeWidth;
+	int m_nModeHeight;
+
 	bool					m_force_vsync;				// true if 10.6.4 + bad NV driver
 #endif
 
@@ -663,6 +673,9 @@ bool CSDLMgr::CreateHiddenGameWindow( const char *pTitle, bool bWindowed, int wi
 	int x = SDL_WINDOWPOS_CENTERED;
 	int y = SDL_WINDOWPOS_CENTERED;
 	int flags = SDL_WINDOW_HIDDEN;
+#ifdef OSX
+	flags |= SDL_WINDOW_ALLOW_HIGHDPI;
+#endif
 #if defined( DX_TO_GL_ABSTRACTION )
 	flags |= SDL_WINDOW_OPENGL;
 #endif
@@ -671,7 +684,7 @@ bool CSDLMgr::CreateHiddenGameWindow( const char *pTitle, bool bWindowed, int wi
 	if (m_Window == NULL)
 		Error( "Failed to create SDL window: %s", SDL_GetError() );
 
-#ifdef OSX
+#ifdef PLATFORM_COCOA
 	GLMRendererInfoFields rendererInfo;
 	GetDisplayDB()->GetRendererInfo( 0, &rendererInfo );
 	//-----------------------------------------------------------------------------------------
@@ -756,8 +769,13 @@ bool CSDLMgr::CreateHiddenGameWindow( const char *pTitle, bool bWindowed, int wi
 
 	gGL->glGenFramebuffersEXT(1, &m_readFBO);
 
+#ifdef OSX
+	UpdateDrawable();
+	SizeWindow( width, height );
+#else
 	gGL->glViewport(0, 0, width, height);    /* Reset The Current Viewport And Perspective Transformation */
 	gGL->glScissor(0, 0, width, height);    /* Reset The Current Viewport And Perspective Transformation */
+#endif
 
 	// Blank out the initial window, so we're not looking at uninitialized
 	//  video RAM trash until we start proper drawing.
@@ -963,8 +981,13 @@ void CSDLMgr::OnFrameRendered()
 		m_bSetMouseCursorCalled = false;
 	}
 
+#if defined( OSX )
+	// warping the pointer every frame stalls on the mac window server
+	m_bRawInput = !m_bCursorVisible;
+#else
 	ConVarRef rawinput( "m_rawinput" );
 	m_bRawInput = !m_bCursorVisible && rawinput.IsValid() && rawinput.GetBool();
+#endif
 
 	if ( !m_bForbidMouseGrab && !m_bMouseGrabDisabled )
 	{
@@ -1042,6 +1065,11 @@ void CSDLMgr::ShowPixels( CShowPixelsParams *params )
 	{
 		if (swapInterval!=m_lastKnownSwapInterval)
 		{
+#ifdef OSX
+			// sdl only stores the interval on a mac
+			GLint cglSwapInterval = swapInterval;
+			CGLSetParameter( CGLGetCurrentContext(), kCGLCPSwapInterval, &cglSwapInterval );
+#endif
 			SDL_GL_SetSwapInterval(swapInterval);
 		}
 
@@ -1308,10 +1336,37 @@ void CSDLMgr::MoveWindow( int x, int y )
 	SDL_SetWindowPosition(m_Window, x, y);
 }
 
+#ifdef OSX
+// sdl sizes windows and mice in points, the game in pixels
+void CSDLMgr::UpdateDrawable()
+{
+	int nWindowWidth, nWindowHeight;
+	SDL_GetWindowSize( m_Window, &nWindowWidth, &nWindowHeight );
+	SDL_GL_GetDrawableSize( m_Window, &m_WindowWidth, &m_WindowHeight );
+
+	m_flPixelScale = ( float )m_WindowWidth / ( float )nWindowWidth;
+	m_flMouseXScale = ( float )m_nModeWidth / ( float )nWindowWidth;
+	m_flMouseYScale = ( float )m_nModeHeight / ( float )nWindowHeight;
+
+	SDL_GL_MakeCurrent( m_Window, m_GLContext );
+	gGL->glViewport( 0, 0, m_WindowWidth, m_WindowHeight );
+	gGL->glScissor( 0, 0, m_WindowWidth, m_WindowHeight );
+	m_lastKnownSwapInterval = -1;
+	m_lastKnownSwapLimit = -1;
+}
+#endif
+
 void CSDLMgr::SizeWindow( int width, int tall )
 {
 	SDLAPP_FUNC;
 
+#ifdef OSX
+	m_nModeWidth = width;
+	m_nModeHeight = tall;
+	if ( !m_bFullScreen )
+		SDL_SetWindowSize( m_Window, ( int )( width / m_flPixelScale + 0.5f ), ( int )( tall / m_flPixelScale + 0.5f ) );
+	UpdateDrawable();
+#else
 	m_WindowWidth = width;
 	m_WindowHeight = tall;
 
@@ -1321,6 +1376,7 @@ void CSDLMgr::SizeWindow( int width, int tall )
 	gGL->glViewport(0, 0, (GLsizei) width, (GLsizei) tall);
 	gGL->glScissor( 0,0, (GLsizei) width, (GLsizei) tall );
 #endif
+#endif // OSX
 }
 
 
@@ -1468,7 +1524,7 @@ void CSDLMgr::PumpWindowsMessageLoop()
 	// nWarpDelta is ideally 200, but will be less for a small
 	// window size.
 	const int nWarpDelta = nWindowHeight > 600 ? 200 : nWindowHeight/3;
-	if( m_bHasFocus && !m_bCursorVisible )
+	if( !m_bRawInput && m_bHasFocus && !m_bCursorVisible )
 	{
 		// Every frame, check to see if we have focus, are visible, and yet
 		// the mouse is too far from the target spot. We check for this here
@@ -1682,6 +1738,13 @@ void CSDLMgr::PumpWindowsMessageLoop()
 						m_mapSentInvalidate.RemoveAll();*/
 						break;
 					}
+#ifdef OSX
+					case SDL_WINDOWEVENT_SIZE_CHANGED:
+					{
+						UpdateDrawable();
+						break;
+					}
+#endif
 					case SDL_WINDOWEVENT_FOCUS_GAINED:
 					{
 						m_bHasFocus = true;
@@ -1802,6 +1865,8 @@ void CSDLMgr::DestroyGameWindow()
 			SDL_GL_DeleteContext(m_GLContext);
 			m_GLContext = NULL;
 		}
+		// leaving fullscreen shows the window at its old size for a moment
+		if ( IsOSX() ) SDL_HideWindow(m_Window);
 		SDL_SetWindowFullscreen(m_Window, SDL_FALSE);  // just in case.
 		SDL_SetWindowGrab(m_Window, SDL_FALSE);  // just in case.
 		SDL_DestroyWindow(m_Window);
@@ -1825,8 +1890,13 @@ void CSDLMgr::GetMouseDelta( int &x, int &y, bool bIgnoreNextMouseDelta )
 {
 	SDLAPP_FUNC;
 
+#ifdef OSX
+	x = m_nMouseXDelta * m_flPixelScale;
+	y = m_nMouseYDelta * m_flPixelScale;
+#else
 	x = m_nMouseXDelta * m_flMouseXScale;
 	y = m_nMouseYDelta * m_flMouseYScale;
+#endif
 
 	m_nMouseXDelta = m_nMouseYDelta = 0;
 }
@@ -1862,6 +1932,12 @@ void CSDLMgr::GetNativeDisplayInfo( int nDisplay, uint &nWidth, uint &nHeight, u
 	nRefreshHz = mode.refresh_rate;
 	nWidth = mode.w;
 	nHeight = mode.h;
+#ifdef OSX
+	// a fullscreen space leaves the strip beside the camera housing black
+	mode.h -= GetCameraHousingHeight( mode.w, mode.h );
+	nWidth = ( uint )( mode.w * m_flPixelScale + 0.5f );
+	nHeight = ( uint )( mode.h * m_flPixelScale + 0.5f );
+#endif
 }
 
 
@@ -1886,7 +1962,7 @@ void CSDLMgr::DisplayedSize( uint &width, uint &height )
 	SDLAPP_FUNC;
 
 	int w, h;
-	SDL_GetWindowSize(m_Window, &w, &h);
+	SDL_GL_GetDrawableSize( m_Window, &w, &h );
 	width = (uint) w;
 	height = (uint) h;
 }
@@ -1994,11 +2070,7 @@ void CSDLMgr::GetDesiredPixelFormatAttribsAndRendererInfo( uint **ptrOut, uint *
 	if (rendInfoOut)
 	{
 		GLMDisplayDB *db = GetDisplayDB();
-#ifdef OSX
-		*rendInfoOut = db->m_renderers->Head()->m_info;
-#else
 		*rendInfoOut = db->m_renderer.m_info;
-#endif
 	}
 }
 
@@ -2055,7 +2127,7 @@ GLMDisplayDB *CSDLMgr::GetDisplayDB( void )
 	return m_displayDB;
 }
 
-#ifndef OSX
+#ifndef PLATFORM_COCOA
 #include "glmdisplaydb_linuxwin.inl"
 #endif
 

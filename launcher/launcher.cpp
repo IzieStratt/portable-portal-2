@@ -748,7 +748,7 @@ bool CSourceAppSystemGroup::Create()
 		{ "", "" }					// Required to terminate the list
 	};
 
-#ifdef OSX
+#ifdef PLATFORM_COCOA
 	AddSystem( (IAppSystem *)CreateCCocoaMgr(), COCOAMGR_INTERFACE_VERSION );
 #endif
 
@@ -1735,7 +1735,7 @@ extern "C" DLL_EXPORT int LauncherMain( int argc, char **argv )
 
 		CSourceAppSystemGroup sourceSystems;
 		CSteamApplication steamApplication( &sourceSystems );
-#ifdef OSX
+#ifdef PLATFORM_COCOA
 		extern int ValveCocoaMain( CAppSystemGroup *pApp );
 		int nRetval = ValveCocoaMain( &steamApplication ); 
 #else
