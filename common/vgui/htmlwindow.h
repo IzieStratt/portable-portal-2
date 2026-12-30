@@ -153,7 +153,7 @@ private:
 	LPARAM m_iMousePos; // the lParam value for the last mouse movement on the object, used in GetMsgProc()
 	UINT mouse_msg; // used to enumerate mouse functions to child windows, see EnunChildProc()
 	bool m_bVisible;
-	long m_hIEWndProc;
+	LONG_PTR m_hIEWndProc;
 };
 
 #endif // _WIN32

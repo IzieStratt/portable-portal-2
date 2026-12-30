@@ -287,9 +287,9 @@ void ScrollBar::PerformLayout()
 				//properly.
 				int nButtonXPos = 0;
 
-#if defined(OSX)
+#if defined(PLATFORM_COCOA)
 				nButtonXPos = -wide/6;
-#elif defined(LINUX)
+#elif defined(PLATFORM_FREETYPE)
 				nButtonXPos = 1;
 #endif
 

@@ -675,8 +675,7 @@ void CMatSystemTexture::SetMaterial( IMaterial *pMaterial )
 	float flPixelCenterX = 0.0f;
 	float flPixelCenterY = 0.0f;
 
-	// TOGL Linux/Win now automatically accounts for the half pixel offset between D3D9 vs. GL, but OSX's version of togl doesn't
-	if ( !IsOSX() && !IsX360() )
+	if ( !IsX360() )
 	{
 		// only do texel fudges on D3D
 		if ( m_iWide > 0.0f && m_iTall > 0.0f)

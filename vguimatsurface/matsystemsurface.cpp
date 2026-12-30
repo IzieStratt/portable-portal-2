@@ -17,7 +17,7 @@
 #ifdef OSX
 #include <Carbon/Carbon.h>
 #endif
-#ifdef LINUX
+#ifdef PLATFORM_FREETYPE
 #include <fontconfig/fontconfig.h>
 #endif
 
@@ -165,7 +165,7 @@ EXPOSE_SINGLE_INTERFACE_GLOBALVAR( CMatSystemSurface, ISurface,
 EXPOSE_SINGLE_INTERFACE_GLOBALVAR( CMatSystemSurface, ISchemeSurface, 
 						SCHEME_SURFACE_INTERFACE_VERSION, g_MatSystemSurface );
 
-#ifdef LINUX
+#ifdef PLATFORM_FREETYPE
 CUtlDict< CMatSystemSurface::font_entry, unsigned short > CMatSystemSurface::m_FontData;
 #endif
 
@@ -300,7 +300,7 @@ bool CMatSystemSurface::Connect( CreateInterfaceFn factory )
 #ifdef USE_SDL
 	g_pLauncherMgr = (ILauncherMgr *)factory(  SDLMGR_INTERFACE_VERSION, NULL );
 #endif
-#if defined( OSX )
+#ifdef PLATFORM_COCOA
 	g_pLauncherMgr = (ILauncherMgr *)factory(  COCOAMGR_INTERFACE_VERSION, NULL );
 #endif
 
@@ -487,7 +487,7 @@ InitReturnVal_t CMatSystemSurface::Init( void )
 	{
 		FontManager().SetLanguage( "english" );
 	}
-#ifdef LINUX
+#ifdef PLATFORM_FREETYPE
 	FontManager().SetFontDataHelper( &CMatSystemSurface::FontDataHelper );
 #endif
 
@@ -709,7 +709,7 @@ bool CMatSystemSurface::SupportsFeature( SurfaceFeature_t feature )
 
 void CMatSystemSurface::AttachToWindow( void *hWnd, bool bLetAppDriveInput )
 {
-#ifdef LINUX
+#ifdef PLATFORM_FREETYPE
 	InputDetachFromWindow( m_HWnd );
 	m_HWnd = hWnd;
 	if ( hWnd )
@@ -843,15 +843,8 @@ void CMatSystemSurface::StartDrawingIn3DSpace( const VMatrix &screenToWorld, int
 // so in theory we shouldn't need to do any adjustments for setting up the screen
 // HOWEVER, we must do the offset, else the driver will think the text is something that should
 // be antialiased, so the text will look broken if antialiasing is turned on (usually forced on in the driver)
-// TOGL Linux/Win now automatically accounts for the half pixel offset between D3D9 vs. GL, so we only need this under OSX
-#if defined( OSX )
-// OGL OSX doesn't need this offset fudge
-float g_flPixelOffsetX = 0.0f;
-float g_flPixelOffsetY = 0.0f;
-#else
 float g_flPixelOffsetX = 0.5f;
 float g_flPixelOffsetY = 0.5f;
-#endif
 bool g_bCheckedCommandLine = false;
 
 extern void ___stop___( void );
@@ -2433,7 +2426,7 @@ bool CMatSystemSurface::AddCustomFontFile( const char *fontFileName )
 #endif // X360
 #elif defined( _PS3 )
 	return true;
-#elif defined( OSX )
+#elif defined( PLATFORM_COCOA )
 	// Just load the font data, decrypt in memory and register for this process
 	CUtlBuffer buf;
 	if ( !g_pFullFileSystem->ReadFile( fontFileName, NULL, buf ) )
@@ -2480,7 +2473,7 @@ bool CMatSystemSurface::AddCustomFontFile( const char *fontFileName )
   }
 #endif
 	return err == noErr;
-#elif defined(LINUX)
+#elif defined( PLATFORM_FREETYPE )
 
 	int size;
 	if ( CMatSystemSurface::FontDataHelper( NULL, size, fontFileName ) )
@@ -2492,7 +2485,7 @@ bool CMatSystemSurface::AddCustomFontFile( const char *fontFileName )
 #endif
 }
 
-#ifdef LINUX
+#ifdef PLATFORM_FREETYPE
 
 static void RemoveSpaces( CUtlString &str )
 {

@@ -221,7 +221,7 @@ void MenuBar::OnMenuClose()
 //-----------------------------------------------------------------------------
 // Purpose: Message map
 //-----------------------------------------------------------------------------
-void MenuBar::OnCursorEnteredMenuButton(int VPanel)
+void MenuBar::OnCursorEnteredMenuButton(VPANEL VPanel)
 {
 	VPANEL menuButton = (VPANEL)VPanel;
 	// see if we had a menu open

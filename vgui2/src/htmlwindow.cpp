@@ -648,7 +648,7 @@ BOOL CALLBACK EnumChildProc( HWND hwnd,  LPARAM lParam )
 			}
 		
 			// also tell it that it got focus
-			if ( ::PostMessage(hwnd, WM_SETFOCUS, reinterpret_cast<uint>(win->GetIEHWND()), lParam)==0) 
+			if ( ::PostMessage(hwnd, WM_SETFOCUS, reinterpret_cast<WPARAM>(win->GetIEHWND()), lParam)==0) 
 			{ 
 				//DWORD err= GetLastError();
 				DEBUG("msg2 not delivered");
@@ -1317,7 +1317,7 @@ void HtmlWindow::OnMouse(vgui::MouseCode code,MOUSE_STATE s,int x,int y)
 	}
 
 	// also tell it that it got focus
-	if (m_ieHWND && ::PostMessage(m_ieHWND, WM_SETFOCUS, reinterpret_cast<uint>(m_oleObjectHWND), lParam)==0) 
+	if (m_ieHWND && ::PostMessage(m_ieHWND, WM_SETFOCUS, reinterpret_cast<WPARAM>(m_oleObjectHWND), lParam)==0) 
 	{ 
 		//DWORD err= GetLastError();
 		DEBUG("msg2 not delivered");

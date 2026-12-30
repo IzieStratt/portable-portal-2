@@ -238,7 +238,7 @@ void CursorSelect( InputContextHandle_t hContext, HCursor hCursor )
 
 	g_pInputSystem->SetMouseCursorVisible( s_bCursorVisible );
 
-#elif defined( PLATFORM_OSX )
+#elif defined( PLATFORM_COCOA )
 	
 	s_hCursor = hCursor;
     s_bCursorVisible = true;
@@ -360,7 +360,7 @@ void ActivateCurrentCursor( InputContextHandle_t hContext )
 	{
 #if defined( WIN32 ) && !defined( USE_SDL )
 		g_pInputStackSystem->SetCursorIcon( hContext, s_hCurrentCursor );
-#elif defined( OSX )
+#elif defined( PLATFORM_COCOA )
 		if ( !CGCursorIsVisible() && !CommandLine()->FindParm("-keepmousehooked") )
 		{
 			CGDisplayShowCursor(kCGDirectMainDisplay);
@@ -381,7 +381,7 @@ void ActivateCurrentCursor( InputContextHandle_t hContext )
 	{
 #if defined( WIN32 ) && !defined( USE_SDL )
 		g_pInputStackSystem->SetCursorIcon( hContext, INPUT_CURSOR_HANDLE_INVALID );
-#elif defined( OSX )
+#elif defined( PLATFORM_COCOA )
 		if ( CGCursorIsVisible() && !CommandLine()->FindParm("-keepmousehooked") )
 		{
 			CGDisplayHideCursor(kCGDirectMainDisplay);

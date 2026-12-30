@@ -428,15 +428,22 @@ HScheme CSchemeManager::LoadSchemeFromFileEx( VPANEL sizingPanel, const char *pF
 	{
 		VPROF_2( "CSchemeManager::LoadSchemeFromFileEx -> LoadFromFile", VPROF_BUDGETGROUP_OTHER_VGUI, false, 0 );
 
+		GetSymbolProc_t pfnSymbolProc = NULL;
+#if defined( OSX ) && defined( PLATFORM_FREETYPE )
+		// retail's $OSX sizes allow for the line gap in univers, which freetype leaves out, and sourcescheme has no univers
+		if ( !V_stristr( pFilename, "SourceScheme" ) )
+			pfnSymbolProc = FreeTypeSymbolProc;
+#endif
+
 		// look first in skins directory
-		bool bResult = pKVData->LoadFromFile( g_pFullFileSystem, pFilename, "SKIN" );
+		bool bResult = pKVData->LoadFromFile( g_pFullFileSystem, pFilename, "SKIN", pfnSymbolProc );
 		if ( !bResult )
 		{
-			bResult = pKVData->LoadFromFile( g_pFullFileSystem, pFilename, "GAME" );
+			bResult = pKVData->LoadFromFile( g_pFullFileSystem, pFilename, "GAME", pfnSymbolProc );
 			if ( !bResult )
 			{
 				// look in any directory
-				bResult = pKVData->LoadFromFile( g_pFullFileSystem, pFilename, NULL );
+				bResult = pKVData->LoadFromFile( g_pFullFileSystem, pFilename, NULL, pfnSymbolProc );
 			}
 		}
 

@@ -10,22 +10,22 @@
 #include <Carbon/Carbon.h>
 
 #include "vgui_internal.h"
-#include "VPanel.h"
-#include "UtlVector.h"
-#include <KeyValues.h>
+#include "vpanel.h"
+#include "utlvector.h"
+#include <keyvalues.h>
 
-#include <vgui/VGUI.h>
-#include <vgui/ISystem.h>
-#include <vgui/IClientPanel.h>
-#include <vgui/IInputInternal.h>
-#include <vgui/IPanel.h>
-#include <vgui/ISurface.h>
-#include <vgui/IVGui.h>
-#include <vgui/KeyCode.h>
-#include <vgui/MouseCode.h>
-#include "vgui/Cursor.h"
+#include <vgui/vgui.h>
+#include <vgui/isystem.h>
+#include <vgui/iclientpanel.h>
+#include <vgui/iinputinternal.h>
+#include <vgui/ipanel.h>
+#include <vgui/isurface.h>
+#include <vgui/ivgui.h>
+#include <vgui/keycode.h>
+#include <vgui/mousecode.h>
+#include "vgui/cursor.h"
 
-#include "UtlLinkedList.h"
+#include "utllinkedlist.h"
 #include "tier0/icommandline.h"
 
 // memdbgon must be the last include file in a .cpp file!!!
@@ -2285,11 +2285,19 @@ void CInputOSX::SurfaceGetCursorPos( int &x, int &y )
 	}
 	else
 	{
+#ifdef PLATFORM_64BITS
+		CGEventRef ev = CGEventCreate( NULL );
+		CGPoint cgpt = CGEventGetLocation( ev );
+		CFRelease( ev );
+		x = (int)cgpt.x;
+		y = (int)cgpt.y;
+#else
 		::Point pnt;
 		GetGlobalMouse( &pnt );
 		
 		x = pnt.h;
 		y = pnt.v;
+#endif
 		
 		// translate into coordinates relative to surface
 		int px, py, pw, pt;
