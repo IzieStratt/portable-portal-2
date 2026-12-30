@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<link rel="icon" href="data:,">
+<title>Private page</title>
+<style>
+	body { margin: 0; height: 100dvh; display: grid; place-content: center; background: #000; color: #ddd; font: 18px/1.5 system-ui; text-align: center }
+	p { margin: 0 24px; max-width: 26em }
+</style>
+<p id="text">This page is private. To open it, use the full link you were given.</p>
+<script>
+if ( location.pathname === '/enter' )
+{
+	const text = document.getElementById( 'text' );
+	const key = location.hash.slice( 1 );
+	history.replaceState( null, '', '/' );
+	if ( key )
+		text.textContent = 'Opening...';
+	( key ? fetch( '/key', { method: 'POST', body: key } ).then( ( reply ) => reply.status ) : Promise.resolve( 204 ) ).then( ( status ) => {
+		if ( status === 204 )
+			location.reload();
+		else
+			text.textContent = status === 403 ? 'This link no longer works. Ask for a new one.' : 'Something went wrong. Open your link again in a minute.';
+	}, () => text.textContent = 'There is no connection. Open your link again.' );
+}
+</script>
+</html>

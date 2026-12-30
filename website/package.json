@@ -1,0 +1,10 @@
+{
+  "name": "portal2-website",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.19" },
+  "devDependencies": {
+    "aws4fetch": "1.0.20",
+    "wrangler": "4.172.1"
+  }
+}
