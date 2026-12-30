@@ -45,7 +45,7 @@ def expect(condition, message):
 
 class Mac:
     build_time = 240
-    KEYS = {"equal": 24, "z": 6, "y": 16, "s": 1, "e": 14, "t": 17}
+    KEYS = {"equal": 24, "z": 6, "y": 16, "s": 1, "e": 14, "t": 17, "Return": 36}
 
     def __init__(self):
         self.playback = load("playback", HERE / "playback.py")
@@ -218,13 +218,17 @@ def visible(picture):
     return sum(value > 8 for value in green) > len(green) / 4
 
 
-def make_and_play(editor):
+def make_and_play(editor, polished=False):
     """A person makes a puzzle, saves it, builds it and plays it."""
     editor.game.console("cm_play_intro_video 0", "con_drawnotify 0", "developer 0", "cl_showfps 0")
     # the menu starts the Puzzle Maker a little after the console answers
     time.sleep(15)
-    for place in COMMUNITY_CHAMBERS, CREATE_CHAMBERS, NEW_CHAMBER:
-        editor.click(place)
+    editor.click(COMMUNITY_CHAMBERS)
+    if polished:
+        editor.key("Return")
+    else:
+        editor.click(CREATE_CHAMBERS)
+    editor.click(NEW_CHAMBER)
     editor.wait_for(lambda: "END loading assets" in editor.log(), "editor")
     time.sleep(10)
     empty = editor.look("1-new")
@@ -259,7 +263,7 @@ def make_and_play(editor):
     expect('"ITEM_CUBE"' in puzzle, "the saved puzzle has no cube")
 
     time.sleep(3)
-    editor.click(PLAY_BUTTON)
+    editor.click((508, 31) if polished else PLAY_BUTTON)
     editor.look("8-building")
 
     def built():
@@ -276,6 +280,7 @@ def make_and_play(editor):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--build-dir", type=pathlib.Path, help="a Linux or Windows build (default: the Mac app)")
+    parser.add_argument("--polished", action="store_true", help="use the polished menu and toolbar layout")
     parser.add_argument("--pictures", type=pathlib.Path, help="keep a picture of each step in this folder")
     args = parser.parse_args()
     if args.pictures:
@@ -287,7 +292,7 @@ def main():
         game = Desktop(args.build_dir) if args.build_dir else Mac()
         editor = Editor(game, args.pictures)
         try:
-            make_and_play(editor)
+            make_and_play(editor, polished=args.polished)
         except AssertionError:
             if args.pictures:
                 shutil.copy(game.root / "portal2/console.log", args.pictures)

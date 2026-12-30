@@ -15,6 +15,7 @@ Other options go to the build script, such as -j 4.
 """
 import argparse
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -91,7 +92,7 @@ def check_builder(package, files):
     for file in sorted(path for path in files if path.is_file()):
         # Windows programs spell paths with backslashes and in any case
         data = file.read_bytes().replace(b"\\", b"/").lower()
-        if any(path in data for path in paths):
+        if any(re.search(rb"(?<![\w.])" + re.escape(path), data) for path in paths):
             named.append(str(file.relative_to(package)))
     if named:
         shutil.rmtree(package)

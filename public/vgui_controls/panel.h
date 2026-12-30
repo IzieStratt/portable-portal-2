@@ -924,7 +924,9 @@ private:
 	virtual Panel *GetPanel() { return this; }
 
 	// private methods
+protected:
 	void Think();
+private:
 	void PerformApplySchemeSettings();
 
 	void InternalPerformLayout();

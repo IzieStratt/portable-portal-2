@@ -361,7 +361,7 @@ def projected_light_is_whole(game):
     time.sleep(22)
     game.console.query("ent_fire @debug_skip_to_second_stasis Trigger")
     time.sleep(13)
-    game.console.query(["cl_drawhud 0", "r_drawviewmodel 0", "setang 12 175 0",
+    game.console.query(["cl_drawhud 0", "r_drawviewmodel 0", "con_notifytime 0", "setang 12 175 0",
                         "ent_fire container_entry_door Unlock", "ent_fire container_entry_door Open"])
     time.sleep(2)
     shot, _ = take_picture(game, "projected_light")

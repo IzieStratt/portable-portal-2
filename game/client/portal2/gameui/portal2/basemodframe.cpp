@@ -110,6 +110,9 @@ CBaseModFrame::CBaseModFrame( vgui::Panel *parent, const char *panelName, bool o
 	bool cancelButtonEnabled, bool imgBloodSplatterEnabled, bool doButtonEnabled ):
 		BaseClass(parent, panelName, true, false ),
 		m_ActiveControl(0),
+#ifdef PORTAL2_POLISHED
+		m_bLoadingLayout( false ),
+#endif
 		m_FooterEnabled(false),
 		m_OkButtonEnabled(okButtonEnabled),
 		m_CancelButtonEnabled(cancelButtonEnabled),
@@ -916,7 +919,18 @@ void CBaseModFrame::ApplySchemeSettings( IScheme *pScheme )
 		m_nAltRandomTileImageId[i] = CBaseModPanel::GetSingleton().GetImageId( g_AltRandomTileImageNames[i] );
 	}
 
+#ifdef PORTAL2_POLISHED
+	// a layout that loads again deletes its controls
+	vgui::PHandle hActiveControl;
+	hActiveControl = m_ActiveControl;
+	m_bLoadingLayout = true;
 	LoadLayout();
+	m_bLoadingLayout = false;
+	if ( !hActiveControl.Get() )
+		m_ActiveControl = NULL;
+#else
+	LoadLayout();
+#endif
 	DisableFadeEffect();
 
 	if ( m_nDialogStyle )

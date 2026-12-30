@@ -112,7 +112,12 @@ extern ConVar mp_should_gib_bots;
 extern ConVar breakable_disable_gib_limit;
 extern ConVar breakable_multiplayer;
 ConVar mp_server_player_team( "mp_server_player_team", "0", FCVAR_DEVELOPMENTONLY );
+#if defined( __wasm__ ) && defined( PORTAL2_POLISHED )
+// a first visit downloads the level while it loads
+ConVar mp_wait_for_other_player_timeout( "mp_wait_for_other_player_timeout", "900", FCVAR_CHEAT, "Maximum time that we wait in the transition loading screen for the other player." );
+#else
 ConVar mp_wait_for_other_player_timeout( "mp_wait_for_other_player_timeout", "100", FCVAR_CHEAT, "Maximum time that we wait in the transition loading screen for the other player." );
+#endif
 ConVar mp_wait_for_other_player_notconnecting_timeout( "mp_wait_for_other_player_notconnecting_timeout", "10", FCVAR_CHEAT, "Maximum time that we wait in the transition loading screen after we fully loaded for partner to start loading." );
 ConVar mp_dev_wait_for_other_player( "mp_dev_wait_for_other_player", "1", FCVAR_DEVELOPMENTONLY, "Force waiting for the other player." );
 

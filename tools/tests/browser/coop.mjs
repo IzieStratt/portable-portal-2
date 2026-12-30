@@ -192,9 +192,6 @@ try
 		guest = await openGuest();
 	await sleep( 4000 );
 	await click( guest );
-	// drawing in software, the guest's page can take longer to load again than the host waits. this counts from the next join
-	await waitFor( host, /^Did not detect any valid joysticks/, 120 );
-	await command( host, 'sv_timeout 300' );
 	await waitFor( guest, /^Redownloading all lightmaps/, 400 );
 	if ( online )
 	{

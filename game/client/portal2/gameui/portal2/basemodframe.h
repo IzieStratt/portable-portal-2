@@ -167,6 +167,17 @@ namespace BaseModUI {
 		static bool m_DrawTitleSafeBorder;
 
 		vgui::Panel* m_ActiveControl;
+#ifdef PORTAL2_POLISHED
+		// calls no OnThink while a layout loads, because its controls may be deleted already
+		virtual void Think()
+		{
+			if ( !m_bLoadingLayout )
+				BaseClass::Think();
+			else if ( IsVisible() )
+				InvalidateLayout( true );
+		}
+		bool m_bLoadingLayout;
+#endif
 
 		vgui::Label* m_LblTitle;
 

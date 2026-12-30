@@ -98,6 +98,15 @@ class PackageTests(unittest.TestCase):
         self.assertIn("No game files", run.stderr)
         self.assertNotIn("Building", run.stdout)
 
+    def test_builder_home_is_an_absolute_path_not_a_steam_folder(self):
+        script = self.package / "run.sh"
+        with mock.patch.object(pathlib.Path, "home", return_value=pathlib.Path("/root")):
+            self.write(script, b'"$HOME/.steam/root/steamapps/common/Portal 2"')
+            self.assertTrue(package.check_builder(self.package, [script]))
+            self.write(script, b'"/root/checkout/game"')
+            self.assertFalse(package.check_builder(self.package, [script]))
+            self.assertFalse(self.package.exists())
+
     def start(self, mac, self_contained, install=None):
         """Start a package with a stand-in for the game, and return its result and the game's folder."""
         game = self.root / "app/Contents/Resources/game" if mac else self.root / "app"

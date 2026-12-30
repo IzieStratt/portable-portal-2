@@ -45,7 +45,7 @@ SKIPPED_FILES = {"pathmatch.cpp", "coroutine.cpp", "processutils_posix.cpp"}
 O1_FILES = {"sheetsimulator.cpp"}
 LIBRARIES = OUT / "libraries"
 bm.TARGETS["valve_avi"]["includes"] = [LIBRARIES / "include"]
-bm.TARGETS["client"].setdefault("extra_files", []).extend(["browser/client/vvideo.cpp", "browser/client/coop.cpp"])
+bm.TARGETS["client"].setdefault("extra_files", []).extend(["browser/client/vvideo.cpp", "browser/client/coop.cpp", "browser/client/puzzles.cpp"])
 bm.TARGETS["vstdlib"].setdefault("extra_files", []).append("browser/maptools/processes.cpp")
 # the other c libraries include this from another header
 bm.TARGETS["vvis_launcher"]["cflags"] = ["-include", "stdio.h"]

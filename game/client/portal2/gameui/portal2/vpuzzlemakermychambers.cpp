@@ -35,6 +35,10 @@
 #include "vgui/iinput.h"
 #include "iinput.h"
 
+#if defined( __wasm__ ) && defined( PORTAL2_POLISHED )
+#include "../../../../../browser/client/puzzles.h"
+#endif
+
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
 
@@ -195,6 +199,16 @@ void CPuzzleMakerMyChambers::ApplySchemeSettings( vgui::IScheme *pScheme )
 
 	// Start populating the maps from disk
 	PopulateChamberListFromDisk();
+
+#ifdef PORTAL2_POLISHED
+	if ( m_bSetupComplete && m_bPuzzlesLoadedFromDisk )
+	{
+		SortAndListChambers();
+		ShowPuzzleInformation( true );
+		SetSelectedChamber( m_nSelectedListItemIndex );
+		m_pChamberList->NavigateTo();
+	}
+#endif
 
 	if ( m_nAutoSaveIndex != -1 )
 	{
@@ -648,6 +662,13 @@ void CPuzzleMakerMyChambers::FinishPuzzleInfoLoad( void )
 	}
 	else
 	{
+#if defined( __wasm__ ) && defined( PORTAL2_POLISHED )
+		for ( int i = 1; i < m_SavedChambers.Count(); i++ )
+		{
+			if ( Puzzles_IsImported( m_SavedChambers[i]->m_publishInfo.m_strPuzzleFileName ) )
+				m_nSelectedListItemIndex = i;
+		}
+#endif
 		SetSelectedChamber( m_nSelectedListItemIndex );
 	}
 }
@@ -839,7 +860,12 @@ void CPuzzleMakerMyChambers::OnKeyCodePressed( KeyCode code )
 	case KEY_XBUTTON_LEFT_SHOULDER:
 	case STEAMCONTROLLER_LEFT_BUMPER:
 		{
+#if defined( __wasm__ ) && defined( PORTAL2_POLISHED )
+			if ( !m_bInEditor && m_nAutoSaveIndex == -1 && m_nSelectedListItemIndex > 0 && m_SavedChambers.IsValidIndex( m_nSelectedListItemIndex ) )
+				Puzzles_Export( m_SavedChambers[m_nSelectedListItemIndex]->m_publishInfo.m_strPuzzleFileName, this, FixFooter );
+#else
 			ViewMapInWorkshop();
+#endif
 		}
 		break;
 	}
@@ -1206,7 +1232,13 @@ void CPuzzleMakerMyChambers::UpdateSpinners( void )
 		m_pThumbnailSpinner->SetFrame( nAnimFrame );
 
 		const bool bThumbnailLoading = ( m_bPuzzlesLoadedFromDisk == true ) && ( m_flNextLoadThumbnailTime || m_nThumbnailImageId == -1 );
+#if defined( __wasm__ ) && defined( PORTAL2_POLISHED )
+		// an imported puzzle has no picture file, and the sign would never end
+		const bool bNoPicture = m_SavedChambers.IsValidIndex( m_nSelectedListItemIndex ) && m_SavedChambers[m_nSelectedListItemIndex]->m_publishInfo.m_strScreenshotFileName.IsEmpty();
+		m_pThumbnailSpinner->SetVisible( bThumbnailLoading && !bNoPicture );
+#else
 		m_pThumbnailSpinner->SetVisible( bThumbnailLoading );
+#endif
 	}
 }
 
@@ -1430,6 +1462,10 @@ void CPuzzleMakerMyChambers::UpdateFooter()
 				{
 					pFooter->SetButtonText( FB_YBUTTON, "#PORTAL2_PuzzleMaker_DeletePuzzle" );
 				}			
+#if defined( __wasm__ ) && defined( PORTAL2_POLISHED )
+				nButtons |= FB_LSHOULDER;
+				pFooter->SetButtonText( FB_LSHOULDER, "Export" );
+#endif
 			}
 
 		}

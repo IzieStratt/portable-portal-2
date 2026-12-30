@@ -45,17 +45,26 @@ Both start at the page's size in screen pixels. The picture is never less than 2
 | Startup movie | Plays | Skipped, as with `-novid` |
 | A controller plugged in during a level | Its right stick does nothing until the `joyadvancedupdate` command, because Valve's code sets up the sticks once | Both sticks work at once |
 | Main menu | Valve's | Without Robot Enrichment. Its shop and items for the robots in co-op come from Steam, which is off in every build |
-| Puzzle Maker | Valve's. Three of the four entries in its first menu need Steam, a loading sign there never ends, and Help does nothing | The first menu has only Create Test Chambers. Help opens Valve's pages in a new tab |
+| Puzzle Maker | Valve's. Three of the four entries in its first menu need Steam, a loading sign there never ends, and Help does nothing | The first menu has only Create Test Chambers and Import Test Chamber. The list of puzzles has Export. See [Puzzle files](#puzzle-files). Help opens Valve's pages in a new tab |
 | Online co-op | Valve's message that it needs Steam | A room on the website, when the page comes from one that has rooms. See [Two players](#two-players) |
-| Files | `index.html`, `platform/gl.cpp` | also `follow()` in `index.html`, `Page_Resize` in `platform/main.cpp`, `platform/video.cpp`, `platform/net.cpp`, `platform/net.js`, `client/vvideo.cpp`, `client/coop.cpp`, and the largest window size in `materialsystem/cmaterialsystem.cpp` |
+| Files | `index.html`, `platform/gl.cpp` | also `follow()` in `index.html`, `Page_Resize` in `platform/main.cpp`, `platform/video.cpp`, `platform/net.cpp`, `platform/net.js`, `platform/puzzles.cpp`, `platform/puzzles.js`, `client/vvideo.cpp`, `client/coop.cpp`, `client/puzzles.cpp`, and the largest window size in `materialsystem/cmaterialsystem.cpp` |
 
 Resizing is quick because of code that every polished build with OpenGL shares: `ResizeBackBuffer` recreates only the render targets that follow the window, and `OnScreenSizeChanged` in `vguimatsurface/matsystemsurface.cpp` keeps every font whose size stays the same. The menu's tiles do not flip at a new size, because of `m_nResizedFrame` in `transitionpanel.cpp`. Advanced Video describes the selected row, where retail always describes Anti-Aliasing. A new size also frees the old font textures (`CFontTextureCache::Clear`), which retail never does, and logs no messages about a missing file or a second registration. Outside Windows, retail sets up controllers again every five seconds, and polished only when SDL reports a new one.
+
+## Puzzle files
+
+In a polished build, puzzles move between the browser and desktop Portal 2 as the Puzzle Maker's own `.p2c` files.
+
+- **Export** in the list of puzzles downloads the selected puzzle, byte for byte. Desktop Portal 2 lists it once it is in `portal2/puzzles/<Steam ID>` in the game's folder.
+- **Import Test Chamber** in the Puzzle Maker's first menu opens such a file and shows it in the list. The picture is missing until the puzzle is saved here, because it is a file of its own.
+
+An import never replaces a puzzle. The editor names each file after the creation time inside it, so when that name is taken, the import moves the time on by a second until it finds a free one. Such a copy also loses its link to the Workshop. A file that is damaged or not a puzzle changes nothing, and the game says so.
 
 ## Two players
 
 In a polished build on the [website](../website/README.md), Play Cooperative Game in the menu opens a room and copies a link for a friend. As plain static files, the game has no relay and shows Valve's message that this needs Steam.
 
-Two tabs of one browser can also play co-op together without a relay. Open `?room=NAME&map=mp_coop_doors` in one and `?room=NAME` in the other. The first tab hosts: its game runs the server, as in Valve's design. The level starts when the guest's game is ready, because the game gives up on a partner who starts to connect more than 10 seconds late. A page without a relay or a room keeps the network off (`-noip`), and so does a retail build.
+Two tabs of one browser can also play co-op together without a relay. Open `?room=NAME&map=mp_coop_doors` in one and `?room=NAME` in the other. The first tab hosts: its game runs the server, as in Valve's design. The level starts when the guest's game is ready, because the game gives up on a partner who starts to connect more than 10 seconds late. Once the partner connects, a polished build waits up to 15 minutes for the level to load, instead of Valve's 100 seconds, because a first visit downloads the level meanwhile. A page without a relay or a room keeps the network off (`-noip`), and so does a retail build.
 
 A browser has no UDP sockets, and the engine exits when it cannot open one. `platform/net.cpp` answers the socket calls, and `platform/net.js` carries the packets through a `BroadcastChannel`, which reaches only pages of the same browser. On the website, they go through its relay instead. At 60 frames a second, the host sends 20 packets a second and the guest 30, about 2.5 KB/s each, and at most 1200 bytes in one.
 
@@ -98,6 +107,7 @@ Everything for the web is in `browser/`, apart from short `__wasm__` branches in
 | `platform/mount.cpp`, `platform/files.js` | The disk. See [Game files](#game-files) |
 | `platform/sound.cpp`, `platform/speaker.js` | SDL's sound device. A thread asks the engine for sound and adds that of the movies, and an audio worklet plays it. When a frame takes longer than the engine mixes ahead, the sound stops until the next one |
 | `platform/clipboard.cpp`, `platform/clipboard.js` | SDL's clipboard, for the game's text boxes. The link to a co-op room uses the same function |
+| `platform/puzzles.cpp`, `platform/puzzles.js` | The file picker and the download for [puzzle files](#puzzle-files) |
 | `platform/net.cpp`, `platform/net.js` | UDP sockets. See [Two players](#two-players) |
 | `platform/main.cpp` | Startup, and console commands from the page |
 | `platform/fontconfig.cpp` | Font lookup. Every system font is `font.ttf` |
@@ -125,6 +135,7 @@ node tools/tests/browser/kept.mjs        # the same for settings, keys, a demo a
 node tools/tests/browser/update.mjs OLD  # changes settings in the older checkout OLD, and expects them in this build
 node tools/tests/browser/quit.mjs        # quits, and starts again with a key
 node tools/tests/browser/clipboard.mjs   # copies, cuts and pastes in the console with ctrl and cmd
+node tools/tests/browser/puzzles.mjs CONTENT  # imports and exports puzzle files in a polished build
 node tools/tests/browser/early.mjs       # clicks while a slow page is still loading
 node tools/tests/browser/video.mjs       # render scale and full screen in the polished video settings
 node tools/tests/browser/controller.mjs  # walks, looks and jumps in sp_a2_laser_stairs with a simulated controller

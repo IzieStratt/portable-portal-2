@@ -22,6 +22,10 @@
 #include "vgui/iinput.h"
 #include "iinput.h"
 
+#if defined( __wasm__ ) && defined( PORTAL2_POLISHED )
+#include "../../../../../browser/client/puzzles.h"
+#endif
+
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
 
@@ -160,6 +164,18 @@ void CPuzzleMakerMenu::ApplySchemeSettings( vgui::IScheme *pScheme )
 		pCreate->SetPinCorner( PIN_TOPLEFT, x, y );
 		pCreate->NavigateTo();
 	}
+#ifdef __wasm__
+	BaseModHybridButton *pImport = static_cast< BaseModHybridButton * >( FindChildByName( "BtnPlayCoopChambers" ) );
+	if ( pCreate && pImport )
+	{
+		pImport->SetText( "Import Test Chamber" );
+		pImport->SetCommand( "ImportChamber" );
+		pImport->SetNavUp( pCreate );
+		pImport->SetNavDown( pCreate );
+		pCreate->SetNavDown( pImport );
+		pImport->SetVisible( true );
+	}
+#endif
 #endif
 
 	UpdateFooter();
@@ -267,6 +283,12 @@ void CPuzzleMakerMenu::OnCommand(const char *command)
 	{
 		CBaseModPanel::GetSingleton().OpenWindow( WT_EDITORCHAMBERLIST, this, true );
 	}
+#if defined( __wasm__ ) && defined( PORTAL2_POLISHED )
+	else if ( !V_stricmp( "ImportChamber", command ) )
+	{
+		Puzzles_Import();
+	}
+#endif
 	else if ( !V_stricmp( "MyWorkshop", command ) )
 	{
 #if !defined(NO_STEAM)
@@ -299,6 +321,9 @@ void CPuzzleMakerMenu::OnCommand(const char *command)
 
 void CPuzzleMakerMenu::OnThink()
 {
+#if defined( __wasm__ ) && defined( PORTAL2_POLISHED )
+	Puzzles_FinishImport( this, FixFooter );
+#endif
 	UpdateSpinner();
 
 	// if we didn't find the avatar right off keep trying
