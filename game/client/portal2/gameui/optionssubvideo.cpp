@@ -462,7 +462,7 @@ public:
 
 		// append the recommended flag
 		wchar_t newText[512];
-		Q_snwprintf( newText, sizeof(newText) / sizeof(wchar_t), L"%s *", text );
+		Q_snwprintf( newText, sizeof(newText) / sizeof(wchar_t), L"%ls *", text );
 
 		// reset
 		combo->UpdateItem(iItem, newText, NULL);

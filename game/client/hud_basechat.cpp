@@ -474,7 +474,7 @@ void CBaseHudChatInputLine::ApplySchemeSettings(vgui::IScheme *pScheme)
 	BaseClass::ApplySchemeSettings(pScheme);
 	
 	// FIXME:  Outline
-	vgui::HFont hFont = pScheme->GetFont( "ChatFont" );
+	vgui::HFont hFont = pScheme->GetFont( "ChatFont", true );
 
 	m_pPrompt->SetFont( hFont );
 	m_pInput->SetFont( hFont );
@@ -678,7 +678,7 @@ void CHudChatHistory::ApplySchemeSettings( vgui::IScheme *pScheme )
 {
 	BaseClass::ApplySchemeSettings( pScheme );
 
-	SetFont( pScheme->GetFont( "ChatFont" ) );
+	SetFont( pScheme->GetFont( "ChatFont", true ) );
 }
 
 void CHudChatHistory::ApplySettings( KeyValues *inResourceData )
@@ -1275,7 +1275,7 @@ void CBaseHudChat::StartMessageMode( int iMessageModeType )
 		if ( GetChatHistory() )
 		{
 			// TERROR: hack to get ChatFont back
-			GetChatHistory()->SetFont( vgui::scheme()->GetIScheme( GetScheme() )->GetFont( "ChatFont", false ) );
+			GetChatHistory()->SetFont( vgui::scheme()->GetIScheme( GetScheme() )->GetFont( "ChatFont", true ) );
 			GetChatHistory()->SetMouseInputEnabled( true );
 			GetChatHistory()->SetKeyBoardInputEnabled( false );
 			GetChatHistory()->SetVerticalScrollbar( true );

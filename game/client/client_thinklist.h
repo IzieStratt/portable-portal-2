@@ -115,13 +115,13 @@ private:
 
 inline ClientThinkHandle_t CClientThinkList::GetInvalidThinkHandle()
 {
-	return (ClientThinkHandle_t)m_ThinkEntries.InvalidIndex();
+	return (ClientThinkHandle_t)(intp)m_ThinkEntries.InvalidIndex();
 }
 
 
 inline CClientThinkList::ThinkEntry_t* CClientThinkList::GetThinkEntry( ClientThinkHandle_t hThink )
 {
-	return &m_ThinkEntries[ (unsigned long)hThink ];
+	return &m_ThinkEntries[ (uintp)hThink ];
 }
 
 

@@ -45,7 +45,7 @@ public:
 	void DisplayPublishDialog();
 
 	// Steam Interaction
-#if !defined( _GAMECONSOLE ) && !defined( NO_STEAM )
+#if !defined( _GAMECONSOLE ) && ( !defined( NO_STEAM ) || defined( PORTAL2_PUZZLEMAKER ) )
 	STEAM_CALLBACK( CPuzzleMakerSaveDialog, OnGamepadTextInputDismissed, GamepadTextInputDismissed_t, m_CallbackGamepadTextInputDismissed );
 #endif
 

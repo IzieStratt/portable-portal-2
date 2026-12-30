@@ -7,7 +7,7 @@
 #include "cbase.h"
 #include "ugc_file_info_manager.h"
 
-#if !defined( NO_STEAM )
+#if !defined( NO_STEAM ) || defined( PORTAL2_PUZZLEMAKER )
 
 CWorkshopFileInfoManager::CWorkshopFileInfoManager( IWorkshopFileInfoManagerCallbackInterface *pCallbackInterface ) :
 	m_bActiveVotingRequest( false ),

@@ -25,8 +25,10 @@
 #include <vgui_controls/imagelist.h>
 #include "vgui_avatarimage.h"
 #include "transitionpanel.h"
+#if !defined( NO_STEAM )
 #include "econ_gcmessages.h"
 #include "gc_clientsystem.h"
+#endif
 #include "imageutils.h"
 #include "vcommunitymapdialog.h"
 #include "portal_mp_gamerules.h"
@@ -2984,7 +2986,7 @@ void CommunityMapDialog::MapDownloadAborted( const char *msg )
 // Purpose: Callback for a persona changing
 //-----------------------------------------------------------------------------
 
-#if !defined( NO_STEAM )
+#if !defined( NO_STEAM ) || defined( PORTAL2_PUZZLEMAKER )
 void CommunityMapDialog::Steam_OnPersonaUpdated( PersonaStateChange_t *pPersonaStateChanged )
 {
 	// If we're showing this user's information, update it

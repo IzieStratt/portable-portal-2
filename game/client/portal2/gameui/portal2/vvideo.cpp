@@ -579,6 +579,13 @@ void Video::PrepareResolutionList()
 	int desktopWidth, desktopHeight;
 	gameuifuncs->GetDesktopResolution( desktopWidth, desktopHeight );
 
+#if defined( USE_SDL )
+	if ( !m_bWindowed )
+	{
+		m_iAspectRatio = GetScreenAspectMode( desktopWidth, desktopHeight );
+	}
+#endif
+
 	// Add some extra modes in if we're running windowed
 	CUtlVector< vmode_t > windowedModes;
 	if ( m_bWindowed )
@@ -601,6 +608,11 @@ void Video::PrepareResolutionList()
 		// don't show modes bigger than the desktop for windowed mode
 		if ( m_bWindowed && ( plist->width > desktopWidth || plist->height > desktopHeight ) )
 			continue;
+
+#if defined( USE_SDL )
+		if ( !m_bWindowed && !IsFullscreenShape( plist->width, plist->height, desktopWidth, desktopHeight ) )
+			continue;
+#endif
 
 		// skip a mode if it is somehow already in the list (bug 30693)
 		if ( HasResolutionMode( m_nResolutionModes, m_nNumResolutionModes, plist ) )
@@ -689,6 +701,14 @@ void Video::PrepareResolutionList()
 			m_nNumResolutionModes++;
 		}
 	}
+
+#if defined( USE_SDL )
+	if ( !m_bWindowed && m_drpAspectRatio )
+	{
+		static const char *s_pAspectNames[] = { "#GameUI_AspectNormal", "#GameUI_AspectWide16x9", "#GameUI_AspectWide16x10" };
+		m_drpAspectRatio->SetCurrentSelection( s_pAspectNames[ m_iAspectRatio ] );
+	}
+#endif
 
 	// Enable the valid possible choices
 	for ( int i = 0; i < m_nNumResolutionModes; ++i )

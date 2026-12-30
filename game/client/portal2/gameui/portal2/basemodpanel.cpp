@@ -110,8 +110,10 @@
 #include "utlmap.h"
 
 #if defined( PORTAL2_PUZZLEMAKER )
+#if !defined( NO_STEAM )
 #include "gc_clientsystem.h"
 #include "econ_gcmessages.h"
+#endif
 #include "vcommunitymapdialog.h"
 #include "vratemapdialog.h"
 #include "vplaytestdemosdialog.h"
@@ -224,7 +226,7 @@ ConVar ui_fadecloud_time( "ui_fadecloud_time", "1.5", FCVAR_DEVELOPMENTONLY );
 
 ConVar ui_lastact_played( "ui_lastact_played", "0", FCVAR_HIDDEN | FCVAR_ARCHIVE, "", true, 0, true, 99 );
 
-#if !defined( NO_STEAM )
+#if !defined( NO_STEAM ) || defined( PORTAL2_PUZZLEMAKER )
 class CPortal2WorkshopManagerCallbackInterface : public CBaseWorkshopManagerCallbackInterface
 {
 public:
@@ -286,7 +288,7 @@ CBaseModPanel::CBaseModPanel(): BaseClass(0, "CBaseModPanel"),
 	m_bMoveToCommunityMapQueue( false ),
 	m_bMoveToEditorMainMenu( false )
 {
-#if !defined( NO_STEAM )
+#if !defined( NO_STEAM ) || defined( PORTAL2_PUZZLEMAKER )
 	// Set Steam overlay position
 	if ( steamapicontext && steamapicontext->SteamUtils() )
 	{
@@ -419,7 +421,7 @@ CBaseModPanel::CBaseModPanel(): BaseClass(0, "CBaseModPanel"),
 		m_flAttractDemoTimeout = 0;
 	}
 
-#if !defined( NO_STEAM )	
+#if !defined( NO_STEAM ) || defined( PORTAL2_PUZZLEMAKER )
 	
 	m_bUGCRequestsPaused = false;
 	
@@ -453,7 +455,7 @@ CBaseModPanel::CBaseModPanel(): BaseClass(0, "CBaseModPanel"),
 
 #endif // !NO_STEAM
 
-#if !defined(_GAMECONSOLE )
+#if !defined(_GAMECONSOLE ) && ( !defined( NO_STEAM ) || defined( PORTAL2_PUZZLEMAKER ) )
 	m_eCurrentQuickPlayEnumerationType = k_EWorkshopEnumerationTypeRankedByVote;
 #endif 
 }
@@ -1679,7 +1681,7 @@ void CBaseModPanel::SetupBackgroundPresentation()
 		m_iFadeOutOverlayImageID = -1;
 	}
 
-#if !defined( NO_STEAM )	
+#if !defined( NO_STEAM ) || defined( PORTAL2_PUZZLEMAKER )
 	// Reset this
 	ClearCurrentCommunityMapID();
 #endif // !NO_STEAM
@@ -2521,7 +2523,7 @@ void CBaseModPanel::OnEvent( KeyValues *pEvent )
 					CUIGameData::Get()->OpenWaitScreen( szWaitScreenText, 0.0f, pSettings );
 
 					KeyValues *kvParamsMigrate = new KeyValues( "MigrateHostToClient" );
-					kvParamsMigrate->SetUint64( "session", (uint64)(uint32)pIMatchSession );
+					kvParamsMigrate->SetUint64( "session", (uint64)(uintptr_t)pIMatchSession );
 					kvParamsMigrate->SetUint64( "clxuid", clxuid );
 					this->PostMessage( this, kvParamsMigrate );
 					return;
@@ -2538,7 +2540,7 @@ void CBaseModPanel::OnEvent( KeyValues *pEvent )
 			}
 		}
 	}
-#if !defined( NO_STEAM )
+#if !defined( NO_STEAM ) || defined( PORTAL2_PUZZLEMAKER )
 	else if ( !V_stricmp( "CommunityMap_Added", szEvent ) )
 	{
 #if !defined( _PS3 )		
@@ -2580,7 +2582,7 @@ void CBaseModPanel::OnKeyCodePressed( KeyCode code )
 void CBaseModPanel::MigrateHostToClient( KeyValues *params )
 {
 	IMatchSession *pIMatchSession = g_pMatchFramework->GetMatchSession();
-	if ( !pIMatchSession || ( (uint64)(uint32)pIMatchSession != params->GetUint64( "session" ) ) )
+	if ( !pIMatchSession || ( (uint64)(uintptr_t)pIMatchSession != params->GetUint64( "session" ) ) )
 		return;
 
 	// Relinquish the host rights
@@ -4098,7 +4100,12 @@ int CBaseModPanel::GetChapterProgress()
 		TitleData1 const *pTitleData = ( TitleData1 const * )pPlayer->GetPlayerTitleData( 0 );
 		if ( pTitleData && nNumChapters )
 		{			
-			nNumChapters = MIN( (unsigned int)nNumChapters, pTitleData->uiSinglePlayerProgressChapter );
+			unsigned int uiProgress = pTitleData->uiSinglePlayerProgressChapter;
+			// its default is 1, so 1 does not show that chapter 1 was played
+			static ConVarRef sv_unlockedchapters( "sv_unlockedchapters" );
+			if ( sv_unlockedchapters.GetInt() > 1 )
+				uiProgress = MAX( uiProgress, (unsigned int)sv_unlockedchapters.GetInt() );
+			nNumChapters = MIN( (unsigned int)nNumChapters, uiProgress );
 			nNumChapters = MAX( nNumChapters, 0 );
 			return nNumChapters;
 		}
@@ -4604,7 +4611,7 @@ char const * CBaseModPanel::GetPartnerDescKey()
 	return szResult;
 }
 
-#if !defined( NO_STEAM )
+#if !defined( NO_STEAM ) || defined( PORTAL2_PUZZLEMAKER )
 
 //-----------------------------------------------------------------------------
 // Purpose: Callback for completion of enumerating the subscribed puzzles for the user
@@ -5342,7 +5349,7 @@ const PublishedFileInfo_t *CBaseModPanel::GetUserPublishedMap( int nIndex )
 	return WorkshopManager().GetPublishedFileInfoByID( m_vecUserPublishedMaps[nIndex] );
 }
 
-#if !defined(NO_STEAM)
+#if !defined( NO_STEAM ) || defined( PORTAL2_PUZZLEMAKER )
 
 //-----------------------------------------------------------------------------
 // Purpose: Pop up the overlay showing the requested community map page

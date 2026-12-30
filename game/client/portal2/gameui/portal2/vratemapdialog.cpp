@@ -22,11 +22,13 @@
 #include <vgui_controls/imagelist.h>
 #include "vgui_avatarimage.h"
 
+#if !defined( NO_STEAM )
 #include "gc_clientsystem.h"
 #include "econ_gcmessages.h"
+#endif
 #include "vratemapdialog.h"
 #include "imageutils.h"
-#include "rtime.h"
+#include "../gcsdk/steamextra/rtime.h"
 #include "inputsystem/iinputsystem.h"
 
 #ifdef PORTAL2_PUZZLEMAKER
@@ -892,6 +894,7 @@ void RateMapDialog::CommitChanges( void )
 		WorkshopManager().UpdatePublishedItemVote( m_unMapID, bVoteUp );
 	}
 
+#if !defined( NO_STEAM )
 	// Commit our follow action if it's changed
 	if ( m_bInitialFollowState != m_bFollowing )
 	{
@@ -910,6 +913,7 @@ void RateMapDialog::CommitChanges( void )
 			GCClientSystem()->BSendMessage( msg );
 		}
 	}
+#endif
 }
 
 //-----------------------------------------------------------------------------
@@ -1398,6 +1402,7 @@ void RateMapDialog::MoveMapToHistory( void )
 	BASEMODPANEL_SINGLETON.MarkCommunityMapCompletionTime( nMapID, currentTime );
 }
 
+#if !defined( NO_STEAM )
 //-----------------------------------------------------------------------------
 // Purpose: Receive messages to do with community maps being subscribed to
 //-----------------------------------------------------------------------------
@@ -1415,5 +1420,6 @@ public:
 };
 
 GC_REG_JOB( GCSDK::CGCClient, CGCIsFollowingAuthorResponse, "CGCIsFollowingAuthorResponse", k_EMsgGCCommunityMapIsFollowingAuthorResponse, GCSDK::k_EServerTypeGCClient );
+#endif
 
 #endif // PORTAL2_PUZZLEMAKER

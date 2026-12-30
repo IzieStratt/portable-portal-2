@@ -15,11 +15,11 @@ extern IFileSystem	*filesystem;
 
 #define FILEREQUEST_IO_STALL_DELAY	45.0f // Seconds
 
-#if !defined( NO_STEAM )
+#if !defined( NO_STEAM ) || defined( PORTAL2_PUZZLEMAKER )
 extern CSteamAPIContext	*steamapicontext; // available on game clients
 #endif // !NO_STEAM
 
-#if !defined( NO_STEAM )
+#if !defined( NO_STEAM ) || defined( PORTAL2_PUZZLEMAKER )
 
 Color g_WorkshopLogColor( 0, 255, 255, 255 );
 BEGIN_DEFINE_LOGGING_CHANNEL( LOG_WORKSHOP, "Workshop", LCF_DO_NOT_ECHO, LS_MESSAGE, g_WorkshopLogColor );

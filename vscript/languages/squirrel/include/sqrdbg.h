@@ -35,7 +35,7 @@ to the following restrictions:
 extern "C" {
 #endif
 #ifndef _GAMECONSOLE
-#pragma comment(lib, "WSOCK32.LIB")
+#pragma comment(lib, "wsock32.lib")
 #endif
 struct SQDbgServer;
 typedef SQDbgServer* HSQREMOTEDBG;

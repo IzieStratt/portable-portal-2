@@ -5221,7 +5221,13 @@ const char *C_BaseEntity::GetClassname( void )
 
 	if ( !gotname )
 	{
+#ifdef _MSC_VER
 		Q_strncpy( outstr, typeid( *this ).name(), sizeof( outstr ) );
+#else
+		// callers compare with msvc's "class C_Name", and the itanium abi returns "6C_Name"
+		const char *pName = typeid( *this ).name();
+		Q_snprintf( outstr, sizeof( outstr ), "class %s", pName + strspn( pName, "0123456789" ) );
+#endif
 	}
 
 	return outstr;

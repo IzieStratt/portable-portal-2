@@ -91,7 +91,7 @@ BaseModUI::BaseModHybridButton::BaseModHybridButton( Panel *parent, const char *
 	SetPaintBorderEnabled( false );
 	SetPaintBackgroundEnabled( false );
 	SetContentAlignment( a_northwest );
-	SetClosed();
+	m_isOpen = false;
 	SetButtonActivationType( ACTIVATE_ONRELEASED );
 	SetConsoleStylePanel( true );
 
@@ -141,7 +141,7 @@ BaseModUI::BaseModHybridButton::BaseModHybridButton( Panel *parent, const char *
 	SetPaintBorderEnabled( false );
 	SetPaintBackgroundEnabled( false );
 	SetContentAlignment( a_northwest );
-	SetClosed();
+	m_isOpen = false;
 	SetButtonActivationType( ACTIVATE_ONRELEASED );
 
 	m_iUsablePlayerIndex = USE_EVERYBODY;

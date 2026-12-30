@@ -14,7 +14,7 @@
 // Version of V_ComposeFilename which can account for NULL path or filename
 void V_SafeComposeFilename( const char *pPathIn, const char *pFilenameIn, char *pDest, size_t nDestSize );
 
-#if !defined( NO_STEAM )
+#if !defined( NO_STEAM ) || defined( PORTAL2_PUZZLEMAKER )
 
 #include "steam/steam_api.h"
 #include "filesystem.h"

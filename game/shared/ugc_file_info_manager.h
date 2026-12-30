@@ -13,7 +13,7 @@
 
 #include "ugc_utils.h"
 
-#if !defined( NO_STEAM )
+#if !defined( NO_STEAM ) || defined( PORTAL2_PUZZLEMAKER )
 
 class IWorkshopFileInfoManagerCallbackInterface
 {

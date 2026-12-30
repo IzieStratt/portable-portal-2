@@ -412,7 +412,7 @@ BlobTraceEnum::BlobTraceEnum( CBaseEntity **pList, int listMax, int contentMask 
 	: m_pList( pList ),
 	  m_listMax( listMax ),
 	  m_count( 0 ),
-	  m_contentMask( m_contentMask )
+	  m_contentMask( contentMask )
 {
 }
 

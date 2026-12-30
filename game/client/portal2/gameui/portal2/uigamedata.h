@@ -15,7 +15,7 @@
 #include "tier1/keyvalues.h"
 #include "tier1/fmtstr.h"
 
-#ifndef NO_STEAM
+#if !defined( NO_STEAM ) || defined( PORTAL2_PUZZLEMAKER )
 #include "steam/steam_api.h"
 #endif // NO_STEAM
 

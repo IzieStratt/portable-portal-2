@@ -276,7 +276,7 @@ public:
 				}
 				else
 				{
-					lua_rawgeti( pState, LUA_REGISTRYINDEX, ( int )value.m_hScript );
+					lua_rawgeti( pState, LUA_REGISTRYINDEX, (int)(intp)value.m_hScript );
 					Assert( lua_isnil( pState, -1 ) == false );
 				}
 				break;
@@ -329,7 +329,7 @@ public:
 				{
 					Assert( nStackIndex == -1 );
 					pReturn->m_type = FIELD_HSCRIPT;
-					pReturn->m_hScript = ( HSCRIPT )luaL_ref( pState, LUA_REGISTRYINDEX );
+					pReturn->m_hScript = ( HSCRIPT )(intp)luaL_ref( pState, LUA_REGISTRYINDEX );
 				}
 		}
 		return true;
@@ -339,7 +339,7 @@ public:
 	{
 		if ( value.m_type == FIELD_HSCRIPT )
 		{
-			luaL_unref( pState, LUA_REGISTRYINDEX, ( int )value.m_hScript );
+			luaL_unref( pState, LUA_REGISTRYINDEX, (int)(intp)value.m_hScript );
 		}
 		else
 		{
@@ -461,7 +461,7 @@ public:
 //			lua_rawgeti( m_LuaState, LUA_REGISTRYINDEX, func_ref );
 //			lua_call( m_LuaState, 0, 0 );
 
-			return ( HSCRIPT )func_ref;
+			return ( HSCRIPT )(intp)func_ref;
 		}
 		else
 		{
@@ -474,12 +474,12 @@ public:
 
 	virtual void ReleaseScript( HSCRIPT hScript)
 	{
-		luaL_unref( m_LuaState, LUA_REGISTRYINDEX, ( int )hScript );
+		luaL_unref( m_LuaState, LUA_REGISTRYINDEX, (int)(intp)hScript );
 	}
 
 	virtual ScriptStatus_t Run( HSCRIPT hScript, HSCRIPT hScope = NULL, bool bWait = true )
 	{
-		lua_rawgeti( m_LuaState, LUA_REGISTRYINDEX, ( int )hScript );
+		lua_rawgeti( m_LuaState, LUA_REGISTRYINDEX, (int)(intp)hScript );
 		int nResult = lua_pcall( m_LuaState, 0, LUA_MULTRET, 0 );
 
 		switch( nResult )
@@ -530,7 +530,7 @@ public:
 	{
 		if ( hScope )
 		{
-			lua_rawgeti( m_LuaState, LUA_REGISTRYINDEX, ( int )hScope );
+			lua_rawgeti( m_LuaState, LUA_REGISTRYINDEX, (int)(intp)hScope );
 			if ( lua_isnil( m_LuaState, -1 ) )
 			{
 				Assert( 0 );
@@ -548,7 +548,7 @@ public:
 			int func_ref = luaL_ref( m_LuaState, LUA_REGISTRYINDEX );
 			lua_pop( m_LuaState, 1 );
 
-			return ( HSCRIPT )func_ref;
+			return ( HSCRIPT )(intp)func_ref;
 		}
 		else
 		{
@@ -561,14 +561,14 @@ public:
 
 			int func_ref = luaL_ref( m_LuaState, LUA_REGISTRYINDEX );
 
-			return ( HSCRIPT )func_ref;
+			return ( HSCRIPT )(intp)func_ref;
 		}
 	}
 
 	// stack good
 	virtual void ReleaseFunction( HSCRIPT hScript )
 	{
-		luaL_unref( m_LuaState, LUA_REGISTRYINDEX, ( int )hScript );
+		luaL_unref( m_LuaState, LUA_REGISTRYINDEX, (int)(intp)hScript );
 	}
 
 	// stack good
@@ -600,13 +600,13 @@ public:
 			{
 				int nStackSize = GetStackSize();
 
-				lua_rawgeti( m_LuaState, LUA_REGISTRYINDEX, ( int )hFunction );
+				lua_rawgeti( m_LuaState, LUA_REGISTRYINDEX, (int)(intp)hFunction );
 
 				int nTopStack = lua_gettop( m_LuaState );
 
 				if ( hScope )
 				{
-					lua_rawgeti( m_LuaState, LUA_REGISTRYINDEX, ( int )hScope );
+					lua_rawgeti( m_LuaState, LUA_REGISTRYINDEX, (int)(intp)hScope );
 				}
 
 				for ( int i = 0; i < nArgs; i++ )
@@ -712,7 +712,7 @@ public:
 					case FIELD_HSCRIPT:
 						{
 							lua_pushvalue( pState,  i + nOffset );
-							params[ i ] = ( HSCRIPT )luaL_ref( pState, LUA_REGISTRYINDEX );
+							params[ i ] = ( HSCRIPT )(intp)luaL_ref( pState, LUA_REGISTRYINDEX );
 //							params[ i ].m_flags |= SV_FREE;
 							bCallFree = true;
 							break;
@@ -793,7 +793,7 @@ public:
 		int		nStackIndex = LUA_GLOBALSINDEX;
 		if ( pOwningClass )
 		{
-			lua_rawgeti( m_LuaState, LUA_REGISTRYINDEX, ( int )pOwningClass );
+			lua_rawgeti( m_LuaState, LUA_REGISTRYINDEX, (int)(intp)pOwningClass );
 			if ( !lua_isnil( m_LuaState, -1 ) )
 			{
 				nStackIndex = lua_gettop( m_LuaState );
@@ -924,7 +924,7 @@ public:
 		lua_pushcclosure( m_LuaState, custom_index, 0 );
 		lua_setfield( m_LuaState, -2, "__index" );
 
-		HSCRIPT ClassReference = ( HSCRIPT )luaL_ref( m_LuaState, LUA_REGISTRYINDEX );
+		HSCRIPT ClassReference = ( HSCRIPT )(intp)luaL_ref( m_LuaState, LUA_REGISTRYINDEX );
 
 		for ( int i = 0; i < pClassDesc->m_FunctionBindings.Count(); i++ )
 		{
@@ -936,7 +936,7 @@ public:
 			RegisterClass( pClassDesc->m_pBaseDesc );
 		}
 
-		luaL_unref( m_LuaState, LUA_REGISTRYINDEX, ( int )ClassReference );
+		luaL_unref( m_LuaState, LUA_REGISTRYINDEX, (int)(intp)ClassReference );
 
 		return true;
 	}
@@ -958,7 +958,7 @@ public:
 		luaL_getmetatable( m_LuaState, pClassDesc->m_pszScriptName );
 		lua_setmetatable( m_LuaState, -2 );
 
-		Instance = ( HSCRIPT )luaL_ref( m_LuaState, LUA_REGISTRYINDEX );
+		Instance = ( HSCRIPT )(intp)luaL_ref( m_LuaState, LUA_REGISTRYINDEX );
 
 		return Instance;
 	}
@@ -1053,7 +1053,7 @@ public:
 		if ( hScope )
 		{
 //			Msg( "SetValue: SCOPE %s\n", pszKey );
-			lua_rawgeti( m_LuaState, LUA_REGISTRYINDEX, ( int )hScope );
+			lua_rawgeti( m_LuaState, LUA_REGISTRYINDEX, (int)(intp)hScope );
 			lua_pushstring( m_LuaState, pszKey );
 			PushVariant( m_LuaState, value );
 			lua_settable( m_LuaState, -3 );
@@ -1075,7 +1075,7 @@ public:
 	{
 		Assert( hScope );
 
-		lua_rawgeti( m_LuaState, LUA_REGISTRYINDEX, ( int )hScope );
+		lua_rawgeti( m_LuaState, LUA_REGISTRYINDEX, (int)(intp)hScope );
 		lua_pushinteger( m_LuaState, nIndex );
 		PushVariant( m_LuaState, value );
 		lua_settable( m_LuaState, -3 );
@@ -1098,7 +1098,7 @@ public:
 
 		int nCount = 0;
 
-		lua_rawgeti( m_LuaState, LUA_REGISTRYINDEX, ( int )hScope );
+		lua_rawgeti( m_LuaState, LUA_REGISTRYINDEX, (int)(intp)hScope );
 //		int count = lua_objlen( m_LuaState, -1 );
 
 		lua_pushnil( m_LuaState ); /* first key */
@@ -1121,7 +1121,7 @@ public:
 		int nCount = 0;
 		int nStackSize = GetStackSize();
 
-		lua_rawgeti( m_LuaState, LUA_REGISTRYINDEX, ( int )hScope );
+		lua_rawgeti( m_LuaState, LUA_REGISTRYINDEX, (int)(intp)hScope );
 		//		int count = lua_objlen( m_LuaState, -1 );
 
 		lua_pushnil( m_LuaState ); /* first key */
@@ -1149,7 +1149,7 @@ public:
 
 		if ( hScope )
 		{
-			lua_rawgeti( m_LuaState, LUA_REGISTRYINDEX, ( int )hScope );
+			lua_rawgeti( m_LuaState, LUA_REGISTRYINDEX, (int)(intp)hScope );
 			lua_getfield( m_LuaState, -1, pszKey );
 			if ( lua_isnil( m_LuaState, -1 ) )
 			{
@@ -1179,7 +1179,7 @@ public:
 		{
 			int nStackSize = GetStackSize();
 
-			lua_rawgeti( m_LuaState, LUA_REGISTRYINDEX, ( int )hScope );
+			lua_rawgeti( m_LuaState, LUA_REGISTRYINDEX, (int)(intp)hScope );
 			lua_rawgeti( m_LuaState, -1, nIndex );
 			if ( lua_isnil( m_LuaState, -1 ) )
 			{

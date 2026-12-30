@@ -13,6 +13,7 @@
 #include "vgenericconfirmation.h"
 #include "c_community_coop.h"
 #include "vgui/isurface.h"
+#include "vgui/ilocalize.h"
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"

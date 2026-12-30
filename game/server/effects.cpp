@@ -1630,11 +1630,7 @@ public:
 	DECLARE_SERVERCLASS();
 
 private:
-#ifdef GNUC
-	CEnvWindShared m_EnvWindShared; // FIXME - fails to compile as networked var due to operator= problem
-#else
 	CNetworkVarEmbedded( CEnvWindShared, m_EnvWindShared );
-#endif
 };
 
 LINK_ENTITY_TO_CLASS( env_wind, CEnvWind );

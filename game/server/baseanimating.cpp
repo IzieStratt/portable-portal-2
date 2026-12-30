@@ -2838,6 +2838,7 @@ void CBaseAnimating::LockStudioHdr()
 			 	MDLHandle_t hVirtualModel = VoidPtrToMDLHandle( pStudioHdrContainer->GetRenderHdr()->virtualModel );
 				mdlcache->LockStudioHdr( hVirtualModel );
 			}
+			ThreadMemoryBarrier();
 			m_pStudioHdr = pStudioHdrContainer; // must be last to ensure virtual model correctly set up
 		}
 	}

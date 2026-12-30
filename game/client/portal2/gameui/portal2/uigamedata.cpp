@@ -1705,8 +1705,10 @@ CEG_NOINLINE void CUIGameData::InitiateOnlineCoopPlay( CBaseModFrame *pCaller, c
 
 	CEG_PROTECT_MEMBER_FUNCTION( CUIGameData_InitiateOnlineCoopPlay );
 
-#if !defined( _GAMECONSOLE ) && !defined( NO_STEAM )
+#if !defined( _GAMECONSOLE )
+#ifndef NO_STEAM
 	if ( !( steamapicontext && steamapicontext->SteamUser() && steamapicontext->SteamMatchmaking() ) )
+#endif
 	{
 		GenericConfirmation* confirmation = 
 			static_cast<GenericConfirmation*>( CBaseModPanel::GetSingleton().OpenWindow( WT_GENERICCONFIRMATION, pCaller, false ) );

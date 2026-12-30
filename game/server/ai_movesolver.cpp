@@ -15,7 +15,7 @@
 
 //-----------------------------------------------------------------------------
 
-#ifndef _PS3
+#ifdef _WIN32
 inline float round( float f )
 {
 	return (float)( (int)( f + 0.5 ) );

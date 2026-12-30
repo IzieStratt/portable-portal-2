@@ -47,7 +47,7 @@ public:
 	bool			m_bNewDemo;
 	char			m_szFilename[MAX_PATH];	// Filename of the demo (for tracking uploads)
 
-#if !defined( NO_STEAM )
+#if !defined( NO_STEAM ) || defined( PORTAL2_PUZZLEMAKER )
 	CSteamID m_playerID;		// Steam ID of the owning user of this demo
 #endif
 };

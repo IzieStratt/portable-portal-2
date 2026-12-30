@@ -133,7 +133,7 @@ void CBaseModTransitionPanel::BuildTiles()
 			float flx = (float)(GRID_WIDTH_WC * x)/(float)screenWide - HALF_GRID_WIDTH_WC;
 			float fly = HALF_GRID_WIDTH_WC - (float)(GRID_WIDTH_WC * y)/(float)screenTall;
 
-			if ( IsX360() || IsPlatformWindowsPC() || IsPlatformLinux() )
+			if ( IsX360() || IsPlatformWindowsPC() || IsPlatformLinux() || IsPlatformOSX() )
 			{
 				// need to do 1/2 pixel push due to dx9 pixel centers
 				flx -= 0.5f/(float)screenWide * GRID_WIDTH_WC;

@@ -396,7 +396,7 @@ private:
 	CUtlString			m_CurrentlySelectedItemInternalIDName;
 	
 	// New enumeration APIs
-#if !defined( NO_STEAM )
+#if !defined( NO_STEAM ) || defined( PORTAL2_PUZZLEMAKER )
 	// For knowing when a persona state has changed
 	void OnPersonaUpdated( PersonaStateChange_t *pPersonaStateChanged );
 	STEAM_CALLBACK_MANUAL( CommunityMapDialog, Steam_OnPersonaUpdated, PersonaStateChange_t, m_CallbackPersonaStateChanged );

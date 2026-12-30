@@ -10,7 +10,7 @@
 #include "ugc_request_manager.h"
 #include "ugc_file_info_manager.h"
 
-#if !defined( NO_STEAM )
+#if !defined( NO_STEAM ) || defined( PORTAL2_PUZZLEMAKER )
 
 class IWorkshopManagerCallbackInterface : public IWorkshopFileInfoManagerCallbackInterface
 {
@@ -45,7 +45,7 @@ public:
 
 	void Update( void );
 
-#if !defined( NO_STEAM )
+#if !defined( NO_STEAM ) || defined( PORTAL2_PUZZLEMAKER )
 
 	//
 	// PFI Depot

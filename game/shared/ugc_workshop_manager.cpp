@@ -8,7 +8,8 @@
 
 #include "ugc_workshop_manager.h"
 
-#if !defined( NO_STEAM )
+#if !defined( NO_STEAM ) || defined( PORTAL2_PUZZLEMAKER )
+extern CSteamAPIContext	*steamapicontext;
 
 CWorkshopManager::CWorkshopManager( IWorkshopManagerCallbackInterface *pCallbackInterface ) :
 #if !defined( _GAMECONSOLE )

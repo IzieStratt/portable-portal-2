@@ -598,7 +598,9 @@ void CLocatorTarget::SetBinding( const char *pszBinding )
 	int nSteamControllerCount = 0;
 	if ( nBindingLookupFlags == BINDINGLOOKUP_STEAMCONTROLLER_ONLY )
 	{
+#ifndef NO_STEAM
 		nSteamControllerCount = steamapicontext->SteamController()->GetConnectedControllers( nSteamControllerHandles );
+#endif
 	}
 
 // 	Msg("    m_bWasControllerLast     : %s\n", m_bWasControllerLast ? "TRUE" : "FALSE" );
@@ -609,6 +611,7 @@ void CLocatorTarget::SetBinding( const char *pszBinding )
 	{
 		if ( nBindingLookupFlags == BINDINGLOOKUP_STEAMCONTROLLER_ONLY && nSteamControllerCount > 0 )
 		{
+#ifndef NO_STEAM
 			// What to do if they have multiple controllers connected?
 			uint64 nController = nSteamControllerHandles[0];
 
@@ -638,6 +641,7 @@ void CLocatorTarget::SetBinding( const char *pszBinding )
 					SetSteamControllerBindingToOrigin( eOrigins, nOriginalToken, pszSearchToken );
 				}
 			}
+#endif
 		}
 		else
 		{

@@ -743,12 +743,12 @@ void CAI_PlaneSolver::AddObstacle( const Vector &center, float radius, CBaseEnti
 
 Obstacle_t CAI_PlaneSolver::AddGlobalObstacle( const Vector &center, float radius, CBaseEntity *pEntity, AI_MoveSuggType_t type )
 {
-	return (Obstacle_t)s_GlobalObstacles.AddToTail( CircleObstacles_t( center, radius, pEntity, type ) );
+	return (Obstacle_t)(intp)s_GlobalObstacles.AddToTail( CircleObstacles_t( center, radius, pEntity, type ) );
 }
 
 void CAI_PlaneSolver::RemoveGlobalObstacle( Obstacle_t hObstacle )
 {
-	s_GlobalObstacles.Remove( (int)hObstacle );
+	s_GlobalObstacles.Remove( (int)(intp)hObstacle );
 }
 
 void CAI_PlaneSolver::RemoveGlobalObstacles( void )

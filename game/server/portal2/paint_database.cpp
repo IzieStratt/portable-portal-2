@@ -603,7 +603,7 @@ void CPaintDatabase::PreClientUpdate()
 		const int SIZEOF_SHORT_PAINT_POSITION = 3 * sizeof( short );	// Short vector used for offsets
 		const int SIZEOF_FLOAT_PAINT_RADIUS_AND_ALPHA = 2 * sizeof( float ); // paint sphere radius and alpha coat
 		const int SIZEOF_COLOR_INDEX_AND_LOCATION_COUNT = 2 * sizeof( uint8 ); // Color index and number of locations
-		const int SIZEOF_BRUSH_HANDLE = sizeof( long );
+		const int SIZEOF_BRUSH_HANDLE = sizeof( int );
 		const int SIZEOF_PAINT_ENTITY_MSG_HEADER = SIZEOF_FLOAT_PAINT_RADIUS_AND_ALPHA + SIZEOF_COLOR_INDEX_AND_LOCATION_COUNT + SIZEOF_BRUSH_HANDLE; 
 		const int SIZE_OF_PAINT_ENTITY_MSG_BODY = MAX_USER_MSG_DATA - SIZEOF_PAINT_ENTITY_MSG_HEADER;
 

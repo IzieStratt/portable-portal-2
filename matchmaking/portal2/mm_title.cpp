@@ -390,6 +390,11 @@ static void MatchSessionUpdateSinglePlayerProgress( char const *szMap )
 	if ( !uiChapterNum )
 		return;
 
+	// the title data below lasts only until the game quits when Steam is off
+	static ConVarRef sv_unlockedchapters( "sv_unlockedchapters" );
+	if ( (int)uiChapterNum > sv_unlockedchapters.GetInt() )
+		sv_unlockedchapters.SetValue( (int)uiChapterNum );
+
 	// Locate the single player progress field
 	TitleDataFieldsDescription_t const *fields = g_pMatchFramework->GetMatchTitle()->DescribeTitleDataStorage();
 	fields = TitleDataFieldsDescriptionFindByString( fields, "SP.progress" );

@@ -35,8 +35,10 @@
 
 #include "filesystem.h"
 
+#if !defined( NO_STEAM )
 #include "gc_clientsystem.h"
 #include "econ_gcmessages.h"
+#endif
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
@@ -226,9 +228,11 @@ void CPlaytestDemosDialog::OnKeyCodePressed( KeyCode code )
 			CDemoListItem *pItem = static_cast< CDemoListItem *>( m_pDemoFileList->GetSelectedPanelItem() );
 			if ( pItem && pItem->IsNewDemo() )
 			{
+#if !defined( NO_STEAM )
 				GCSDK::CProtoBufMsg<CMsgPlaytestMarkDemoNotNew>	msgDemo( k_EMsgGCPlaytestMarkDemoNotNew );
 				msgDemo.Body().set_ugc_handle( pItem->GetUGCHandle() );
 				GCClientSystem()->BSendMessage( msgDemo );
+#endif
 			}
 			// play the current demo file
 			char szCommand[ MAX_PATH ];
@@ -727,7 +731,7 @@ void CPlaytestDemosDialog::CreateDownloadRequest( KeyValues *pKV )
 		pDemoDownload->m_mapID = mapID;
 		pDemoDownload->m_mapFileHandle = mapFileHandle;
 		pDemoDownload->m_demoHandle = demoHandle;
-#if !defined( NO_STEAM )
+#if !defined( NO_STEAM ) || defined( PORTAL2_PUZZLEMAKER )
 		CSteamID playerID( pKV->GetUint64( "playerID" ) ) ;
 		pDemoDownload->m_playerID = playerID;
 #endif
@@ -896,7 +900,7 @@ void CPlaytestDemosDialog::UploadDemo( CDemoInfo *demoInfo )
 	pDemoUpload->m_originalDemoHandle = pDemoUpload->m_demoHandle;
 	pDemoUpload->m_demoHandle = k_UGCHandleInvalid;
 
-#if !defined( NO_STEAM )
+#if !defined( NO_STEAM ) || defined( PORTAL2_PUZZLEMAKER )
 	pDemoUpload->m_playerID = demoInfo->m_playerID;
 #endif
 	
@@ -1594,6 +1598,7 @@ void CDemoListItem::SetHasMouseover( bool bHasMouseover )
 }
 
 
+#if !defined( NO_STEAM )
 //-----------------------------------------------------------------------------
 // Purpose: Receive messages to do with retrieving demo file handles
 //-----------------------------------------------------------------------------
@@ -1657,6 +1662,7 @@ public:
 };
 
 GC_REG_JOB( GCSDK::CGCClient, CGCJobPlaytestRetrieveNewDemoCountResponse, "CGCJobPlaytestRetrieveNewDemoCountResponse", k_EMsgGCPlaytestRetrieveNewDemoCountResponse, GCSDK::k_EServerTypeGCClient );
+#endif
 
 
 

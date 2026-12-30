@@ -7,7 +7,7 @@
 #include "cbase.h"
 #include "ugc_request_manager.h"
 
-#if !defined(NO_STEAM)
+#if !defined( NO_STEAM ) || defined( PORTAL2_PUZZLEMAKER )
 
 static uint64 g_TimeStampIncr = 0;
 
