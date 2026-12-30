@@ -5307,7 +5307,7 @@ void CMeshMgr::FillPreTessPatchIB( CIndexBuffer* pIndexBuffer, int iSubdivLevel,
 		return;
 
     unsigned short iVertIndex = 0;
-    UINT iIndex = 0;
+    int iIndex = 0;
     for( int v = 0; v < iSubdivLevel; v++ )
     {
         iVertIndex = ( unsigned short )( ( iSubdivLevel + 1 ) * ( iSubdivLevel - v ) );

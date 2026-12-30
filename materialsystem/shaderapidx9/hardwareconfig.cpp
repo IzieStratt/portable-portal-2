@@ -104,7 +104,7 @@ void CHardwareConfig::ForceCapsToDXLevel( HardwareCaps_t *pCaps, int nDxLevel, c
 		pCaps->m_SupportsShaderModel_3_0 = false;
 		if ( IsOpenGL() )
 		{
-			if ( IsOSX() )
+			if ( IsOSXOpenGL() )
 			{
 				pCaps->m_bSupportsStaticControlFlow = CommandLine()->CheckParm( "-glslcontrolflow" ) != NULL;
 			}
@@ -132,6 +132,10 @@ void CHardwareConfig::ForceCapsToDXLevel( HardwareCaps_t *pCaps, int nDxLevel, c
 		break;
 
 	case 95:
+		if ( IsOpenGL() )
+		{
+			pCaps->m_bSupportsStaticControlFlow = !CommandLine()->CheckParm( "-noglslcontrolflow" );
+		}
 		pCaps->m_bDX10Card = false;
 		pCaps->m_bDX10Blending = false;
 		pCaps->m_MaxNumLights = MAX_NUM_LIGHTS;

@@ -1046,7 +1046,7 @@ VertexShaderHandle_t CShaderManager::CreateVertexShader( IShaderBuffer* pShaderB
 
 	// Insert the shader into the dictionary of shaders
 	VertexShaderIndex_t i = m_RawVertexShaderDict.AddToTail( pVertexShader );
-	return (VertexShaderHandle_t)i;
+	return (VertexShaderHandle_t)(intp)i;
 }
 
 void CShaderManager::DestroyVertexShader( VertexShaderHandle_t hShader )
@@ -1054,7 +1054,7 @@ void CShaderManager::DestroyVertexShader( VertexShaderHandle_t hShader )
 	if ( hShader == VERTEX_SHADER_HANDLE_INVALID )
 		return;
 
-	VertexShaderIndex_t i = (VertexShaderIndex_t)hShader;
+	VertexShaderIndex_t i = (VertexShaderIndex_t)(intp)hShader;
 	IDirect3DVertexShader9 *pVertexShader = m_RawVertexShaderDict[ i ];
 
 	UnregisterVS( pVertexShader );
@@ -1082,7 +1082,7 @@ PixelShaderHandle_t CShaderManager::CreatePixelShader( IShaderBuffer* pShaderBuf
 
 	// Insert the shader into the dictionary of shaders
 	PixelShaderIndex_t i = m_RawPixelShaderDict.AddToTail( pPixelShader );
-	return (PixelShaderHandle_t)i;
+	return (PixelShaderHandle_t)(intp)i;
 }
 
 void CShaderManager::DestroyPixelShader( PixelShaderHandle_t hShader )
@@ -1090,7 +1090,7 @@ void CShaderManager::DestroyPixelShader( PixelShaderHandle_t hShader )
 	if ( hShader == PIXEL_SHADER_HANDLE_INVALID )
 		return;
 
-	PixelShaderIndex_t i = (PixelShaderIndex_t)hShader;
+	PixelShaderIndex_t i = (PixelShaderIndex_t)(intp)hShader;
 	IDirect3DPixelShader9 *pPixelShader = m_RawPixelShaderDict[ i ];
 
 	UnregisterPS( pPixelShader );
@@ -3975,7 +3975,7 @@ void CShaderManager::SetVertexShaderState_Internal( HardwareShader_t shader, Dat
 
 void CShaderManager::BindVertexShader( VertexShaderHandle_t hVertexShader )
 {
-	HardwareShader_t hHardwareShader = m_RawVertexShaderDict[ (VertexShaderIndex_t)hVertexShader] ;
+	HardwareShader_t hHardwareShader = m_RawVertexShaderDict[ (VertexShaderIndex_t)(intp)hVertexShader] ;
 	SetVertexShaderState( hHardwareShader );
 }
 
@@ -4091,7 +4091,7 @@ void CShaderManager::SetPixelShaderState_Internal( HardwareShader_t shader, Data
 
 void CShaderManager::BindPixelShader( PixelShaderHandle_t hPixelShader )
 {
-	HardwareShader_t hHardwareShader = m_RawPixelShaderDict[ (PixelShaderIndex_t)hPixelShader ];
+	HardwareShader_t hHardwareShader = m_RawPixelShaderDict[ (PixelShaderIndex_t)(intp)hPixelShader ];
 	SetPixelShaderState( hHardwareShader );
 }
 

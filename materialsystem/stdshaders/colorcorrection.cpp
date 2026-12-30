@@ -87,7 +87,7 @@ BEGIN_VS_SHADER_FLAGS( ColorCorrection, "Help for ColorCorrection", SHADER_NOT_E
 			}
 
 			// Render targets are always sRGB on togl OSX
-			bool bForceSRGBWrite = IsOSX() && g_pHardwareConfig->CanDoSRGBReadFromRTs();
+			bool bForceSRGBWrite = IsOSXOpenGL() && g_pHardwareConfig->CanDoSRGBReadFromRTs();
 			pShaderShadow->EnableSRGBWrite( bForceSRGBWrite );
 
 			DECLARE_STATIC_VERTEX_SHADER( screenspaceeffect_vs20 );

@@ -12468,9 +12468,7 @@ void CShaderAPIDx8::ClearBuffers( bool bClearColor, bool bClearDepth, bool bClea
 #if !defined( _X360 )
 	if ( bSRGBWriteEnable )
 	{
-#ifndef DX_TO_GL_ABSTRACTION
 		Dx9Device()->SetRenderState( D3DRS_SRGBWRITEENABLE, 0 );
-#endif
 	}
 #endif
 	

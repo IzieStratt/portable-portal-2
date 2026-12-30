@@ -630,7 +630,7 @@ public:
 	MaterialLock_t							Lock();
 	void									Unlock( MaterialLock_t );
 	CMatCallQueue *							GetRenderCallQueue();
-	uint									GetRenderThreadId() const { return m_nRenderThreadID; }
+	ThreadId_t									GetRenderThreadId() const { return m_nRenderThreadID; }
 	void									UnbindMaterial( IMaterial *pMaterial );
 
 	virtual void							CompactMemory();
@@ -780,7 +780,7 @@ private:
 	//---------------------------------
 
 	const char *							m_pForcedTextureLoadPathID;
-	uint									m_nRenderThreadID;
+	ThreadId_t									m_nRenderThreadID;
 	// nesting counter for render target allocation
 	int	  								    m_nAllocatingRenderTargets;
 	bool                                    m_bDisableRenderTargetAllocationForever;
@@ -795,7 +795,7 @@ private:
 	//---------------------------------
 
 #ifdef DX_TO_GL_ABSTRACTION
-	uint									m_ThreadOwnershipID;
+	ThreadId_t									m_ThreadOwnershipID;
 #endif	
 
 	CJob *									m_pActiveAsyncJob;

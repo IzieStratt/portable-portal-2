@@ -1841,6 +1841,7 @@ void CVTFTexture::ConvertImageFormat( ImageFormat fmt, bool bNormalToDUDV, bool 
 
 				for ( int z = 0; z < nMipDepth; ++z, pSrcData += nSrcFaceStride, pDstData += nDstFaceStride )
 				{
+					bool bConverted = true;
 					if( bNormalToDUDV )
 					{
 						if( fmt == IMAGE_FORMAT_UV88 )
@@ -1866,12 +1867,19 @@ void CVTFTexture::ConvertImageFormat( ImageFormat fmt, bool bNormalToDUDV, bool 
 					}
 					else if( bNormalToDXT5GA )
 					{
-						ImageLoader::ConvertNormalMapARGB8888ToDXT5GA( pSrcData, pDstData, nMipWidth, nMipHeight );
+						bConverted = ImageLoader::ConvertNormalMapARGB8888ToDXT5GA( pSrcData, pDstData, nMipWidth, nMipHeight );
 					}
 					else
 					{
-						ImageLoader::ConvertImageFormat( pSrcData, m_Format, 
+						bConverted = ImageLoader::ConvertImageFormat( pSrcData, m_Format, 
 							pDstData, fmt, nMipWidth, nMipHeight );
+					}
+
+					// without the compressors, the texture keeps its uncompressed format and data
+					if ( !bConverted && ImageLoader::IsCompressed( fmt ) )
+					{
+						MemFreeScratch();
+						return;
 					}
 				}
 			}

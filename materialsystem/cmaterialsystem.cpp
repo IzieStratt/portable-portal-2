@@ -58,7 +58,7 @@ static ConVar mat_forcehardwaresync( "mat_forcehardwaresync", /* IsPC() ? "1" : 
 static ConVar mat_tonemapping_occlusion_use_stencil( "mat_tonemapping_occlusion_use_stencil", "0" );
 
 #if defined( DX_TO_GL_ABSTRACTION ) && !defined( _PS3 )
-#ifdef OSX
+#ifdef PLATFORM_COCOA
 static ConVar mat_dxlevel( "mat_dxlevel", "92", FCVAR_DEVELOPMENTONLY, "", true, 92, true, 92, NULL );
 #else
 static ConVar mat_dxlevel( "mat_dxlevel", "100", FCVAR_DEVELOPMENTONLY, "", true, 90, true, 100, NULL );
@@ -764,7 +764,7 @@ bool CMaterialSystem::Connect( CreateInterfaceFn factory )
 	// /System/Library/Frameworks/CoreServices.framework/Frameworks/CarbonCore.framework/Headers/Threads.h:520:
 	// error: declaration of C function ‘OSErr CreateThreadPool(ThreadStyle, SInt16, Size)’
 
-#ifdef _OSX
+#ifdef PLATFORM_COCOA
 #define  LAUNCHERMGR_INTERFACE_VERSION "CocoaMgrInterface006"
 #else
 #define  LAUNCHERMGR_INTERFACE_VERSION "SDLMgrInterface001"

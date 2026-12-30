@@ -635,7 +635,7 @@ void GLMContext::DumpCaps( void )
 	#define	dumpfield_hex( fff )	printf( "\n  %-30s : 0x%08x", #fff, (int) m_caps.fff )
 	#define	dumpfield_str( fff )	printf( "\n  %-30s : %s", #fff, m_caps.fff )
 
-	printf("\n-------------------------------- context caps for context %08x", (uint)this);
+	printf("\n-------------------------------- context caps for context %08x", (uint)(uintptr_t)this);
 
 	dumpfield( m_fullscreen );
 	dumpfield( m_accelerated );
@@ -1687,7 +1687,7 @@ void GLMContext::PreloadTex( CGLMTex *tex, bool force )
 	if (!preloadPair)
 		return;
 
-	gGL->glUseProgram( (GLuint)preloadPair->m_program );
+	gGL->glUseProgram( (GLuint)(uintptr_t)preloadPair->m_program );
 					
 	m_pBoundPair = preloadPair;
 	m_bDirtyPrograms = true;
@@ -2022,6 +2022,15 @@ void GLMContext::Clear( bool color, unsigned long colorValue, bool depth, float 
 
 		gGL->glClear( mask );
 
+#ifdef OSX
+		// Apple's Metal-backed driver applies the next draw's GL_FRAMEBUFFER_SRGB to a pending clear
+		uint rgb = colorValue & 0xFFFFFF;
+		if (color && rgb != 0 && rgb != 0xFFFFFF)
+		{
+			gGL->glFlush();
+		}
+#endif
+
 		if (subrect)
 		{
 			// put old scissor box and enable back
@@ -2186,7 +2195,8 @@ void GLMContext::DelQuery( CGLMQuery *query )
 	delete query;
 }
 
-static ConVar mat_vsync( "mat_vsync", "0", 0, "Force sync to vertical retrace", true, 0.0, true, 1.0 );
+// This platform copy is registered after the materialsystem one, so its default is the one the game starts with.
+static ConVar mat_vsync( "mat_vsync", "1", 0, "Force sync to vertical retrace", true, 0.0, true, 1.0 );
 
 //===============================================================================
 
@@ -4341,7 +4351,7 @@ void GLMContext::GenDebugFontTex( void )
 		
 		//-----------------------------------------------------
 		// fetch elements of font data and make texels... we're doing the whole slab so we don't really need the stride info
-		unsigned long *destTexelPtr = (unsigned long *)lockAddress;
+		uint32 *destTexelPtr = (uint32 *)lockAddress;
 
 		for( int index = 0; index < 16384; index++ )
 		{
@@ -4783,7 +4793,7 @@ void GLMContext::DrawRangeElementsNonInline( GLenum mode, GLuint start, GLuint e
 	if ( pIndexBuf->m_bPseudo )
 	{
 		// you have to pass actual address, not offset
-		indicesActual = (void*)( (int)indicesActual + (int)pIndexBuf->m_pPseudoBuf );
+		indicesActual = (void*)( (intp)indicesActual + (intp)pIndexBuf->m_pPseudoBuf );
 	}
 
 #if GL_ENABLE_INDEX_VERIFICATION

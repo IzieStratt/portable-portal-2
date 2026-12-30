@@ -635,7 +635,7 @@ bool CShaderDeviceMgrDx8::ComputeCapsFromD3D( HardwareCaps_t *pCaps, int nAdapte
 		if ( pVendorID )
 		{
 			int nVendorID = V_atoi( pVendorID );	// use V_atoi for hex support
-			if ( pVendorID > 0 )
+			if ( pVendorID )
 			{
 				ident.VendorId = nVendorID;
 			}
@@ -677,7 +677,7 @@ bool CShaderDeviceMgrDx8::ComputeCapsFromD3D( HardwareCaps_t *pCaps, int nAdapte
 	// Slam this off for OpenGL
 	if ( IsOpenGL() )
 	{
-		pCaps->m_SupportsShaderModel_3_0 = IsOSX() ? false : true;
+		pCaps->m_SupportsShaderModel_3_0 = IsOSXOpenGL() ? false : true;
 	}
 
 	// Slam 3.0 shaders off for Intel
@@ -2403,7 +2403,7 @@ bool CShaderDeviceDx8::CreateD3DDevice( void* pHWnd, int nAdapter, const ShaderD
 	SendIPCMessage( RELEASE_MESSAGE );
 
 	// Create a stereo texture updater so the nvidia dll's can init. Must be BEFORE device creation!
-	#if !defined( _GAMECONSOLE ) && ( IS_WINDOWS_PC )
+	#if !defined( _GAMECONSOLE ) && ( IS_WINDOWS_PC ) && !defined( _WIN64 )
 	// LINUXTODO	nv::stereo::HL2StereoD3D9 *pStereoD3D9 = new nv::stereo::HL2StereoD3D9;
 	#endif
 
@@ -2411,7 +2411,7 @@ bool CShaderDeviceDx8::CreateD3DDevice( void* pHWnd, int nAdapter, const ShaderD
 	IDirect3DDevice9 *pD3DDevice = InvokeCreateDevice( pHWnd, nAdapter, deviceCreationFlags );
 	if ( !pD3DDevice )
 	{
-		#if !defined( _GAMECONSOLE ) && ( IS_WINDOWS_PC )
+		#if !defined( _GAMECONSOLE ) && ( IS_WINDOWS_PC ) && !defined( _WIN64 )
 		// LINUXTODO	delete pStereoD3D9;
 		#endif
 		return false;
@@ -2420,7 +2420,7 @@ bool CShaderDeviceDx8::CreateD3DDevice( void* pHWnd, int nAdapter, const ShaderD
 	DetectQuerySupport( pD3DDevice );			// Check to see if query is supported
 
 	// This must happen AFTER device creation
-	#if !defined( _GAMECONSOLE ) && ( IS_WINDOWS_PC )
+	#if !defined( _GAMECONSOLE ) && ( IS_WINDOWS_PC ) && !defined( _WIN64 )
 	// LINUXTODO	pStereoD3D9->Init( pD3DDevice );
 	#endif
 

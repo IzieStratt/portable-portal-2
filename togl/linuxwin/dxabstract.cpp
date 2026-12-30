@@ -1873,23 +1873,15 @@ HRESULT IDirect3DQuery9::GetData(void* pData,DWORD dwSize,DWORD dwGetDataFlags)
 		{
 			// Detect cases that are actually just not supported with the way we're using GL queries. (For example, beginning a query, then creating/deleting any query, the ending the same query is not supported.)
 			// Also extra paranoid to detect/work around various NV/AMD driver issues.
-			if ( ( ( m_nIssueStartThreadID != nCurThreadId ) || ( m_nIssueEndThreadID != nCurThreadId ) ) ||
-				 ( m_nIssueStartDrawCallIndex == m_nIssueEndDrawCallIndex ) || ( m_nIssueStartFrameIndex != m_nIssueEndFrameIndex ) ||
+			// a query belongs to the GL context, so any thread that owns the context may read it
+			if ( ( m_nIssueStartDrawCallIndex == m_nIssueEndDrawCallIndex ) || ( m_nIssueStartFrameIndex != m_nIssueEndFrameIndex ) ||
 				 ( m_nIssueStartQueryCreationCounter != m_nIssueEndQueryCreationCounter ) )
 			{
-				// The thread Issue() was called on differs from GetData() - NV's driver doesn't like this, not sure about AMD. Just fake the results if a flush is requested.
-				// There are various ways to properly handle this scenario, but in practice it only seems to occur in non-critical times (during shutdown or when mat_queue_mode is changed in L4D2).
 				if ( flush )
 				{
 					gGL->glFlush();
 				}
 
-#if 0
-				if ( ( m_nIssueStartThreadID != nCurThreadId ) || ( m_nIssueEndThreadID != nCurThreadId ) )
-				{
-					GLMDebugPrintf( "IDirect3DQuery9::GetData: GetData() called from different thread verses the issueing thread()!\n" );
-				}
-#endif
 				if ( m_nIssueStartQueryCreationCounter != m_nIssueEndQueryCreationCounter )
 				{
 					GLMDebugPrintf( "IDirect3DQuery9::GetData: One or more queries have been created or released while this query was still issued! This scenario is not supported in GL.\n");
@@ -3746,7 +3738,7 @@ static int ShadowDepthSamplerMaskFromName( const char *pName )
 	}
 	else if ( V_stristr( pName, "phong_ps" ) )
 	{
-		return (1<<4) | (1<<15);
+		return (1<<4);
 	}
 	else if ( V_stristr( pName, "vertexlit_and_unlit_generic_bump_ps" ) )
 	{

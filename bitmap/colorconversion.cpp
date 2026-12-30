@@ -874,7 +874,8 @@ bool ConvertToATIxN(  const uint8 *src, ImageFormat srcImageFormat,
 					  uint8 *dst, ImageFormat dstImageFormat,
 					  int width, int height, int srcStride, int dstStride, bool bDXT5GA = false )
 {
-#if !defined( _X360 ) && !defined( POSIX )
+// ati and nvidia ship these compressors only prebuilt, so no build compresses textures
+#if !defined( _X360 ) && !defined( POSIX ) && !defined( _WIN32 )
 
 	// from rgb(a) to ATIxN
 	if( srcStride != 0 || dstStride != 0 )
@@ -948,7 +949,7 @@ bool ConvertToDXT(  const uint8 *src, ImageFormat srcImageFormat,
  					uint8 *dst, ImageFormat dstImageFormat, 
 					int width, int height, int srcStride, int dstStride )
 {
-#if !defined( _X360 ) && !defined( POSIX )
+#if !defined( _X360 ) && !defined( POSIX ) && !defined( _WIN32 )
 	// from rgb(a) to dxtN
 	if( srcStride != 0 || dstStride != 0 )
 		return false;
@@ -1605,10 +1606,10 @@ void ConvertNormalMapRGBA8888ToDUDVMapUVLX8888( const uint8 *src, int width, int
 }
 
 // Route to ATI compressor to convert normal map to DXT5 GA format
-void ConvertNormalMapARGB8888ToDXT5GA( const unsigned char *src, unsigned char *dst, int width, int height )
+bool ConvertNormalMapARGB8888ToDXT5GA( const unsigned char *src, unsigned char *dst, int width, int height )
 {
 	// Use ATI compressor to convert to DXT5 GA normal map format
-	ConvertToATIxN( src, IMAGE_FORMAT_ARGB8888, dst, IMAGE_FORMAT_DXT5, width, height, 0, 0, true );
+	return ConvertToATIxN( src, IMAGE_FORMAT_ARGB8888, dst, IMAGE_FORMAT_DXT5, width, height, 0, 0, true );
 }
 
 void ConvertNormalMapRGBA8888ToDUDVMapUV88( const uint8 *src, int width, int height,

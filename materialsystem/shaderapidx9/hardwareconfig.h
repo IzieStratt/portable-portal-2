@@ -42,7 +42,7 @@ enum
 
 	MAXUSERCLIPPLANES = 2,
 
-#if defined( OSX )
+#if defined( PLATFORM_COCOA )
 	MAX_NUM_LIGHTS = 2,
 #else
 	MAX_NUM_LIGHTS = 4,

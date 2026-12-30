@@ -359,7 +359,7 @@ void DrawPhong_DX9( CBaseVSShader *pShader, IMaterialVar** params, IShaderDynami
 		}
 
 		// Always enable ambient occlusion sampler on PC on DX10 parts
-		if ( g_pHardwareConfig->HasFastVertexTexturesOrPixelShaders_3_0() && ( !IsOSX() ) )
+		if ( g_pHardwareConfig->HasFastVertexTexturesOrPixelShaders_3_0() && ( !IsOSXOpenGL() ) )
 		{
 			pShaderShadow->EnableTexture( SHADER_SAMPLER15, true );
 		}
@@ -859,7 +859,7 @@ void DrawPhong_DX9( CBaseVSShader *pShader, IMaterialVar** params, IShaderDynami
 		DynamicCmdsOut.Call( pContextData->m_SemiStaticCmdsOut.Base() );
 
 		// Ambient occlusion sampler
-		if ( g_pHardwareConfig->HasFastVertexTexturesOrPixelShaders_3_0() && ( !IsOSX() ) )
+		if ( g_pHardwareConfig->HasFastVertexTexturesOrPixelShaders_3_0() && ( !IsOSXOpenGL() ) )
 		{
 			ITexture *pAOTexture = ShaderApiFast( pShaderAPI )->GetTextureRenderingParameter( TEXTURE_RENDERPARM_AMBIENT_OCCLUSION );
 

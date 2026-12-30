@@ -13,7 +13,6 @@
 
 #ifdef OSX
 #include <OpenGL/OpenGL.h>
-#include <OpenGL/CGLProfilerFunctionEnum.h>
 #endif
 
 #include "tier0/valve_minmax_off.h"
@@ -2579,7 +2578,7 @@ const char	*GLMDecodeMask( GLMThing_t kind, unsigned long value )
 bool	GLMDetectOGLP( void )
 {
 	bool result = false;
-#ifdef OSX
+#ifdef PLATFORM_COCOA
 	GLint forceFlush;
 	CGLError error = CGLGetParameter(CGLGetCurrentContext(), kCGLCPEnableForceFlush, &forceFlush);
 	result = error == 0;
@@ -2604,7 +2603,9 @@ bool	GLMDetectOGLP( void )
 #include <sys/types.h>  
 #ifndef _WIN32
 	#include <unistd.h>  
+#ifdef OSX
 	#include <sys/sysctl.h>  
+#endif
 #endif
 
 // From Technical Q&A QA1361  
@@ -3736,7 +3737,7 @@ void GLMBeginPIXEvent( const char *str )
 
 	V_strncpy( sg_pPIXName, str, 128 );
 
-#ifdef OSX
+#ifdef PLATFORM_COCOA
 	CGLSetOption( kCGLGOComment, (GLint)sg_pPIXName );
 #endif
 
@@ -3750,7 +3751,7 @@ void GLMEndPIXEvent( void )
 {
 	g_GPUTimestampManager.EndZone();
 		
-#ifdef OSX
+#ifdef PLATFORM_COCOA
 	CGLSetOption( kCGLGOComment, (GLint)sg_pPIXName );
 #endif
 
@@ -3904,7 +3905,7 @@ float	GLMKnobToggle( char *knobname )
 // helpers for CGLSetOption - no op if no profiler
 void	GLMProfilerClearTrace( void )
 {
-#ifdef OSX
+#ifdef PLATFORM_COCOA
 	CGLSetOption( kCGLGOResetFunctionTrace, 0 );
 #else
 		Assert( !"impl me" );
@@ -3913,7 +3914,7 @@ void	GLMProfilerClearTrace( void )
 
 void	GLMProfilerEnableTrace( bool enable )
 {
-#ifdef OSX
+#ifdef PLATFORM_COCOA
 	CGLSetOption( kCGLGOEnableFunctionTrace, enable ? GL_TRUE : GL_FALSE );
 #else
 		Assert( !"impl me" );
@@ -3923,7 +3924,7 @@ void	GLMProfilerEnableTrace( bool enable )
 // helpers for CGLSetParameter - no op if no profiler
 void	GLMProfilerDumpState( void )
 {
-#ifdef OSX
+#ifdef PLATFORM_COCOA
 	CGLContextObj curr = CGLGetCurrentContext();
 	CGLSetParameter( curr, kCGLCPDumpState, (const GLint*)1 );
 #else
