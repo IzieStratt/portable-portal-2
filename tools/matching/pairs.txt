@@ -1,0 +1,9 @@
+# retail address and symbol, checked by hand: the same slot in a function table, the same registered
+# console command, or the same place in the only caller
+100029e0 ?CreateLedgeFromPolyhedron@CVPhysicsVirtualMeshWriter@@SAPAVIVP_Compact_Ledge@@ABVCPolyhedron@@@Z
+10003550 ?vphys_sleep_timeout@@YAXABVCCommand@@@Z
+10006d70 ?VCollideUnload@CPhysicsCollision@@UAEXPAUvcollide_t@@@Z
+10008980 ?ConvexFromConvexPolyhedron@CPhysicsCollision@@UAEPAVCPhysConvex@@ABVCPolyhedron@@@Z
+10029530 ?SolveVoronoiRegion2@simplex_t@@QAE_NABUsimplexvert_t@@PAVVector@@@Z
+10032d30 ?PackValue@@YAHABUpackedkey_t@@PBDPAH@Z
+1006b4f0 ?clone@IVP_Compact_Ledge@@QBEPAV1@XZ
