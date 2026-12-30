@@ -30,7 +30,8 @@ const tchar* GetProcessorVendorId();
 
 static bool cpuid(uint32 function, uint32& out_eax, uint32& out_ebx, uint32& out_ecx, uint32& out_edx)
 {
-#if defined( _X360 ) || defined( _PS3 )
+#if defined( _X360 ) || defined( _PS3 ) || defined( PLATFORM_ARM )
+	out_eax = out_ebx = out_ecx = out_edx = 0;
 	return false;
 #elif defined(GNUC)
 	asm("mov %%ebx, %%esi\n\t"
@@ -50,7 +51,7 @@ static bool cpuid(uint32 function, uint32& out_eax, uint32& out_ebx, uint32& out
 	out_ebx = pCPUInfo[1];
 	out_ecx = pCPUInfo[2];
 	out_edx = pCPUInfo[3];
-	return false;
+	return true;
 #else
 	bool retval = true;
 	uint32 local_eax, local_ebx, local_ecx, local_edx;
@@ -90,7 +91,7 @@ static bool cpuid(uint32 function, uint32& out_eax, uint32& out_ebx, uint32& out
 
 static bool CheckMMXTechnology(void)
 {
-#if defined( _X360 ) || defined( _PS3 ) 
+#if defined( _X360 ) || defined( _PS3 ) || defined( PLATFORM_ARM )
 	return true;
 #else
     uint32 eax,ebx,edx,unused;
@@ -152,7 +153,7 @@ static bool IsWin98OrOlder()
 
 static bool CheckSSETechnology(void)
 {
-#if defined( _X360 ) || defined( _PS3 )
+#if defined( _X360 ) || defined( _PS3 ) || defined( PLATFORM_ARM )
 	return true;
 #else
 	if ( IsWin98OrOlder() )
@@ -174,6 +175,8 @@ static bool CheckSSE2Technology(void)
 {
 #if defined( _X360 ) || defined( _PS3 )
 	return false;
+#elif defined( PLATFORM_ARM )
+	return true;
 #else
 	uint32 eax,ebx,edx,unused;
     if ( !cpuid(1,eax,ebx,unused,edx) )
@@ -331,6 +334,8 @@ const tchar* GetProcessorVendorId()
 {
 #if defined( _X360 ) || defined( _PS3 )
 	return "PPC";
+#elif defined( PLATFORM_ARM )
+	return "ARM";
 #else
 	uint32 unused, VendorIDRegisters[3];
 
@@ -410,7 +415,7 @@ static bool HTSupported(void)
 // http://www.intel.com/Assets/PDF/appnote/241618.pdf
 int LogicalProcessorsPerCore()
 {
-#if defined( _X360 ) || defined( _PS3 ) || defined( LINUX )
+#if defined( _X360 ) || defined( _PS3 ) || defined( LINUX ) || defined( OSX )
 	return 2; // 
 #elif defined(_WIN32) 
 	uint32 nMaxStandardFnSupported, nVendorId[3];
@@ -616,59 +621,25 @@ const CPUInformation& GetCPUInformation()
 		pi.m_nLogicalProcessors  = 1;
 	}
 #elif defined(LINUX)
-	pi.m_nLogicalProcessors = 0;
-	pi.m_nPhysicalProcessors = 0;
-	const int k_cMaxProcessors = 256;
-	bool rgbProcessors[k_cMaxProcessors];
-	memset( rgbProcessors, 0, sizeof( rgbProcessors ) );
-	int cMaxCoreId = 0;
-
-	FILE *fpCpuInfo = fopen( "/proc/cpuinfo", "r" );
-	if ( fpCpuInfo )
+	// arm kernels leave core and package ids out of /proc/cpuinfo, but every architecture lists each core's threads here
+	int nCores = 0;
+	int nConfigured = sysconf( _SC_NPROCESSORS_CONF );
+	for ( int i = 0; i < nConfigured; i++ )
 	{
-		char rgchLine[256];
-		while ( fgets( rgchLine, sizeof( rgchLine ), fpCpuInfo ) )
+		char szPath[128];
+		snprintf( szPath, sizeof( szPath ), "/sys/devices/system/cpu/cpu%d/topology/thread_siblings_list", i );
+		FILE *fpSiblings = fopen( szPath, "r" );
+		if ( fpSiblings )
 		{
-			if ( !strncasecmp( rgchLine, "processor", strlen( "processor" ) ) )
-			{
-				pi.m_nLogicalProcessors++;
-			}
-			if ( !strncasecmp( rgchLine, "core id", strlen( "core id" ) ) )
-			{
-				char *pchValue = strchr( rgchLine, ':' );
-				cMaxCoreId = MAX( cMaxCoreId, atoi( pchValue + 1 ) );
-			}
-			if ( !strncasecmp( rgchLine, "physical id", strlen( "physical id" ) ) )
-			{
-				// it seems (based on survey data) that we can see
-				// processor N (N > 0) when it's the only processor in
-				// the system.  so keep track of each processor
-				char *pchValue = strchr( rgchLine, ':' );
-				int cPhysicalId = atoi( pchValue + 1 );
-				if ( cPhysicalId < k_cMaxProcessors )
-					rgbProcessors[cPhysicalId] = true;
-			}
-			/* this code will tell us how many physical chips are in the machine, but we want
-			   core count, so for the moment, each processor counts as both logical and physical.
-			if ( !strncasecmp( rgchLine, "physical id ", strlen( "physical id " ) ) )
-			{
-				char *pchValue = strchr( rgchLine, ':' );
-				pi.m_nPhysicalProcessors = MAX( pi.m_nPhysicalProcessors, atol( pchValue ) );
-			}
-			*/
+			int iFirst;
+			if ( fscanf( fpSiblings, "%d", &iFirst ) == 1 && iFirst == i )
+				nCores++;
+			fclose( fpSiblings );
 		}
-		fclose( fpCpuInfo );
-		for ( int i = 0; i < k_cMaxProcessors; i++ )
-			if ( rgbProcessors[i] )
-				pi.m_nPhysicalProcessors++;
-		pi.m_nPhysicalProcessors *= ( cMaxCoreId + 1 );
 	}
-	else
-	{
-		pi.m_nLogicalProcessors = 1;
-		pi.m_nPhysicalProcessors = 1;
-		Assert( !"couldn't read cpu information from /proc/cpuinfo" );
-	}
+	int nOnline = clamp( (int)sysconf( _SC_NPROCESSORS_ONLN ), 1, 255 );
+	pi.m_nLogicalProcessors = nOnline;
+	pi.m_nPhysicalProcessors = nCores ? MIN( nCores, nOnline ) : nOnline;
 
 #elif defined(OSX)
 	int mib[2], num_cpu = 1;

@@ -237,7 +237,7 @@ void CEventId::RegisterListener( CEventQueue *pEventQueue, CFunctorCallback *pCa
 	// but I'm wanting to be cautious
 	m_ListenerLock.LockForWrite();
 
-	intp i;
+	int i;
 	for( i = m_SubscribedQueueList.Head(); i != m_SubscribedQueueList.InvalidIndex(); i = m_SubscribedQueueList.Next( i ) )
 	{
 		if ( ( m_SubscribedQueueList[i].m_pEventQueue == pEventQueue ) && m_SubscribedQueueList[i].m_pCallback->IsEqual( pCallback ) )
@@ -271,7 +271,7 @@ void CEventId::UnregisterListener( CEventQueue *pEventQueue, CFunctorCallback *p
 	// but I'm wanting to be cautious
 	m_ListenerLock.LockForWrite();
 
-	intp i;
+	int i;
 	for( i = m_SubscribedQueueList.Head(); i != m_SubscribedQueueList.InvalidIndex(); i = m_SubscribedQueueList.Next( i ) )
 	{
 		if ( ( m_SubscribedQueueList[i].m_pEventQueue == pEventQueue ) && m_SubscribedQueueList[i].m_pCallback->IsEqual( pCallback ) )
@@ -306,7 +306,7 @@ void CEventId::UnregisterAllListeners( CEventQueue *pEventQueue )
 	// but I'm wanting to be cautious
 	m_ListenerLock.LockForWrite();
 
-	intp j, next;
+	int j, next;
 	for( j = m_SubscribedQueueList.Head(); j != m_SubscribedQueueList.InvalidIndex(); j = next )
 	{
 		next = m_SubscribedQueueList.Next( j );
@@ -330,7 +330,7 @@ void CEventId::PostEvent( CEventQueue *pEventQueue, const void *pListener, CFunc
 {
 	m_ListenerLock.LockForRead();
 
-	for( intp i = m_SubscribedQueueList.Head(); i != m_SubscribedQueueList.InvalidIndex(); i = m_SubscribedQueueList.Next( i ) )
+	for( int i = m_SubscribedQueueList.Head(); i != m_SubscribedQueueList.InvalidIndex(); i = m_SubscribedQueueList.Next( i ) )
 	{
 		SubscribedQueue_t &queue = m_SubscribedQueueList[i];
 		if ( pEventQueue && queue.m_pEventQueue != pEventQueue )
@@ -415,7 +415,7 @@ void CEventSystem::DestroyEventQueue( EventQueue_t hQueue )
 	if ( pEventQueue->RefCount() != 0 )
 	{
 		// This means it's still sitting in a listener list
-		Warning( "Perf warning: Forgot to unregister listeners on event queue %X\n", (int)hQueue );
+		Warning( "Perf warning: Forgot to unregister listeners on event queue %X\n", (int)(intp)hQueue );
 
 		int nCount = m_EventIds.Count();
 		UtlTSHashHandle_t *pHandles = (UtlTSHashHandle_t*)stackalloc( nCount * sizeof(UtlTSHashHandle_t) );

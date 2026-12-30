@@ -66,7 +66,11 @@
 
 static bool s_bShowDiag;
 #define DEBUG_MSG( ... ) if ( s_bShowDiag ) fprintf( stderr, ##__VA_ARGS__ )
+#if defined( __aarch64__ ) || defined( __arm__ )
+#define DEBUG_BREAK() __builtin_debugtrap()
+#else
 #define DEBUG_BREAK() __asm__ __volatile__ ( "int $3" )
+#endif
 #define _COMPILE_TIME_ASSERT(pred) switch(0){case 0:case pred:;}
 
 #define WRAP( fn, ret, ... ) \
@@ -790,6 +794,30 @@ extern "C" {
 	{
 		return CALL(scandir)( CWrap( dirp, false ), namelist, filter, compar );
 	}
+
+#ifdef __USE_TIME64_REDIRECTS
+	// glibc renames these when a 32-bit build uses 64-bit file sizes and times
+	WRAP(freopen64, FILE *, const char *path, const char *mode, FILE *stream)
+	{
+		// if mode does not have w, a, or +, it's open for read.
+		bool bAllowBasenameMismatch = strpbrk( mode, "wa+" ) != NULL;
+		CWrap mpath( path, bAllowBasenameMismatch );
+
+		return CALL(freopen64)( mpath, mode, stream );
+	}
+
+	WRAP(__stat64_time64, int, const char *path, struct stat *buf)
+	{
+		return CALL(__stat64_time64)( CWrap( path, false ), buf );
+	}
+
+	WRAP(scandir64, int, const char *dirp, struct dirent ***namelist,
+		 int (*filter)(const struct dirent *),
+		 int (*compar)(const struct dirent **, const struct dirent **))
+	{
+		return CALL(scandir64)( CWrap( dirp, false ), namelist, filter, compar );
+	}
+#endif
 
 	WRAP(opendir, DIR*, const char *name)
 	{

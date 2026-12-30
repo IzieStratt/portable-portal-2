@@ -1152,7 +1152,7 @@ void CThreadPool::Distribute( bool bDistribute, int *pAffinityTable )
 	else
 	{
 #if defined( _WIN32 )
-		DWORD dwProcessAffinity, dwSystemAffinity;
+		DWORD_PTR dwProcessAffinity, dwSystemAffinity;
 		if ( GetProcessAffinityMask( GetCurrentProcess(), &dwProcessAffinity, &dwSystemAffinity ) )
 		{
 			for ( int i = 0; i < m_Threads.Count(); i++ )
@@ -1216,13 +1216,15 @@ bool CThreadPool::Stop( int timeout )
 	{
 		if ( arrHandles[i] )
 		{
+#ifdef WIN32
 			ThreadJoin( arrHandles[i] );
 
-#ifdef WIN32
 			Assert( !m_Threads[i]->GetThreadHandle() );
 			// because we duplicated the handle above, due to the historical reasons described above, we have to close this handle on Win32
 			CloseHandle( arrHandles[i] );
 #else
+			// ThreadJoin leaves the thread's destructor to join it again
+			m_Threads[i]->Join();
 			Assert( !m_Threads[i]->IsAlive() );
 #endif
 		}
@@ -1516,10 +1518,10 @@ void RunThreadPoolTests()
 	RunTSQueueTests(10000);
 	RunTSListTests(10000);
 
-	int32 mask1=-1;
+	intp mask1=-1;
 #ifdef _WIN32
-	int32 mask2 = -1;
-	GetProcessAffinityMask( GetCurrentProcess(), (DWORD *) &mask1, (DWORD *) &mask2 );
+	intp mask2 = -1;
+	GetProcessAffinityMask( GetCurrentProcess(), (PDWORD_PTR) &mask1, (PDWORD_PTR) &mask2 );
 #endif
 	Msg( "ThreadPoolTest: Job distribution speed\n" );
 	for ( int i = 0; i < 2; i++ )
@@ -1586,7 +1588,7 @@ void RunThreadPoolTests()
 		}
 	}
 #ifdef _WIN32
-	GetProcessAffinityMask( GetCurrentProcess(), (DWORD *) &mask1, (DWORD *) &mask2 );
+	GetProcessAffinityMask( GetCurrentProcess(), (PDWORD_PTR) &mask1, (PDWORD_PTR) &mask2 );
 #endif
 
 	ThreadPoolTest::TestForcedExecute();

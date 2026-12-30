@@ -55,7 +55,7 @@ unsigned long g_iCurRandomValueOffset = 0;
 
 void InitializeToFeeFee( void *pMem, size_t nSize )
 {
-	unsigned long *pCurDWord = (unsigned long*)pMem;
+	unsigned int *pCurDWord = (unsigned int*)pMem;
 	size_t nDWords = nSize >> 2;
 	while ( nDWords )
 	{

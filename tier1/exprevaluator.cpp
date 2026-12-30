@@ -90,6 +90,14 @@ bool DefaultConditionalSymbolProc( const char *pKey )
 	return KeyValuesSystem()->GetKeyValuesExpressionSymbol( pKey );
 }
 
+#if defined( OSX ) && defined( PLATFORM_FREETYPE )
+// retail's $OSX text values fit apple's text code
+bool FreeTypeSymbolProc( const char *pKey )
+{
+	return V_stricmp( pKey, "$OSX" ) && DefaultConditionalSymbolProc( pKey );
+}
+#endif
+
 void DefaultConditionalErrorProc( const char *pReason )
 {
 	Warning( "Conditional Error: %s\n", pReason );

@@ -7,14 +7,20 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <sys/types.h>
+#ifdef OSX
 #include <sys/sysctl.h>
+#endif
 #include <sys/time.h>
 #include <unistd.h>
 #include <tier0/platform.h>
 #include <errno.h>
 
+#ifdef PLATFORM_ARM
+#define rdtsc(x) (x) = Plat_Rdtsc()
+#else
 #define rdtsc(x) \
 	__asm__ __volatile__ ("rdtsc" : "=A" (x))
+#endif
 
 class TimeVal
 {
@@ -85,6 +91,15 @@ uint64 GetCPUFreqFromPROC()
 
 uint64 CalculateCPUFreq()
 {
+#ifdef PLATFORM_ARM
+#ifdef __arm__
+	return 1000000000; // Plat_Rdtsc counts nanoseconds here
+#else
+	uint64 freq = 0;
+	__asm__ __volatile__ ( "mrs %0, cntfrq_el0" : "=r" (freq) );
+	return freq ? freq : 24000000ULL;
+#endif
+#endif
 #ifdef LINUX
 	char const *pFreq = getenv("CPU_MHZ");
 	if ( pFreq )

@@ -843,6 +843,30 @@ const char* V_strnchr( const char* pStr, char c, int n )
 
 
 
+const char *nexttoken( char *token, size_t nMaxTokenLen, const char *str, char sep )
+{
+	if ( nMaxTokenLen < 1 )
+		return NULL;
+
+	if ( str == NULL || *str == '\0' )
+	{
+		*token = '\0';
+		return NULL;
+	}
+
+	char *pTokenLast = token + nMaxTokenLen - 1;
+	while ( *str != sep && *str != '\0' && token < pTokenLast )
+	{
+		*token++ = *str++;
+	}
+	*token = '\0';
+
+	if ( *str == '\0' )
+		return str;
+
+	return ++str;
+}
+
 void V_strncpy( char *pDest, char const *pSrc, int maxLen )
 {
 	Assert( maxLen >= 0 );
@@ -905,6 +929,28 @@ int V_snwprintf( wchar_t *pDest, int maxLenInNumWideCharacters, const wchar_t *p
 }
 
 
+#ifdef POSIX
+// glibc clears pDest before it reads arguments that point into it, and returns the full length on overflow
+static int VsnprintfMsvc( char *pDest, int maxLen, char const *pFormat, va_list params )
+{
+	if ( maxLen <= 0 )
+		return 0;
+
+	char szStack[4096];
+	char *pTemp = maxLen <= (int)sizeof( szStack ) ? szStack : (char *)malloc( maxLen );
+	pTemp[0] = 0;
+	int len = vsnprintf( pTemp, maxLen, pFormat, params );
+	pTemp[maxLen-1] = 0;
+	memcpy( pDest, pTemp, len < 0 ? strlen( pTemp ) + 1 : MIN( len + 1, maxLen ) );
+	if ( pTemp != szStack )
+		free( pTemp );
+
+	return len > maxLen ? -1 : len;
+}
+#undef _vsnprintf
+#define _vsnprintf VsnprintfMsvc
+#endif
+
 int V_snprintf( char *pDest, int maxLen, char const *pFormat, ... )
 {
 	Assert( maxLen >= 0 );
@@ -914,13 +960,7 @@ int V_snprintf( char *pDest, int maxLen, char const *pFormat, ... )
 	va_list marker;
 
 	va_start( marker, pFormat );
-#ifdef _WIN32
 	int len = _vsnprintf( pDest, maxLen, pFormat, marker );
-#elif POSIX
-	int len = vsnprintf( pDest, maxLen, pFormat, marker );
-#else
-	#error "define vsnprintf type."
-#endif
 	va_end( marker );
 
 	// Len < 0 represents an overflow
@@ -1304,7 +1344,7 @@ int _V_UCS2ToUnicode( const ucs2 *pUCS2, wchar_t *pUnicode, int cubDestSizeInByt
 	size_t nMaxUTF8 = cubDestSizeInBytes;
 	char *pIn = (char *)pUCS2;
 	char *pOut = (char *)pUnicode;
-	if ( conv_t > 0 )
+	if ( conv_t != (iconv_t)-1 )
 	{
 		cchResult = 0;
 		cchResult = iconv( conv_t, &pIn, &nLenUnicde, &pOut, &nMaxUTF8 );
@@ -1347,7 +1387,7 @@ int _V_UnicodeToUCS2( const wchar_t *pUnicode, int cubSrcInBytes, char *pUCS2, i
 	size_t nMaxUCS2 = cubDestSizeInBytes;
 	char *pIn = (char*)pUnicode;
 	char *pOut = pUCS2;
-	if ( conv_t > 0 )
+	if ( conv_t != (iconv_t)-1 )
 	{
 		cchResult = 0;
 		cchResult = iconv( conv_t, &pIn, &nLenUnicde, &pOut, &nMaxUCS2 );
@@ -1393,7 +1433,7 @@ int _V_UCS2ToUTF8( const ucs2 *pUCS2, char *pUTF8, int cubDestSizeInBytes )
 	size_t nMaxUTF8 = cubDestSizeInBytes - 1;
 	char *pIn = (char *)pUCS2;
 	char *pOut = (char *)pUTF8;
-	if ( conv_t > 0 )
+	if ( conv_t != (iconv_t)-1 )
 	{
 		cchResult = 0;
 		const size_t nBytesToWrite = nMaxUTF8;
@@ -1436,7 +1476,7 @@ int _V_UTF8ToUCS2( const char *pUTF8, int cubSrcInBytes, ucs2 *pUCS2, int cubDes
 	size_t nMaxUTF8 = cubDestSizeInBytes;
 	char *pIn = (char *)pUTF8;
 	char *pOut = (char *)pUCS2;
-	if ( conv_t > 0 )
+	if ( conv_t != (iconv_t)-1 )
 	{
 		cchResult = 0;
 		cchResult = iconv( conv_t, &pIn, &nLenUnicde, &pOut, &nMaxUTF8 );

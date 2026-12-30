@@ -75,11 +75,12 @@ static const int k_cubMaxCoroutineStackSize = (32 * 1024);
 
 
 #ifdef _WIN64
-extern "C" byte *GetStackPtr64();
-#define GetStackPtr( pStackPtr)		byte *pStackPtr = GetStackPtr64();
+#define GetStackPtr( pStackPtr )	byte *pStackPtr; __asm__ __volatile__( "mov %%rsp, %0" : "=r" (pStackPtr) )
 #else
 #ifdef WIN32
 #define GetStackPtr( pStackPtr )	byte *pStackPtr;	__asm mov pStackPtr, esp	
+#elif defined( PLATFORM_ARM )
+#define GetStackPtr( pStackPtr )	byte *pStackPtr; __asm__ __volatile__( "mov %0, sp" : "=r" (pStackPtr) )
 #elif GNUC
 #define GetStackPtr( pStackPtr )	register byte *pStackPtr __asm__( "esp" )
 #else

@@ -59,6 +59,7 @@
 #endif
 
 #include <map>
+#include <memory>
 
 // Must be last header...
 #include "tier0/memdbgon.h"
@@ -152,7 +153,7 @@ static DWORD WINAPI ThreadProcConvert( void *pParam )
 	ThreadProcInfo_t info = *((ThreadProcInfo_t *)pParam);
 	AllocateThreadID();
 	delete ((ThreadProcInfo_t *)pParam);
-	unsigned nRet = (*info.pfnThread)(info.pParam);
+	unsigned nRet = (unsigned)(*info.pfnThread)(info.pParam);
 	FreeThreadID();
 	return nRet;
 }
@@ -193,7 +194,7 @@ static void* ThreadProcConvert( void *pParam )
 	ThreadProcInfo_t info = *((ThreadProcInfo_t *)pParam);
 	AllocateThreadID();
 	delete ((ThreadProcInfo_t *)pParam);
-	unsigned nRet = (*info.pfnThread)(info.pParam);
+	uintp nRet = (*info.pfnThread)(info.pParam);
 	FreeThreadID();
 	return ( void * ) nRet;
 }
@@ -598,14 +599,14 @@ void ThreadSetAffinity( ThreadHandle_t hThread, int nAffinityMask )
 //-----------------------------------------------------------------------------
 
 #ifndef _X360
-uint InitMainThread()
+ThreadId_t InitMainThread()
 {
 	ThreadSetDebugName( "MainThrd" );
 
 	return ThreadGetCurrentId();
 }
 
-unsigned long g_ThreadMainThreadID = InitMainThread();
+ThreadId_t g_ThreadMainThreadID = InitMainThread();
 
 bool ThreadInMainThread()
 {
@@ -2288,6 +2289,15 @@ void CThreadRWLock::UnlockWrite()
 //
 //-----------------------------------------------------------------------------
 #ifndef OLD_SPINRWLOCK
+
+CThreadSpinRWLock::CThreadSpinRWLock()
+{
+	m_lockInfo.m_i32 = 0;
+	m_writerId = 0;
+#ifdef REENTRANT_THREAD_SPIN_RW_LOCK
+	m_iWriteDepth = 0;
+#endif
+}
 
 void CThreadSpinRWLock::SpinLockForWrite()
 {

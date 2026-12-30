@@ -2397,7 +2397,7 @@ void KeyValues::RecursiveLoadFromBuffer( char const *resourceName, CUtlBuffer &b
 
 			int ival = strtol( value, &pIEnd, 10 );
 			float fval = (float)strtod( value, &pFEnd );
-			bool bOverflow = ( ival == LONG_MAX || ival == LONG_MIN ) && errno == ERANGE;
+			bool bOverflow = ( ival == INT_MAX || ival == INT_MIN ) && errno == ERANGE;
 #ifdef POSIX
 			// strtod supports hex representation in strings under posix but we DON'T
 			// want that support in keyvalues, so undo it here if needed
@@ -2457,7 +2457,13 @@ void KeyValues::RecursiveLoadFromBuffer( char const *resourceName, CUtlBuffer &b
 			const char *peek = ReadToken( buf, wasQuoted, wasConditional );
 			if ( wasConditional )
 			{
-				bAccepted = EvaluateConditional( peek, pfnEvaluateSymbolProc );
+				GetSymbolProc_t pfnSymbolProc = pfnEvaluateSymbolProc;
+#if defined( OSX ) && defined( PLATFORM_FREETYPE )
+				// a label's box fits its text, every other $OSX control value goes with a mac-only option
+				if ( !pfnSymbolProc && !V_stricmp( GetString( "ControlName" ), "Label" ) )
+					pfnSymbolProc = FreeTypeSymbolProc;
+#endif
+				bAccepted = EvaluateConditional( peek, pfnSymbolProc );
 			}
 			else
 			{
@@ -2552,7 +2558,7 @@ bool KeyValues::WriteAsBinary( CUtlBuffer &buffer ) const
 			}
 		case TYPE_PTR:
 			{
-				buffer.PutUnsignedInt( (int)dat->m_pValue );
+				buffer.PutUnsignedInt( (int)(intp)dat->m_pValue );
 				break;
 			}
 
@@ -2657,7 +2663,7 @@ bool KeyValues::ReadAsBinary( CUtlBuffer &buffer )
 			}
 		case TYPE_PTR:
 			{
-				dat->m_pValue = (void*)buffer.GetUnsignedInt();
+				dat->m_pValue = (void*)(intp)buffer.GetUnsignedInt();
 				break;
 			}
 
@@ -2780,7 +2786,7 @@ bool KeyValues::ReadAsBinaryPooledFormat( CUtlBuffer &buffer, IBaseFileSystem *p
 
 		case TYPE_PTR:
 			{
-				dat->m_pValue = (void*)buffer.GetUnsignedInt();
+				dat->m_pValue = (void*)(intp)buffer.GetUnsignedInt();
 				break;
 			}
 

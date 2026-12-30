@@ -42,11 +42,10 @@ void CUtlSymbol::Initialize()
 	Assert( s_bAllowStaticSymbolTable );
 
 	// necessary to allow us to create global symbols
-	static bool symbolsInitialized = false;
-	if (!symbolsInitialized)
+	// a restart deletes the table but can leave this library loaded
+	if (!s_pSymbolTable)
 	{
 		s_pSymbolTable = new CUtlSymbolTableMT;
-		symbolsInitialized = true;
 	}
 }
 

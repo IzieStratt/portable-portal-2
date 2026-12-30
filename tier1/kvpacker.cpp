@@ -145,7 +145,7 @@ bool KVPacker::WriteAsBinary( KeyValues *pNode, CUtlBuffer &buffer )
 			}
 		case KeyValues::TYPE_PTR:
 			{
-				buffer.PutUnsignedInt( (int)dat->GetPtr() );
+				buffer.PutUnsignedInt( (int)(intp)dat->GetPtr() );
 				break;
 			}
 
@@ -247,7 +247,7 @@ bool KVPacker::ReadAsBinary( KeyValues *pNode, CUtlBuffer &buffer )
 			}
 		case PACKTYPE_PTR:
 			{
-				dat->SetPtr( NULL, (void*)buffer.GetUnsignedInt() );
+				dat->SetPtr( NULL, (void*)(intp)buffer.GetUnsignedInt() );
 				break;
 			}
 
