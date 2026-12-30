@@ -1,0 +1,11 @@
+# what setup-toolchain.sh unpacks from its checksummed downloads, as prebuilt.digest names it
+# setup-ccache.sh adds ccache, which is optional
+9e8c3a909506d25d840c1253db300a7b38e8b29d26a767118e6695cea609e128  ccache/ccache.exe
+352ea23f98a712cb386ea77febe07b0fc41d5cde27f80ba5e99a520eca8536dc  vc
+d43a15ab89444367d67f3edea9312368b12a94b196da3022ed526c6ff3aa253f  vc-rtm
+ffa55696782680d50eae63e11e158900dd3831b4cd9ce151383d9dfc263205ae  sdk
+adbcaf24e1ad8671e87e5cd438858b0f08e26377d7f880cf3a51e3c1c7dc6702  zlib-1.2.5
+1888316fda00518118693b275aad61e781e0cb00cb92d317688ab78d484f7ec6  libpng-1.5.2
+2002c002bd6db9dc56e84c76023d4a9197fd8579e5b87bce889d45611339c7eb  include/SDL2
+33a97d42a58cc8ff64fdd95c6818b7a2ec893c3e5634d40b3008648369a57ead  lib/SDL2.lib
+68c78590d1997122c30c992ec79857d32e5e976a0f17c0a69a2e29eab0101d70  bin/SDL2.dll

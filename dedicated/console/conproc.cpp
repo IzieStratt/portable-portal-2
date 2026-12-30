@@ -370,17 +370,17 @@ void InitConProc ( void )
 	// give external front ends a chance to hook into the console
 	if ( CommandLine()->CheckParm ( "-HFILE", &p ) && p )
 	{
-		hFile = (HANDLE)atoi ( p );
+		hFile = (HANDLE)(intp)atoi ( p );
 	}
 
 	if ( CommandLine()->CheckParm ( "-HPARENT", &p ) && p )
 	{
-		heventParent = (HANDLE)atoi ( p );
+		heventParent = (HANDLE)(intp)atoi ( p );
 	}
 
 	if ( CommandLine()->CheckParm ( "-HCHILD", &p ) && p )
 	{
-		heventChild = (HANDLE)atoi ( p );
+		heventChild = (HANDLE)(intp)atoi ( p );
 	}
 
 	// ignore if we don't have all the events.

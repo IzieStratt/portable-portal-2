@@ -1,0 +1,18 @@
+$Macro SRCDIR		"..\..\.."
+
+$Include "$SRCDIR\vpc_scripts\source_lib_base.vpc"
+
+$Project "responserules_runtime"
+{
+	$Folder	"Source Files"
+	{
+		$File	"$SRCDIR\common\responserules\runtime\criteriaset.cpp"
+		$File	"$SRCDIR\common\responserules\runtime\response_system.cpp"
+		$File	"$SRCDIR\common\responserules\runtime\response_types.cpp"
+		$File	"$SRCDIR\common\responserules\runtime\response_types_internal.cpp"
+		$File	"$SRCDIR\common\responserules\runtime\rr_convars.cpp"
+		$File	"$SRCDIR\common\responserules\runtime\rr_response.cpp"
+		$File	"$SRCDIR\common\responserules\runtime\rr_speechconcept.cpp"
+		$File	"$SRCDIR\common\responserules\runtime\rrrlib.cpp"
+	}
+}

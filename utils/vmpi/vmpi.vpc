@@ -60,6 +60,6 @@ $Project "Vmpi"
 
 	$Folder "Link Libraries"
 	{
-		$File	"ZLib.lib"
+		$File	"$SRCDIR\lib\win32\release\zlib.lib"
 	}
 }

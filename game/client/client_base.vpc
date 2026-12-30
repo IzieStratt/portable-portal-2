@@ -1202,7 +1202,6 @@ $Project
 		$Lib	"$LIBPUBLIC\dmxloader"
 		$Lib	"$LIBPUBLIC\mathlib"
 		$Lib	"$LIBPUBLIC\matsys_controls"
-		$Lib	"$LIBPUBLIC\npsclient"			[$WIN32||$WIN64]
 		$Lib	"$LIBPUBLIC\particles"
 		$Lib	"$LIBPUBLIC\raytrace"
 		$Implib	"steam_api"						[($WIN32||$WIN64||$POSIX||$PS3)&&!$NO_STEAM]

@@ -1,0 +1,21 @@
+$Macro SRCDIR		"..\..\.."
+$Macro OUTBINDIR	"$SRCDIR\..\game\bin"
+
+$Include "$SRCDIR\vpc_scripts\source_dll_base.vpc"
+
+$Configuration
+{
+	$Linker
+	{
+		$AdditionalOptions				"$BASE /DEF:steam_api.def"
+		$ImportLibrary					"$LIBPUBLIC\steam_api.lib"
+	}
+}
+
+$Project "steam_api"
+{
+	$Folder	"Source Files"
+	{
+		$File	"$SRCDIR\build_macos\stubs\steam_api_stub.cpp"
+	}
+}

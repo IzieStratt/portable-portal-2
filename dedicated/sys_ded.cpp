@@ -573,7 +573,7 @@ static bool s_GameInfoSuggestFN( CFSSteamSetupInfo const *pFsSteamSetupInfo, cha
 
 int main(int argc, char **argv)
 {
-#ifndef POSIX
+#ifdef COMPILER_MSVC32
 	_asm
 	{
 		fninit

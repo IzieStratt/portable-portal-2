@@ -1,0 +1,40 @@
+// 64-bit builds of the parts that the leak has only as 32-bit libraries, or not at all
+
+$Games
+{
+	"PORTAL2"
+}
+
+$Project "localize"
+{
+	"tools/windows/replacements/localize.vpc"
+}
+
+$Project "responserules_runtime"
+{
+	"tools/windows/replacements/responserules_runtime.vpc"
+}
+
+$Project "steam_api"
+{
+	"tools/windows/replacements/steam_api.vpc"
+}
+
+$Project "valve_avi"
+{
+	"tools/windows/replacements/valve_avi.vpc"
+}
+
+$Project "vaudio_miles"
+{
+	"tools/windows/replacements/vaudio_miles.vpc"
+}
+
+$Group "replacements"
+{
+	"localize"
+	"responserules_runtime"
+	"steam_api"
+	"valve_avi"
+	"vaudio_miles"
+}

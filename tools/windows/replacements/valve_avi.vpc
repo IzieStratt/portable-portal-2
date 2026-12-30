@@ -1,0 +1,37 @@
+$Macro SRCDIR		"..\..\.."
+$Macro OUTBINDIR	"$SRCDIR\..\game\bin"
+
+$Include "$SRCDIR\vpc_scripts\source_dll_base.vpc"
+
+$Configuration
+{
+	$Compiler
+	{
+		$AdditionalIncludeDirectories	"$BASE;$SRCDIR\..\toolchain\include\ffmpeg;$SRCDIR\..\toolchain\include\SDL2"
+	}
+
+	$Linker
+	{
+		// before the leak's own folder, which has an older SDL2.lib
+		$AdditionalLibraryDirectories	"$SRCDIR\..\toolchain\lib;$BASE"
+		$AdditionalDependencies			"$BASE vfw32.lib avcodec.lib avformat.lib avutil.lib swresample.lib SDL2.lib"
+	}
+}
+
+$Project "valve_avi"
+{
+	$Folder	"Source Files"
+	{
+		$File	"$SRCDIR\avi\avi.cpp"
+		$File	"$SRCDIR\avi\bik_ffmpeg.cpp"
+	}
+
+	$Folder	"Link Libraries"
+	{
+		$Lib	bitmap
+		$Lib	mathlib
+		$Lib	tier2
+		$Lib	tier3
+		$Lib	vtf
+	}
+}

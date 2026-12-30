@@ -30,7 +30,7 @@ $Project "Vrad_dll"
 	$Folder	"Source Files"
 	{
         $File	"$SRCDIR\filesystem\linux_support.cpp" [$POSIX]
-		$File	"$SRCDIR\Public\BSPTreeData.cpp"
+		$File	"$SRCDIR\public\bsptreedata.cpp"
 		$File	"$SRCDIR\public\disp_common.cpp"
 		$File	"$SRCDIR\public\disp_powerinfo.cpp"
 		$File	"disp_vrad.cpp"
@@ -47,27 +47,27 @@ $Project "Vrad_dll"
 		$File	"..\common\pacifier.cpp"
 		$File	"..\common\physdll.cpp"
 		$File	"radial.cpp"
-		$File	"SampleHash.cpp"
+		$File	"samplehash.cpp"
 		$File	"trace.cpp"
 		$File	"..\common\utilmatlib.cpp"
 		$File	"vismat.cpp"
 		$File	"..\common\vmpi_tools_shared.cpp" [$WIN32]
 		$File	"..\common\vmpi_tools_shared.h" [$WIN32]
 		$File	"vrad.cpp"
-		$File	"VRAD_DispColl.cpp"
-		$File	"VradDetailProps.cpp"
-		$File	"VRadDisps.cpp"
+		$File	"vrad_dispcoll.cpp"
+		$File	"vraddetailprops.cpp"
+		$File	"vraddisps.cpp"
 		$File	"vraddll.cpp"
-		$File	"VRadStaticProps.cpp"
+		$File	"vradstaticprops.cpp"
 		$File	"$SRCDIR\public\zip_utils.cpp"
 
 		$Folder	"Common Files"
 		{
 			$File	"..\common\bsplib.cpp"
 			$File	"$SRCDIR\public\builddisp.cpp"
-			$File	"$SRCDIR\Public\ChunkFile.cpp"
+			$File	"$SRCDIR\public\chunkfile.cpp"
 			$File	"..\common\cmdlib.cpp"
-			$File	"$SRCDIR\public\DispColl_Common.cpp"
+			$File	"$SRCDIR\public\dispcoll_common.cpp"
 			$File	"..\common\map_shared.cpp"
 			$File	"..\common\polylib.cpp"
 			$File	"..\common\scriplib.cpp"
@@ -80,11 +80,11 @@ $Project "Vrad_dll"
 
 		$Folder	"Public Files"
 		{
-			$File	"$SRCDIR\Public\CollisionUtils.cpp"
+			$File	"$SRCDIR\public\collisionutils.cpp"
 			$File	"$SRCDIR\public\filesystem_helpers.cpp"
             $File   "$SRCDIR\public\filesystem_init.cpp"
-			$File	"$SRCDIR\Public\ScratchPad3D.cpp"
-			$File	"$SRCDIR\public\ScratchPadUtils.cpp"
+			$File	"$SRCDIR\public\scratchpad3d.cpp"
+			$File	"$SRCDIR\public\scratchpadutils.cpp"
 		}
 	}
 

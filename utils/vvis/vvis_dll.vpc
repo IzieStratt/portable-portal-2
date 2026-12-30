@@ -53,7 +53,7 @@ $Project "Vvis_dll"
 		$File	"..\common\tools_minidump.h" [$WIN32]
 		$File	"..\common\vmpi_tools_shared.cpp" [$WIN32]
 		$File	"vvis.cpp"
-		$File	"WaterDist.cpp"
+		$File	"waterdist.cpp"
 		$File	"$SRCDIR\public\zip_utils.cpp"
 	}
 

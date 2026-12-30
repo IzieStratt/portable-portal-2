@@ -24,7 +24,7 @@
 #include "mathlib/expressioncalculator.h"
 #include "vgui/vguihelpers.h"
 
-static long		hDLLThirdParty	= 0L;
+static intp		hDLLThirdParty	= 0L;
 
 //-----------------------------------------------------------------------------
 // Modules...

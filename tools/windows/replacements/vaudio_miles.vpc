@@ -1,0 +1,20 @@
+$Macro SRCDIR		"..\..\.."
+$Macro OUTBINDIR	"$SRCDIR\..\game\bin"
+
+$Include "$SRCDIR\vpc_scripts\source_dll_base.vpc"
+
+$Configuration
+{
+	$Compiler
+	{
+		$AdditionalIncludeDirectories	"$BASE;$SRCDIR\thirdparty\dr_mp3"
+	}
+}
+
+$Project "vaudio_miles"
+{
+	$Folder	"Source Files"
+	{
+		$File	"$SRCDIR\vaudio_drmp3\vaudio_drmp3.cpp"
+	}
+}
