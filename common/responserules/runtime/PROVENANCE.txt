@@ -1,0 +1,35 @@
+Response rules runtime sources
+=============================
+These are the separated ResponseRules runtime, imported verbatim except for the
+integration edits listed below.
+
+Origin
+  Repository: https://github.com/NicolasDe/AlienSwarm (Alien Swarm SDK mirror)
+  Commit:     c5a2d3fa853c726d040032ff2c7b90c8ed8d5d84
+  Path:       src/responserules/runtime/
+  Files:      criteriaset.cpp, response_system.cpp, response_types.cpp,
+              response_types_internal.cpp, rr_convars.cpp, rr_response.cpp,
+              rr_speechconcept.cpp, rrrlib.cpp, rrbase.h
+  Copyright:  Valve Corporation; header notices kept as shipped (see the Source SDK
+              license, https://github.com/ValveSoftware/source-sdk-2013/blob/master/LICENSE).
+
+Headers stay ours: public/responserules/*.h and common/responserules/*.h are used as-is.
+common/responserules/response_system.h is byte-identical to the upstream copy (ignoring
+line endings); response_types_internal.h differs only in encoding plus the added
+ResponseCopyString declaration and the this->Key fixes. The upstream copies of those two
+headers are deliberately not imported.
+
+Changes from upstream
+  rrbase.h      includes "responserules/response_types_internal.h" instead of
+                "response_types_internal.h"; upstream relied on a local include path
+                that this repo does not have (the header lives in common/responserules/).
+  criteriaset.cpp  removed the out-of-line CriteriaSet::~CriteriaSet(); our
+                public/responserules/response_types.h declares it inline ({}).
+  No additional LP64 edits were made. The sources compile on arm64; compilation
+  alone does not establish runtime equivalence or rule out LP64 defects.
+
+Build
+  build_macos.py target "responserules" (static lib) -> server links it.
+  Both Windows targets use tools/windows/replacements/responserules_runtime.vpc. With Visual C++
+  2010 SP1 every function compiles to the same code as in Valve's prebuilt
+  lib/public/responserules_runtime.lib.
