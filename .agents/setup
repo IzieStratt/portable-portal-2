@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Prepare a disposable Debian 13 machine to build and test the Linux targets.
+set -euo pipefail
+
+sudo tools/linux/install-deps.sh
+sudo tools/tests/e2e/install-deps.sh

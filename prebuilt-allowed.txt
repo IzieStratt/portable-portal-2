@@ -1,0 +1,87 @@
+# Every prebuilt file a build may link, run or ship. Anything else fails the build.
+# An entry is origin:path, two spaces, then why it is still prebuilt. * stays inside one folder.
+# A section starts with the targets it applies to.
+
+[win32 win64]
+repo:devtools/bin/vpc.exe                  Valve's project generator. Its source is not in the leak
+toolchain:*/avcodec*.*                     FFmpeg, in place of Bink. tools/libraries.py compiles it
+toolchain:*/avformat*.*                    FFmpeg
+toolchain:*/avutil*.*                      FFmpeg
+toolchain:*/swresample*.*                  FFmpeg
+
+[win32]
+repo:gcsdk/bin/protoc.exe                  protobuf 2.3.0's code generator, run to generate the network message code. Could be built from thirdparty/protobuf-2.3.0
+# Valve's and other vendors' libraries in the tree. only these put code in a binary
+repo:lib/common/puzzlemaker_lib.lib        Valve's Puzzle Maker, in client.dll. No source in the leak
+repo:dx9sdk/lib/d3d9.lib                   Microsoft's Direct3D 9 import library
+repo:dx9sdk/lib/d3dx9.lib                  Microsoft's Direct3D helper library, which has no source
+repo:dx9sdk/lib/dxguid.lib                 Microsoft's DirectX identifiers
+# from the toolchain that tools/windows/setup-toolchain.sh downloads. build.py checks these against toolchain-x86.sha256
+vc:lib/*.lib                               Visual C++ 2010 SP1's C and C++ libraries. Retail used the same compiler
+sdk:Lib/*.lib                              Windows SDK 7.1's libraries
+toolchain:lib/SDL2.lib                     SDL 2.32.10's release for Visual C++. Its source is public
+toolchain:bin/SDL2.dll                     SDL 2.32.10's release
+# run only after tools/windows/setup-ccache.sh, and also checked
+toolchain:ccache/ccache.exe                ccache 4.11.2's own Windows release, an optional compiler cache. Its source is public
+
+[win64]
+# build.py checks all but zlib.lib, which the setup script compiles, against toolchain-x64.sha256
+winsysroot:VC/Tools/MSVC/*/lib/x64/*.lib        Microsoft's current C and C++ libraries, from xwin
+winsysroot:Windows Kits/10/Lib/*/um/x64/*.lib   Windows SDK
+winsysroot:Windows Kits/10/Lib/*/ucrt/x64/*.lib  Windows SDK's C library
+toolchain:lib/d3dx9.lib                    Microsoft's D3DX from NuGet, which has no source
+toolchain:lib/SDL2.lib                     SDL 2.32.10's release for Visual C++. Its source is public
+toolchain:lib/zlib.lib                     zlib 1.3.1, built from source by the setup script
+toolchain:bin/D3DX9_43.dll                 Microsoft's Direct3D helper library, which has no source
+toolchain:bin/D3DCompiler_43.dll           Microsoft's shader compiler, loaded by D3DX9_43.dll. No source
+toolchain:bin/SDL2.dll                     SDL 2.32.10's release
+
+[linux-x86_64 linux-arm64 linux-armhf]
+# the debian packages in tools/linux/install-deps.sh. a library the build names itself appears without a version
+system:Scrt1.o                    start-up code from glibc
+system:crt*.o                     start-up code from glibc and GCC
+system:libc.so                    glibc
+system:libc_nonshared.a           glibc
+system:libm.so                    glibc
+system:libdl.a                    glibc
+system:libpthread.a               glibc
+system:libgcc.a                   GCC's runtime
+system:libgcc_s.so                GCC's runtime
+system:libstdc++.so               GCC's C++ library
+system:libGL.so                   OpenGL, from the graphics driver
+system:libfreetype.so             fonts
+system:libfontconfig.so           finds fonts
+system:libz.so                    compression
+system:libbz2.so                  compression
+system:libuuid.so                 makes unique IDs
+libraries:libSDL2*.so*            window and input. tools/libraries.py compiles it
+libraries:libavcodec.so*          FFmpeg, in place of Bink. tools/libraries.py compiles it
+libraries:libavformat.so*         FFmpeg
+libraries:libavutil.so*           FFmpeg
+libraries:libswresample.so*       FFmpeg
+system:*.so.*                     loaded by the libraries above, never named by the build
+
+[linux-package]
+system:*.so*                      the package carries the libraries above, and what they load, from the same Debian packages
+libraries:*.so*                   and the ones that tools/libraries.py compiles
+
+[mac]
+sdk:*                                      Apple's SDK: stand-ins for the libraries that macOS ships
+xcode:libclang_rt.*.a                      Apple's compiler runtime
+# tools/libraries.py compiles these
+libraries:libSDL2*.dylib                   window and input
+libraries:libfreetype*.dylib               fonts
+libraries:libfontconfig*.dylib             finds fonts
+libraries:libavcodec*.dylib                FFmpeg, in place of Bink
+libraries:libavformat*.dylib               FFmpeg
+libraries:libavutil*.dylib                 FFmpeg
+libraries:libswresample*.dylib             FFmpeg
+
+[mac-package]
+libraries:*.dylib                          the app carries the libraries above
+
+[shaders]
+repo:dx9sdk/utilities/dx_proxy.dll         Valve's wrapper for Microsoft's old shader compiler. utils/dx_proxy has the wrapper only
+repo:dx9sdk/utilities/vsa.exe              Microsoft's vertex shader assembler. No source
+repo:dx9sdk/utilities/psa.exe              Microsoft's pixel shader assembler. No source
+download:d3dx9_33.dll                      Microsoft's shader compiler of April 2007. No source

@@ -1,0 +1,95 @@
+# Everything the game, its tools or its tests leave out. tools/gaps.py fails on anything it finds that is not here.
+# An entry is kind:name@path, two spaces, the versions, a colon, then what a player or builder notices and why.
+# * matches anything. note: is for what the check cannot find. An entry for a file that only another branch has waits
+# until that branch merges.
+#
+# chosen: the owner decided it. told: an agent decided it and the owner knows. not-told: an agent decided it and no
+# message to the owner names it, so move it only after telling them. harmless: nobody notices.
+
+[chosen]
+stand-in:steam@build_macos/stubs/steam_api_stub.cpp  All: no matchmaking, achievements, workshop or online co-op
+setting:NO_STEAM@build_macos.py            Mac, Linux: the same, in the game's own code
+note:workshop menus@game/client/portal2/gameui/portal2  All: the menus for subscribed maps, quick play, rating maps and publishing puzzles are there but find nothing, because they need Steam
+note:leaderboards@game/client              All: no leaderboards or saved best scores in Challenge Mode, which need Steam
+note:head tracking@tools/windows/build.py  Windows: no TrackIR, whose library exists only prebuilt
+note:texture compression@utils/vbsp        All: textures that Valve's code would compress stay uncompressed. The libraries exist only prebuilt
+project:puzzlemaker*@tools/windows/build.py   Windows: the Puzzle Maker's own project has no source in the leak. Its compiled library takes its place
+note:dedicated server@dedicated            Mac, Linux: no dedicated server. Decided on 2026-12-29. Windows builds one that nobody has run
+
+[told]
+stand-in:languages@build_macos/stubs/localize_impl.cpp  All: menus and text are only in English. Valve's library has no source in the leak
+note:puzzle maker help@game/client/portal2/hud_puzzlemaker_saving.cpp  Puzzle Maker: Help does nothing. Valve opens those pages through Steam
+note:buildcubemaps@engine                  All: the buildcubemaps command makes no cubemaps
+skip:retail levels@tools/*                 All: without the game files, the tests play no retail level
+stand-in:movies@browser/platform/movies.cpp  Browser: no movie plays, and the main menu has a still picture
+folder:media@browser/content.py            Browser: the movie files are not served
+note:saved games@browser/platform/files.js  Browser: saved games are gone when the page closes. Only puzzles are kept
+option:-nojoy@browser/index.html           Browser: controllers do nothing. Turned off to stop a repeating error
+option:+sv_cheats@browser/index.html       Browser: cheats are always on. Left over from the first test
+note:edge smoothing@browser/platform/gl.cpp  Browser: edges cannot be smoothed
+note:compressed files@browser/serve.py     Browser: downloads are bigger than they need to be
+note:settings@browser/platform/files.js    Browser: settings are gone after a reload
+option:-noip@browser/index.html            Browser: no network play. Opening the network stopped the game
+note:other browsers@browser/index.html     Browser: only Chrome and browsers built on it run the game
+note:voice chat@engine/audio               All: no voice chat in co-op, because Valve's code records and sends voice through Steam
+
+[not-told]
+option:+mat_queue_mode@browser/index.html  Browser: slower drawing, because it shares the game's thread
+note:fonts@browser/platform/fontconfig.cpp  Browser: every system font is the same font
+note:browser tests@tools/tests/browser     Browser: tools/test-targets.sh does not run the browser tests
+file:voice_record_*@build_macos.py         Mac, Linux: no microphone for Valve's older voice chat, which Valve turned off in favor of Steam's
+file:voice_mixer_controls.cpp@build_macos.py  Mac, Linux: no control of the microphone's volume
+file:chromehtmlwindow.cpp@build_macos.py   Mac, Linux: web pages do not open inside the game. Needs a prebuilt copy of Chromium
+setting:-UENABLE_CHROMEHTMLWINDOW@build_macos.py  Mac, Linux: the same
+note:hammer@hammer                         All: no build makes Hammer, Valve's map editor
+note:map tool materials@setup-map-tools.sh  Mac: the map tools get only a few materials of ours. Linux and Windows have no setup script
+note:lighting@utils/vrad                   All: maps come out without lighting unless vrad gets -lightifmissing
+note:event tracing@tools/windows/build.py  Windows: tracing for Microsoft's profiler does nothing. Its compiler does not work under Wine
+project:p2map_publish@tools/windows/build.py  Windows: no tool to publish maps to the workshop. Its source is not in the leak
+option:-novid@tools/tests/*                All: tests skip the movie at startup to save time
+option:-nojoy@tools/tests/*                All: most tests have no controller. The e2e controller check does
+option:-nosound@tools/tests/*              Mac, Linux: some tests play no sound
+skip:Windows build@tools/test-targets.sh   Windows: the quick tests skip a Windows build that was not made
+skip:fullscreen on Windows@tools/tests/e2e/run.py  Windows: fullscreen is not tested, because the hidden screen has one size
+skip:timed checks on emulated ARM@tools/tests/e2e/run.py  Linux ARM: checks timed by the clock do not run in the emulator
+skip:fullscreen menu on a Mac@tools/tests/campaign/window_menu.py  Mac: fullscreen is tested only by hand, because it takes over the screen
+skip:crash report from the Finder@tools/tests/test_finder_launch.py  Mac: the crash report is tested only with --crash-leg
+
+[harmless]
+option:-glmdisablemtgl@build_macos.py      Apple's multithreaded OpenGL corrupts memory
+option:-novid@start-*.sh                   for development. the packages decide what players see
+option:-nomouse@tools/tests/*              the tests move the mouse themselves
+option:-nomousegrab@tools/tests/*          keeps the mouse of whoever is at the computer free
+option:-noborder@tools/tests/*             hides the window's frame
+option:-nominidumps@tools/tests/*          makes a crash visible
+option:-nolisten@tools/tests/*             an option of the hidden screen, not of the game
+skip:preserved credits log@tools/tests/campaign/test_harness.py  an old log that only one machine has
+skip:skipTest@tools/tests/test_linux_packaging.py  needs objdump, and unittest counts the skip
+file:ugc_*.cpp@build_macos.py              the server's copies of the workshop code, which only the client calls
+file:memoverride.cpp@build_macos.py        the system's memory allocator does its job
+file:3dnow.cpp@build_macos.py              for old AMD processors
+file:sse.cpp@build_macos.py                Intel code. ARM uses the plain version
+file:cocoamgr.mm@build_macos.py            SDL opens the window
+file:osxfont.cpp@build_macos.py            FreeType draws the text
+file:joystick_osx.cpp@build_macos.py       SDL reads controllers
+file:errorrenderloop.cpp@build_macos.py    PlayStation 3
+file:ps3_pathinfo.cpp@build_macos.py       PlayStation 3
+file:snd_dev_*@build_macos.py              SDL plays the sound
+file:bink.cpp@build_macos.py               FFmpeg plays the movies
+project:valve_avi@tools/windows/build.py   FFmpeg plays the movies
+project:responserules_runtime@tools/windows/build.py  tools/windows/replacements has another project file
+project:gc*@tools/windows/build.py         Valve's own server, and the library that talks to it
+project:engine_xlsp@tools/windows/build.py  Xbox 360
+project:vjobs@tools/windows/build.py       PlayStation 3
+project:missionchooser@tools/windows/build.py  Alien Swarm
+project:simdtest@tools/windows/build.py    a test program
+project:vpc@tools/windows/build.py         the project generator, which runs prebuilt
+file:pathmatch.cpp@browser/build.py        browser/platform/paths.cpp finds files of any case
+file:coroutine.cpp@browser/build.py        only code that talks to Valve's servers uses it
+option:-novid@browser/index.html           skips a movie that could not play. Take it out when movies play
+option:-condebug@browser/index.html        writes the log
+option:-windowed@browser/index.html        the page is the window
+option:+sv_lan@browser/index.html          no internet server list
+folder:bin@browser/content.py              retail's programs
+folder:save@browser/content.py             the saves of whoever made the copy
+folder:screenshots@browser/content.py      the screenshots of whoever made the copy
