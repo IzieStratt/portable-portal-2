@@ -38,8 +38,11 @@ struct Program_t
 	GLuint m_name;
 	Shader_t *m_pVertex, *m_pFragment;
 	float m_screen[4];
-	std::map< GLenum, RealProgram_t * > m_real;		// by alpha function
+	std::map< GLenum, RealProgram_t * > m_real;		// by alpha function, with TRIMS added where the shader clips
 };
+
+// a shader that can discard loses the early depth test, so without clip distances only draws that clip get one that trims
+static const GLenum TRIMS = 0x10000;
 
 static std::vector< Shader_t * > s_Shaders = { NULL };
 static std::vector< Program_t * > s_Programs = { NULL };
@@ -138,12 +141,12 @@ static GLuint Compile( GLenum type, const std::string &text )
 }
 
 // the browser compiles on other threads until something asks about the program
-static RealProgram_t *StartReal( const Program_t &program, GLenum alphaFunc )
+static RealProgram_t *StartReal( const Program_t &program, GLenum variant )
 {
 	g_GLStats.m_nCompiled++;
 	RealProgram_t *pReal = new RealProgram_t();
 	pReal->m_vertex = Compile( GL_VERTEX_SHADER, VertexText( *program.m_pVertex, *program.m_pFragment ) );
-	pReal->m_fragment = Compile( GL_FRAGMENT_SHADER, FragmentText( *program.m_pFragment, alphaFunc ) );
+	pReal->m_fragment = Compile( GL_FRAGMENT_SHADER, FragmentText( *program.m_pFragment, variant & ~TRIMS, variant & TRIMS ) );
 	pReal->m_name = glCreateProgram();
 	glAttachShader( pReal->m_name, pReal->m_vertex );
 	glAttachShader( pReal->m_name, pReal->m_fragment );
@@ -232,7 +235,7 @@ void Web_glUniform1i( GLint location, GLint value )
 void Web_glUniform1iARB( GLint, GLint ) {}
 void Web_glUniform1f( GLint, GLfloat ) {}
 
-static void PrintFailure( const Program_t &program, const RealProgram_t &real, GLenum alphaFunc )
+static void PrintFailure( const Program_t &program, const RealProgram_t &real, GLenum variant )
 {
 	static int s_nPrinted;
 	if ( ++s_nPrinted > 6 )
@@ -245,17 +248,17 @@ static void PrintFailure( const Program_t &program, const RealProgram_t &real, G
 		glGetShaderInfoLog( shader, sizeof( log ), NULL, log );
 		if ( *log )
 			fprintf( stderr, "%s\n%s\n", log, ( shader == real.m_vertex ? VertexText( *program.m_pVertex, *program.m_pFragment )
-				: FragmentText( *program.m_pFragment, alphaFunc ) ).c_str() );
+				: FragmentText( *program.m_pFragment, variant & ~TRIMS, variant & TRIMS ) ).c_str() );
 	}
 }
 
-static void FinishReal( const Program_t &program, RealProgram_t &real, GLenum alphaFunc )
+static void FinishReal( const Program_t &program, RealProgram_t &real, GLenum variant )
 {
 	GLuint name = real.m_name;
 	GLint linked = 0;
 	glGetProgramiv( name, GL_LINK_STATUS, &linked );
 	if ( !linked )
-		PrintFailure( program, real, alphaFunc );
+		PrintFailure( program, real, variant );
 	glDeleteShader( real.m_vertex );
 	glDeleteShader( real.m_fragment );
 
@@ -716,15 +719,18 @@ static bool PrepareDraw( int baseVertex )
 	ApplyColorMask( pColor && pColor->m_bOpaque );
 
 	GLenum alphaFunc = g_State.m_bAlphaTest ? g_State.m_alphaFunc : GL_ALWAYS;
-	RealProgram_t *&pEntry = s_pProgram->m_real[alphaFunc];
+	GLenum variant = alphaFunc;
+	if ( !g_bClipDistances && ( g_State.m_bClip[0] || g_State.m_bClip[1] ) )
+		variant |= TRIMS;
+	RealProgram_t *&pEntry = s_pProgram->m_real[variant];
 	if ( !pEntry || !pEntry->m_bReady )
 	{
 		CWait wait( WAIT_SHADERS );
 		double start = emscripten_get_now();
 		if ( !pEntry )
 		{
-			pEntry = StartReal( *s_pProgram, alphaFunc );
-			s_Started.push_back( { s_pProgram->m_name, alphaFunc } );
+			pEntry = StartReal( *s_pProgram, variant );
+			s_Started.push_back( { s_pProgram->m_name, variant } );
 		}
 		// a part of the world that appears a moment late disturbs less than a frozen game. the first frame of a level waits
 		// for everything, and so do draws that fill the screen
@@ -733,14 +739,14 @@ static bool PrepareDraw( int baseVertex )
 			// without a way to ask, programs finish in order. this one is wanted now, not after all that wait for a first draw
 			if ( !g_bParallelCompile )
 			{
-				auto wanted = std::find( s_Started.begin(), s_Started.end(), std::make_pair( s_pProgram->m_name, alphaFunc ) );
+				auto wanted = std::find( s_Started.begin(), s_Started.end(), std::make_pair( s_pProgram->m_name, variant ) );
 				if ( wanted != s_Started.end() )
 					std::rotate( s_Started.begin(), wanted, wanted + 1 );
 			}
 			g_GLStats.m_nSkipped++;
 			return false;
 		}
-		FinishReal( *s_pProgram, *pEntry, alphaFunc );
+		FinishReal( *s_pProgram, *pEntry, variant );
 		g_GLStats.m_nPrograms++;
 		double elapsed = emscripten_get_now() - start;
 		g_GLStats.m_flPrograms += elapsed;
@@ -798,7 +804,10 @@ static bool PrepareDraw( int baseVertex )
 
 void Web_glDrawRangeElementsBaseVertex( GLenum mode, GLuint, GLuint, GLsizei count, GLenum type, const GLvoid *pIndices, GLenum baseVertex )
 {
-	if ( !PrepareDraw( baseVertex ) )
+	ScopedTime timeDraw( g_GLStats.m_flTimes[T_DRAW] );
+	bool bPrepared;
+	{ ScopedTime timePrepare( g_GLStats.m_flTimes[T_PREPARE] ); bPrepared = PrepareDraw( baseVertex ); }
+	if ( !bPrepared )
 		return;
 	pIndices = ApplyIndices( count, type, pIndices );
 	glDrawElements( mode, count, type, pIndices );
@@ -815,6 +824,8 @@ void Web_glDrawRangeElements( GLenum, GLuint, GLuint, GLsizei, GLenum, const GLv
 
 void CopyRect( GLuint source, const float *pSourceRect, const int *pDestRect, bool bSmooth, CopyMode_t mode, bool bKeepAlpha )
 {
+	ScopedTime timeCopy( g_GLStats.m_flTimes[T_COPY] );
+	g_GLStats.m_nCopies++;
 	static GLuint s_Program;
 	static GLint s_nFrom, s_nMode;
 	if ( !s_Program )

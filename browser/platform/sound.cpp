@@ -21,6 +21,8 @@ static int16_t s_Ring[RING * CHANNELS];
 // both count frames since the start
 static std::atomic< uint32_t > s_nWritten, s_nPlayed;
 static std::atomic< uint32_t > s_nBrowser;
+// how far the engine may run ahead of the browser, in frames. the page can lower it to cut the delay of the sound
+static std::atomic< uint32_t > s_nPrefill = RING - BLOCK;
 static std::atomic< bool > s_bPaused, s_bClosed;
 static SDL_AudioSpec s_Spec;
 static std::thread s_Thread;
@@ -34,7 +36,7 @@ struct Movie_t
 static std::mutex s_MovieLock;
 static std::map< SDL_AudioDeviceID, Movie_t > s_Movies;
 
-extern "C" void Speaker_Open( int16_t *pRing, int frames, std::atomic< uint32_t > *pWritten, std::atomic< uint32_t > *pPlayed, std::atomic< uint32_t > *pBrowser, int rate );
+extern "C" void Speaker_Open( int16_t *pRing, int frames, std::atomic< uint32_t > *pWritten, std::atomic< uint32_t > *pPlayed, std::atomic< uint32_t > *pBrowser, std::atomic< uint32_t > *pPrefill, int rate );
 extern "C" void Speaker_Close();
 
 // when a frame takes longer than the engine mixes ahead, the sound breaks off, and starts again in the middle of a wave.
@@ -98,7 +100,7 @@ static void Feed()
 			emscripten_futex_wait( &s_nBrowser, browser, flBlock );
 			continue;
 		}
-		if ( int( s_nWritten - played ) > RING - BLOCK )
+		if ( int( s_nWritten - played ) > int( s_nPrefill ) )
 		{
 			// time goes on without the browser, so sounds do not pile up until the first click
 			if ( emscripten_futex_wait( &s_nPlayed, played, flBlock ) == -ETIMEDOUT && browser == BLOCKED )
@@ -141,7 +143,7 @@ extern "C" SDL_AudioDeviceID __wrap_SDL_OpenAudioDevice( const char *, int bCapt
 	s_nWritten = s_nPlayed = 0;
 	s_bPaused = true;
 	s_bClosed = false;
-	Speaker_Open( s_Ring, RING, &s_nWritten, &s_nPlayed, &s_nBrowser, s_Spec.freq );
+	Speaker_Open( s_Ring, RING, &s_nWritten, &s_nPlayed, &s_nBrowser, &s_nPrefill, s_Spec.freq );
 	s_Thread = std::thread( Feed );
 	return ENGINE;
 }

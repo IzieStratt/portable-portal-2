@@ -54,8 +54,20 @@ enum
 };
 
 // what the game asked for. totals grow for the whole run, the rest restarts with each report
+// time spent inside each translated call, inclusive of the calls it makes. printed as a TIMES line
+enum TimedCall_t { T_DRAW, T_PREPARE, T_COPY, T_SWITCH, T_BLIT, T_FBO, T_COUNT };
+#include <emscripten/html5.h>
+struct ScopedTime
+{
+	double &m_t, m_start;
+	ScopedTime( double &t ) : m_t( t ), m_start( emscripten_get_now() ) {}
+	~ScopedTime() { m_t += emscripten_get_now() - m_start; }
+};
+
 struct GLStats_t
 {
+	double m_flTimes[T_COUNT];
+	int m_nCopies;
 	int m_nFrames;
 	int m_nDraws;
 	int64_t m_nIndices;
@@ -99,8 +111,8 @@ extern const GLenum g_TextureTargets[TARGET_COUNT];
 
 void ParseShader( Shader_t &shader );
 std::string VertexText( const Shader_t &vertex, const Shader_t &fragment );
-// alphaFunc is GL_ALWAYS when the alpha test is off
-std::string FragmentText( const Shader_t &fragment, GLenum alphaFunc );
+// alphaFunc is GL_ALWAYS when the alpha test is off. bTrim discards what lies behind the clip planes
+std::string FragmentText( const Shader_t &fragment, GLenum alphaFunc, bool bTrim );
 
 // textures.cpp
 struct Texture_t

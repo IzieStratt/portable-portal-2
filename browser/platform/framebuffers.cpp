@@ -136,6 +136,7 @@ Texture_t *ColorTarget( Framebuffer_t &framebuffer )
 
 void ApplyFramebuffer( GLenum target )
 {
+	ScopedTime timeFBO( g_GLStats.m_flTimes[T_FBO] );
 	bool bDraw = target == GL_DRAW_FRAMEBUFFER;
 	GLuint name = bDraw ? s_nDraw : s_nRead;
 	GLuint &real = bDraw ? s_nRealDraw : s_nRealRead;
@@ -203,6 +204,7 @@ void Web_glReadBuffer( GLenum ) {}
 
 void Web_glBlitFramebuffer( GLint sx0, GLint sy0, GLint sx1, GLint sy1, GLint dx0, GLint dy0, GLint dx1, GLint dy1, GLbitfield mask, GLenum filter )
 {
+	ScopedTime timeBlit( g_GLStats.m_flTimes[T_BLIT] );
 	if ( !( mask & GL_COLOR_BUFFER_BIT ) )
 	{
 		ApplyFramebuffer( GL_READ_FRAMEBUFFER );

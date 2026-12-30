@@ -79,6 +79,11 @@ void Stats_FrameEnd()
 		(double)stats.m_nEncodingSwitches / n, stats.m_nShaderDecodes / n, stats.m_nShaders, stats.m_nCompiled, stats.m_nPrograms, stats.m_flPrograms, stats.m_flLongestProgram, ProgramsUnderway(), stats.m_nSkipped,
 		(int)( stats.m_nTextureBytes >> 20 ), (int)( stats.m_nBufferBytes >> 20 ),
 		(int)( (unsigned)mallinfo().uordblks >> 20 ), (int)( emscripten_get_heap_size() >> 20 ) );
+	printf( "TIMES per frame, ms: draw %.2f (prepare %.2f), copy %.2f (%d a frame), encoding switch %.2f, blit %.2f, framebuffer %.2f\n",
+		stats.m_flTimes[T_DRAW] / n, stats.m_flTimes[T_PREPARE] / n, stats.m_flTimes[T_COPY] / n, stats.m_nCopies / n,
+		stats.m_flTimes[T_SWITCH] / n, stats.m_flTimes[T_BLIT] / n, stats.m_flTimes[T_FBO] / n );
+	memset( stats.m_flTimes, 0, sizeof( stats.m_flTimes ) );
+	stats.m_nCopies = 0;
 	stats.m_nFrames = stats.m_nDraws = stats.m_nEncodingSwitches = stats.m_nShaderDecodes = 0;
 	stats.m_nIndices = 0;
 	s_flWait = stats.m_flWait = stats.m_flLongestFrame = 0;

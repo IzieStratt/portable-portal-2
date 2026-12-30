@@ -486,6 +486,7 @@ void Web_glGetTexImage( GLenum target, GLint level, GLenum format, GLenum type, 
 
 void SwitchEncoding( Texture_t &texture, bool bKeepPicture )
 {
+	ScopedTime timeSwitch( g_GLStats.m_flTimes[T_SWITCH] );
 	GLuint from = texture.Name();
 	bool bToSRGB = texture.m_bStoredSRGB = !texture.m_bStoredSRGB;
 	if ( !texture.m_names[bToSRGB] )

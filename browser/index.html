@@ -50,8 +50,8 @@ function place()
 			transformOrigin: '0 0', transform: `scale( ${ 100 / shownScale / devicePixelRatio } )` } );
 		return;
 	}
-	// in other builds one game pixel is one screen pixel, unless the picture is larger than the page
-	const scale = Math.min( 1, page[0] / picture[0], page[1] / picture[1] );
+	// in other builds the picture fills the page at any render scale. at 100 that is one game pixel per screen pixel
+	const scale = Math.min( page[0] / picture[0], page[1] / picture[1] );
 	const [ width, height ] = picture.map( ( size ) => Math.round( size * scale ) );
 	canvas.style.width = `${ width / devicePixelRatio }px`;
 	canvas.style.height = `${ height / devicePixelRatio }px`;
@@ -84,7 +84,7 @@ function followDensity()
 	}, { once: true } );
 }
 followDensity();
-let options = query.get( 'args' ) ?? '-game portal2 -condebug -noip -windowed +mat_queue_mode 0 +sv_lan 1';
+let options = query.get( 'args' ) ?? '-game portal2 -condebug -noip -windowed +mat_queue_mode 0 +sv_lan 1 +cl_showfps 1';
 if ( !/ -w /.test( options ) )
 	options += ` -w ${ picture[0] } -h ${ picture[1] }`;
 // without a map the game opens its main menu

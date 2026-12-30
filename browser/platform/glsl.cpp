@@ -194,11 +194,11 @@ std::string VertexText( const Shader_t &vertex, const Shader_t &fragment )
 		Varyings( "out", vertex.m_varyings | fragment.m_varyings, vertex.m_colors | fragment.m_colors ) + body;
 }
 
-std::string FragmentText( const Shader_t &fragment, GLenum alphaFunc )
+std::string FragmentText( const Shader_t &fragment, GLenum alphaFunc, bool bTrim )
 {
 	static const char *s_pOperators[] = { "false", "<", "==", "<=", ">", "!=", ">=", "true" };
 	std::string body = fragment.m_body, end;
-	if ( !g_bClipDistances )
+	if ( bTrim )
 		end = "if ( min( clipDistance.x, clipDistance.y ) < 0.0 ) discard;\n";
 	if ( alphaFunc == GL_NEVER )
 		end += "discard;\n";
@@ -221,5 +221,5 @@ std::string FragmentText( const Shader_t &fragment, GLenum alphaFunc )
 		"else if ( ( samplerModes.y & bit ) != 0 ) c.rgb = toSRGB( c.rgb );\nreturn c;\n}\n"
 		"vec4 shadow2D( sampler2DShadow s, vec3 at ) { float lit = texture( s, at ); return vec4( lit, lit, lit, 1.0 ); }\n"
 		"vec4 shadow2DLod( sampler2DShadow s, vec3 at, float lod ) { float lit = textureLod( s, at, lod ); return vec4( lit, lit, lit, 1.0 ); }\n" +
-		std::string( g_bClipDistances ? "" : "in vec2 clipDistance;\n" ) + Varyings( "in", fragment.m_varyings, fragment.m_colors ) + body;
+		std::string( bTrim ? "in vec2 clipDistance;\n" : "" ) + Varyings( "in", fragment.m_varyings, fragment.m_colors ) + body;
 }
