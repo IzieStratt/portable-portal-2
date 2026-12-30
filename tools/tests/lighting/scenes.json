@@ -1,0 +1,18 @@
+[
+{"id": "bridge_room", "map": "sp_a2_bridge_the_gap", "shows": "walls, floor, props", "eye": [24, -713, 1528], "look": [0, -300, 1380]},
+{"id": "bridge_mist", "map": "sp_a2_bridge_the_gap", "shows": "mist particles, water", "eye": [40, -532, 830], "look": [85, -300, 790]},
+{"id": "light_bridge", "map": "sp_a2_bridge_the_gap", "shows": "light bridge", "setup": ["ent_fire projector3 Enable"], "eye": [540, 146, 1437], "look": [512, 0, 1382]},
+{"id": "turret", "map": "sp_a2_turret_intro", "shows": "turret and its beam", "eye": [453, -271, 40], "look": [544, -288, 30]},
+{"id": "turret_room", "map": "sp_a2_turret_intro", "shows": "walls, floor, turrets, beams", "eye": [1104, -172, 103], "look": [704, -300, 30]},
+{"id": "cables", "map": "sp_a2_turret_intro", "shows": "ropes", "eye": [716, -1063, 174], "look": [928, -1144, 200]},
+{"id": "characters", "map": "sp_a2_turret_intro", "shows": "Chell and Wheatley, lit by the level",
+ "setup": ["setpos_exact 760 -415 0", "setang 47 180 0", "prop_dynamic_create player/chell/player",
+           "setpos_exact 760 -460 0", "setang 47 180 0", "prop_dynamic_create npcs/personality_sphere/personality_sphere"],
+ "eye": [800, -440, 50], "look": [700, -415, 38]},
+{"id": "core_chamber", "map": "sp_a2_core", "shows": "GLaDOS and her chamber", "eye": [349, -17, -33], "look": [0, 0, 100]},
+{"id": "glow_sprites", "map": "sp_a2_core", "shows": "glow sprites", "eye": [-858, 489, 52], "look": [-636, 636, 112]},
+{"id": "wakeup_glados", "map": "sp_a1_wakeup", "shows": "outdoor light, plants", "eye": [8771, 652, 471], "look": [9056, 1096, 420]},
+{"id": "dark_hall", "map": "sp_a2_bts3", "shows": "a hall without lights", "eye": [6139, -184, 302], "look": [6792, 1528, 300]},
+{"id": "lasers", "map": "sp_a2_triple_laser", "shows": "laser beams, sparks, cube", "eye": [7470, -5739, 60], "look": [7700, -5728, 32]},
+{"id": "fire", "map": "sp_a4_finale4", "shows": "fire particles", "setup": ["ent_fire chamber_fire1 Start"], "eye": [-141, 984, 109], "look": [120, 1190, 40]}
+]

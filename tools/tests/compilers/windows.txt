@@ -1,0 +1,66 @@
+sort 6 items with 1 keys: 1 2 3 4 5 0
+sort 9 items with 1 keys: 0 1 2 3 4 5 6 7 8
+sort 40 items with 1 keys: 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39
+sort 40 items with 3 keys: 0 36 33 3 30 27 6 24 21 9 39 18 12 15 37 13 16 34 31 19 10 4 22 28 7 25 1 5 23 29 8 11 32 2 17 35 26 14 38 20
+sort 100 items with 13 keys: 0 52 26 65 39 78 13 91 41 2 28 15 80 54 93 67 17 56 43 4 95 30 82 69 45 58 19 71 32 6 84 97 99 34 47 60 86 21 73 8 23 10 62 88 75 36 49 38 12 25 77 51 64 90 79 27 1 14 92 66 53 40 55 29 42 16 94 3 68 81 18 83 5 96 44 31 57 70 98 7 72 20 46 33 85 59 87 61 48 22 74 9 35 89 63 11 37 76 24 50
+append to self: abc-def
+overflow: 16 a string that d
+overflow in CFmtStr: 6 a stri
+keyvalue 1.5: type 3 int 1
+keyvalue 0x10: type 1 int 0
+keyvalue inf: type 1 int 0
+keyvalue nan: type 1 int 0
+keyvalue info_target: type 1 int 0
+keyvalue 2147483648: type 1 int 2147483647
+keyvalue -2147483649: type 1 int -2147483648
+keyvalue 99999999999: type 1 int 2147483647
+atof 0x10: 0
+atof  0X1f: 0
+atof inf: 0
+atof -infinite: 0
+atof nanobot: 0
+atof  +1.5e3x: 1500
+atof .5: 0.5
+atof : 0
+atoi 4294967295: 2147483647
+atoi -3000000000: -2147483648
+atoi 0x10: 0
+atoi  12abc: 12
+strtol 4294967295 in base 0: 2147483647 after 10, 4294967295 after 10
+strtol 4294967295 in base 10: 2147483647 after 10, 4294967295 after 10
+strtol 4294967295 in base 16: 2147483647 after 10, 4294967295 after 10
+strtol 4294967296 in base 0: 2147483647 after 10, 4294967295 after 10
+strtol 4294967296 in base 10: 2147483647 after 10, 4294967295 after 10
+strtol 4294967296 in base 16: 2147483647 after 10, 4294967295 after 10
+strtol -3000000000 in base 0: -2147483648 after 11, 1294967296 after 11
+strtol -3000000000 in base 10: -2147483648 after 11, 1294967296 after 11
+strtol -3000000000 in base 16: -2147483648 after 11, 1 after 11
+strtol -1 in base 0: -1 after 2, 4294967295 after 2
+strtol -1 in base 10: -1 after 2, 4294967295 after 2
+strtol -1 in base 16: -1 after 2, 4294967295 after 2
+strtol -4294967296 in base 0: -2147483648 after 11, 1 after 11
+strtol -4294967296 in base 10: -2147483648 after 11, 1 after 11
+strtol -4294967296 in base 16: -2147483648 after 11, 1 after 11
+strtol 0x in base 0: 0 after 0, 0 after 0
+strtol 0x in base 10: 0 after 1, 0 after 1
+strtol 0x in base 16: 0 after 0, 0 after 0
+strtol 0xffffffff in base 0: 2147483647 after 10, 4294967295 after 10
+strtol 0xffffffff in base 10: 0 after 1, 0 after 1
+strtol 0xffffffff in base 16: 2147483647 after 10, 4294967295 after 10
+strtol 0X1fz in base 0: 31 after 4, 31 after 4
+strtol 0X1fz in base 10: 0 after 1, 0 after 1
+strtol 0X1fz in base 16: 31 after 4, 31 after 4
+strtol  +017 in base 0: 15 after 5, 15 after 5
+strtol  +017 in base 10: 17 after 5, 17 after 5
+strtol  +017 in base 16: 23 after 5, 23 after 5
+strtol - 5 in base 0: 0 after 0, 0 after 0
+strtol - 5 in base 10: 0 after 0, 0 after 0
+strtol - 5 in base 16: 0 after 0, 0 after 0
+strtol  in base 0: 0 after 0, 0 after 0
+strtol  in base 10: 0 after 0, 0 after 0
+strtol  in base 16: 0 after 0, 0 after 0
+text buffer: 44 65535 4294967295 2147483647
+from utf-8: 61 e9 416 20ac, and back: aéЖ€
+rand: 41 18467, seed 7: 61
+char 200: -56
+INT32_MAX: 4 bytes, enum 4 bytes

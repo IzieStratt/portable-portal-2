@@ -1,0 +1,47 @@
+# Runtime image for Linux verification: build image + Xvfb + llvmpipe.
+# The build image (portal2-linux-build) already carries Mesa libgl1-mesa-dri
+# (swrast/llvmpipe Gallium drivers) and SDL2; this layer adds the X server
+# and GL client utilities needed to open a context under Xvfb.
+#
+# One multiarch image serves both harness arches (run.py --arch):
+#   * arm64 (default): native container, native Xvfb/glxinfo/game.
+#   * x86_64: the container (Xvfb/glxinfo) stays native ARM64 and only the
+#     game runs under qemu-x86_64-static user emulation. The container
+#     rootfs is the guest sysroot, so no QEMU_LD_PREFIX is needed; run.py
+#     pins the guest library path to the amd64 dirs instead (see
+#     game_exec_for). Guest load failures must be diagnosed live: exact
+#     loader behavior under qemu is not proven host-side.
+#
+# Dependency contract. The build image (tools/linux/Dockerfile) registers
+# the amd64 architecture and installs the full :amd64 *-dev set; dpkg pulls
+# each dev package's runtime libraries for amd64 (libc6, libstdc++6,
+# libgcc-s1, SDL2, freetype, fontconfig, jpeg, the FFmpeg libs, libcurl,
+# zlib, bzip2, libuuid1, GL/EGL and Mesa Gallium/DRI), and this layer
+# inherits all of it. Re-listing that runtime closure here would only
+# duplicate the base image, so this layer adds only what the base does
+# not guarantee for the emulated game:
+#   * qemu-user-static (native arch binary emulating the guest), and
+#   * libgl1-mesa-dri:amd64, the Mesa DRI drivers the guest GL stack
+#     loads in-process. The amd64 -dev closure reaches libglx-mesa0 and
+#     mesa-libgallium but not the DRI package itself, so it is named
+#     explicitly; its own deps (libgbm1, libvulkan1, libc6 amd64) resolve
+#     through apt.
+# Native Xvfb stays native: no --platform amd64 container.
+FROM portal2-linux-build
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    xvfb x11-utils mesa-utils \
+    libgl1-mesa-dri libx11-xcb1 \
+    qemu-user-static libgl1-mesa-dri:amd64 \
+    && rm -rf /var/lib/apt/lists/*
+# Run the game unprivileged so evidence written through the /run bind mount
+# is not root-owned on the host. UID 1000 matches the host user on the
+# Colima VM; the harness bind-mounts the run tree at /run.
+RUN groupadd -g 1000 portal2 2>/dev/null || true; \
+    useradd -u 1000 -g 1000 -m portal2 2>/dev/null || true; \
+    mkdir -p /run/game /run/home /tmp/runtime-root \
+    && chown -R 1000:1000 /run /tmp/runtime-root \
+    && chmod 700 /tmp/runtime-root
+USER 1000:1000
+ENV HOME=/run/home XDG_RUNTIME_DIR=/tmp/runtime-root
+WORKDIR /run/game
