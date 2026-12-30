@@ -11,6 +11,7 @@
 #include <vgui_controls/editablepanel.h>
 
 #include <vgui_controls/imagepanel.h>
+#include <vgui/isystem.h>
 
 #include "portal2/gameui/portal2/basemodui.h"
 #include "portal2/gameui/portal2/vgenericconfirmation.h"
@@ -277,6 +278,12 @@ void CloseUI()
 
 void cc_puzzlemaker_show_overlay_webpage( const CCommand &args )
 {
+#ifdef PORTAL2_POLISHED
+	const char *pPage = V_stricmp( args.ArgS(), "keys" ) ? args.ArgS() : "editorkeys";
+	vgui::system()->ShellExecute( "open", CFmtStr( "https://www.thinkwithportals.com/puzzlemaker/%s.php", pPage ) );
+	return;
+#endif
+
 	if ( steamapicontext && steamapicontext->SteamFriends() )
 	{
 		if( steamapicontext->SteamUtils() && steamapicontext->SteamUtils()->IsOverlayEnabled() )

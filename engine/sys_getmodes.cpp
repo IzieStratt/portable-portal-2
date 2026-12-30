@@ -36,6 +36,8 @@ typedef void *HDC;
 #include "vmodes.h"
 #include "modes.h"
 #include "ivideomode.h"
+#include "vguimatsurface/imatsystemsurface.h"
+#include "tier3/tier3.h"
 #include "igame.h"
 #include "iengine.h"
 #include "engine_launcher_api.h"
@@ -116,6 +118,8 @@ public:
 	virtual bool		CreateGameWindow( int nWidth, int nHeight, bool bWindowed, bool bNoWindowBorder );
 	virtual int			GetModeWidth( void ) const;
 	virtual int			GetModeHeight( void ) const;
+	virtual int			GetModeUIWidth( void ) const;
+	virtual int			GetModeUIHeight( void ) const;
 	virtual const vrect_t &GetClientViewRect( ) const;
 	virtual void		SetClientViewRect( const vrect_t &viewRect );
 	virtual void		MarkClientViewRectDirty();
@@ -312,6 +316,24 @@ int CVideoMode_Common::GetModeWidth( void ) const
 int CVideoMode_Common::GetModeHeight( void ) const
 {
     return m_nModeHeight;
+}
+
+int CVideoMode_Common::GetModeUIWidth( void ) const
+{
+#ifdef PORTAL2_POLISHED
+    return g_pMatSystemSurface->PixelsToUnits( m_nModeWidth );
+#else
+    return m_nModeWidth;
+#endif
+}
+
+int CVideoMode_Common::GetModeUIHeight( void ) const
+{
+#ifdef PORTAL2_POLISHED
+    return g_pMatSystemSurface->PixelsToUnits( m_nModeHeight );
+#else
+    return m_nModeHeight;
+#endif
 }
 
 
@@ -2273,6 +2295,10 @@ bool CVideoMode_MaterialSystem::SetMode( int nWidth, int nHeight, bool bWindowed
 	extern void S_ClearBuffer();
 
 	// if the sound engine is running, make it silent since this will take a while
+#ifdef PORTAL2_POLISHED
+	// a window that only changes its size takes no time
+	if ( !m_bSetModeOnce || !bWindowed || !IsWindowedMode() )
+#endif
 	S_ClearBuffer();
 
     // Necessary for mode selection to work

@@ -6,6 +6,7 @@
 //
 //===========================================================================//
 #include "cbase.h"
+#include "vgui_int.h"
 #include "c_effects.h"
 #include "c_tracer.h"
 #include "view.h"
@@ -337,7 +338,7 @@ void CClient_Precipitation::Simulate( float dt )
 	// NOTE: When client-side prechaching works, we need to remove this
 	Precache();
 
-	m_flHalfScreenWidth = (float)ScreenWidth() / 2;
+	m_flHalfScreenWidth = (float)ScreenWidth() * VGui_GetPixelsPerUnit() / 2;
 
 	// Our sim methods needs dt	and wind vector
 	if ( dt )

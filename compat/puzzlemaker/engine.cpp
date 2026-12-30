@@ -14,6 +14,7 @@
 #include "vgui/ilocalize.h"
 #include "vgui/isurface.h"
 #include "vgui/ischeme.h"
+#include "vgui_int.h"
 #include "vstdlib/iprocessutils.h"
 #include "tier3/tier3.h"
 #include "imageutils.h"
@@ -105,7 +106,21 @@ RENDER( 3, EndRender, 0 )
 RENDER( 9, Bind, 2, MATERIAL( 0 ), NULL )
 RENDER( 11, DepthRange, 2, FARG( 0 ), FARG( 1 ) )
 RENDER( 12, ClearBuffers, 3, BOOLARG( 0 ), BOOLARG( 1 ), BOOLARG( 2 ) )
-RENDER( 13, ReadPixels, 6, A( 0 ), A( 1 ), A( 2 ), A( 3 ), G( A( 4 ) ), (ImageFormat)A( 5 ) )
+// the library measures the screen in the interface's units, and drawing is in pixels
+static void ReadScreen( IMatRenderContext *pRenderContext, int x, int y, int nWidth, int nHeight, unsigned char *pData, ImageFormat format )
+{
+	if ( VGui_GetPixelsPerUnit() == 1.0f )
+	{
+		pRenderContext->ReadPixels( x, y, nWidth, nHeight, pData, format );
+		return;
+	}
+	int nPixelWidth = nWidth, nPixelHeight = nHeight;
+	VGui_UnitsToPixels( x, y, nPixelWidth, nPixelHeight );
+	std::vector< unsigned char > pixels( nPixelWidth * nPixelHeight * 4 );
+	pRenderContext->ReadPixels( x, y, nPixelWidth, nPixelHeight, pixels.data(), IMAGE_FORMAT_RGBA8888 );
+	ImgUtl_StretchRGBAImage( pixels.data(), nPixelWidth, nPixelHeight, pData, nWidth, nHeight );
+}
+METHOD( IMatRenderContext, 13, ReadPixels ) { ReadScreen( PM_Object< IMatRenderContext >( SELF ), A( 0 ), A( 1 ), A( 2 ), A( 3 ), G( A( 4 ) ), (ImageFormat)A( 5 ) ); return 6; }
 RENDER( 20, MatrixMode, 1, (MaterialMatrixMode_t)A( 0 ) )
 RENDER( 21, PushMatrix, 0 )
 RENDER( 22, PopMatrix, 0 )
@@ -114,10 +129,24 @@ RENDER( 30, GetMatrix, 2, (MaterialMatrixMode_t)A( 0 ), &MATRIX( 1 ) )
 RENDER( 31, LoadIdentity, 0 )
 RENDER( 32, Ortho, 12, DoubleArg( &A( 0 ) ), DoubleArg( &A( 2 ) ), DoubleArg( &A( 4 ) ), DoubleArg( &A( 6 ) ), DoubleArg( &A( 8 ) ), DoubleArg( &A( 10 ) ) )
 RENDER( 33, PerspectiveX, 8, DoubleArg( &A( 0 ) ), DoubleArg( &A( 2 ) ), DoubleArg( &A( 4 ) ), DoubleArg( &A( 6 ) ) )
-RENDER( 34, PickMatrix, 4, A( 0 ), A( 1 ), A( 2 ), A( 3 ) )
+METHOD( IMatRenderContext, 34, PickMatrix )
+{
+	int area[4];
+	for ( int i = 0; i < 4; i++ )
+		area[i] = RoundFloatToInt( (int)A( i ) * VGui_GetPixelsPerUnit() );
+	PM_Object< IMatRenderContext >( SELF )->PickMatrix( area[0], area[1], area[2], area[3] );
+	return 4;
+}
 RENDER( 35, Rotate, 4, FARG( 0 ), FARG( 1 ), FARG( 2 ), FARG( 3 ) )
 RENDER( 36, Translate, 3, FARG( 0 ), FARG( 1 ), FARG( 2 ) )
-RENDER( 39, GetViewport, 4, *(int *)G( A( 0 ) ), *(int *)G( A( 1 ) ), *(int *)G( A( 2 ) ), *(int *)G( A( 3 ) ) )
+METHOD( IMatRenderContext, 39, GetViewport )
+{
+	int bounds[4];
+	PM_Object< IMatRenderContext >( SELF )->GetViewport( bounds[0], bounds[1], bounds[2], bounds[3] );
+	for ( int i = 0; i < 4; i++ )
+		*(int *)G( A( i ) ) = VGui_PixelsToUnits( bounds[i] );
+	return 4;
+}
 RENDER( 41, FlipCullMode, 0 )
 RENDER( 44, FogMode, 1, (MaterialFogMode_t)A( 0 ) )
 RENDER( 45, FogStart, 1, FARG( 0 ) )
@@ -132,7 +161,26 @@ RENDER( 72, PopSelectionName, 0 )
 RENDER( 73, ClearColor3ub, 3, A( 0 ), A( 1 ), A( 2 ) )
 RENDER( 75, OverrideDepthEnable, 3, BOOLARG( 0 ), BOOLARG( 1 ), BOOLARG( 2 ) )
 RENDER( 84, SetFlashlightMode, 1, BOOLARG( 0 ) )
-RENDER( 105, DrawScreenSpaceRectangle, 14, MATERIAL( 0 ), A( 1 ), A( 2 ), A( 3 ), A( 4 ), FARG( 5 ), FARG( 6 ), FARG( 7 ), FARG( 8 ), A( 9 ), A( 10 ), NULL, A( 12 ), A( 13 ) )
+METHOD( IMatRenderContext, 105, DrawScreenSpaceRectangle )
+{
+	int x = A( 1 ), y = A( 2 ), nWidth = A( 3 ), nHeight = A( 4 ), nTextureWidth = A( 9 ), nTextureHeight = A( 10 );
+	float flLeft = FARG( 5 ), flTop = FARG( 6 ), flRight = FARG( 7 ), flBottom = FARG( 8 );
+	if ( VGui_GetPixelsPerUnit() != 1.0f )
+	{
+		// the texture is a copy of the screen. right and bottom are the last texels, not the edges
+		VGui_UnitsToPixels( x, y, nWidth, nHeight );
+		float flScaleX = (float)nWidth / A( 3 ), flScaleY = (float)nHeight / A( 4 );
+		flLeft *= flScaleX;
+		flTop *= flScaleY;
+		flRight = ( flRight + 1 ) * flScaleX - 1;
+		flBottom = ( flBottom + 1 ) * flScaleY - 1;
+		nTextureWidth = RoundFloatToInt( nTextureWidth * flScaleX );
+		nTextureHeight = RoundFloatToInt( nTextureHeight * flScaleY );
+	}
+	PM_Object< IMatRenderContext >( SELF )->DrawScreenSpaceRectangle( MATERIAL( 0 ), x, y, nWidth, nHeight, flLeft, flTop, flRight, flBottom,
+		nTextureWidth, nTextureHeight, NULL, A( 12 ), A( 13 ) );
+	return 14;
+}
 RENDER( 107, PushRenderTargetAndViewport, 6, TEXTURE( 0 ), TEXTURE( 1 ), A( 2 ), A( 3 ), A( 4 ), A( 5 ) )
 RENDER( 111, PopRenderTargetAndViewport, 0 )
 RENDER( 113, CopyRenderTargetToTextureEx, 4, TEXTURE( 0 ), A( 1 ), (Rect_t *)SN( A( 2 ) ), (Rect_t *)SN( A( 3 ) ) )

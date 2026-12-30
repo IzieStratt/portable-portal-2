@@ -198,13 +198,13 @@ void CTextureBudgetPanel::SendConfigDataToBase()
 	data.m_Height = texture_budget_panel_height.GetInt();
 
 	// Shift it..
-	if ( data.m_xCoord + data.m_Width > videomode->GetModeWidth() )
+	if ( data.m_xCoord + data.m_Width > videomode->GetModeUIWidth() )
 	{
-		data.m_xCoord = videomode->GetModeWidth() - data.m_Width;
+		data.m_xCoord = videomode->GetModeUIWidth() - data.m_Width;
 	}
-	if ( data.m_yCoord + data.m_Height > videomode->GetModeHeight() )
+	if ( data.m_yCoord + data.m_Height > videomode->GetModeUIHeight() )
 	{
-		data.m_yCoord = videomode->GetModeHeight() - data.m_Height;
+		data.m_yCoord = videomode->GetModeUIHeight() - data.m_Height;
 	}
 
 	// Send the config data to the base class.

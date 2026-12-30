@@ -15,5 +15,6 @@ build_windows/
 build_windows_x64/
 build_puzzlemaker/
 build_shaders/
+build_browser/
 /dist/
 /.work/

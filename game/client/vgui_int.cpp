@@ -23,6 +23,7 @@
 #include <keyvalues.h>
 #include "filesystem.h"
 #include "matsys_controls/matsyscontrols.h"
+#include "vguimatsurface/imatsystemsurface.h"
 
 #ifdef _PS3
 #include "ps3/ps3_core.h"
@@ -600,6 +601,40 @@ void VGui_GetTrueScreenSize( int &w, int &h )
 {
 	w = g_TrueScreenSize.width;
 	h = g_TrueScreenSize.height;
+}
+
+float VGui_GetPixelsPerUnit()
+{
+#ifdef PORTAL2_POLISHED
+	return g_pMatSystemSurface->GetPixelsPerUnit();
+#else
+	return 1.0f;
+#endif
+}
+
+int VGui_PixelsToUnits( int nPixels )
+{
+#ifdef PORTAL2_POLISHED
+	return g_pMatSystemSurface->PixelsToUnits( nPixels );
+#else
+	return nPixels;
+#endif
+}
+
+void VGui_UnitsToPixels( int &x, int &y, int &w, int &h )
+{
+	float flScale = VGui_GetPixelsPerUnit();
+	if ( flScale == 1.0f )
+		return;
+
+	int nScreenWidth, nScreenHeight;
+	engine->GetScreenSize( nScreenWidth, nScreenHeight );
+	int nRight = MIN( RoundFloatToInt( ( x + w ) * flScale ), nScreenWidth );
+	int nBottom = MIN( RoundFloatToInt( ( y + h ) * flScale ), nScreenHeight );
+	x = RoundFloatToInt( x * flScale );
+	y = RoundFloatToInt( y * flScale );
+	w = nRight - x;
+	h = nBottom - y;
 }
 
 void VGUI_SetScreenSpaceBounds( int slot, int x, int y, int w, int h )

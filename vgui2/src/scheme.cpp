@@ -1200,7 +1200,7 @@ void CScheme::ReloadFontGlyphs( int inScreenTall )
 	// if the screen resolution has changed, go on to reload the fonts. Otherwise it's redundant.
 	const char * const pCurrentLanguage = g_Scheme.GetLanguage();
 	unsigned int nHashOfCurrentLanguage = HashString( pCurrentLanguage );
-	if ( nScreenWide == m_nScreenWide && nScreenTall == m_nScreenTall && nHashOfCurrentLanguage == m_nLastLoadedLanguage )
+	if ( inScreenTall == -1 && nScreenWide == m_nScreenWide && nScreenTall == m_nScreenTall && nHashOfCurrentLanguage == m_nLastLoadedLanguage )
 	{
 		return;
 	}

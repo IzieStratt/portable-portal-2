@@ -184,6 +184,7 @@ void CInputSystem::InitializeJoysticks( void )
 		SDL_AddEventWatch(JoystickSDLWatcher, this);
 	}
 
+#ifndef __wasm__ // browser sdl has no haptic subsystem
 	if ( !SDL_WasInit(SDL_INIT_HAPTIC) )
 	{
 		if ( SDL_InitSubSystem(SDL_INIT_HAPTIC) == -1 )
@@ -192,6 +193,7 @@ void CInputSystem::InitializeJoysticks( void )
 			return;
 		}
 	}
+#endif
 
 	memset(m_pJoystickInfo, 0, sizeof(m_pJoystickInfo));
 	for ( int i = 0; i < MAX_JOYSTICKS; ++i )
@@ -294,12 +296,16 @@ void CInputSystem::JoystickHotplugAdded( int joystickIndex )
 
 	// XXX: This will fail if this is a *real* hotplug event (and not coming from the initial InitializeJoysticks call).
 	// That's because the SDL haptic subsystem currently doesn't do hotplugging. Everything but haptics will work fine.
+#ifdef __wasm__
+	SDL_Haptic *haptic = NULL;
+#else
 	SDL_Haptic *haptic = SDL_HapticOpenFromJoystick(SDL_GameControllerGetJoystick(controller));
 	if ( haptic == NULL || SDL_HapticRumbleInit(haptic) != 0 )
 	{
 		Warning("Unable to initialize rumble for joystick #%i: %s\n", joystickId, SDL_GetError());
 		haptic = NULL;
 	}
+#endif
 
 	info.m_pDevice = controller;
 	info.m_pHaptic = haptic;

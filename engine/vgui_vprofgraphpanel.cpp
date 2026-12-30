@@ -145,7 +145,7 @@ static ConCommand vprof_child		("vprof_child",		  IN_VProfChild);
 CVProfGraphPanel::CVProfGraphPanel( vgui::VPANEL parent ) : BaseClass( NULL, "CVProfGraphPanel" )
 {
 	SetParent( parent ); 
-	SetSize( videomode->GetModeWidth(), videomode->GetModeHeight() );
+	SetSize( videomode->GetModeUIWidth(), videomode->GetModeUIHeight() );
 	SetPos( 0, 0 );
 	SetVisible( false );
 	SetCursor( null );
@@ -234,8 +234,8 @@ void CVProfGraphPanel::Paint()
 	// Get screen rectangle
 	vrect.x		 = 0;
 	vrect.y		 = 0;
-	vrect.width	 = videomode->GetModeWidth();
-	vrect.height = videomode->GetModeHeight();
+	vrect.width	 = videomode->GetModeUIWidth();
+	vrect.height = videomode->GetModeUIHeight();
 
 	// Determine graph width
 	w = vprof_graphwidth.GetInt();

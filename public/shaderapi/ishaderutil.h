@@ -18,6 +18,11 @@
 #include "appframework/iappsystem.h"
 #include "shaderapi/ishaderapi.h"
 
+#ifdef PORTAL2_POLISHED
+// joins RestoreChangeFlags_t: only the render targets that follow the size of the back buffer
+#define MATERIAL_RESTORE_SIZE_CHANGED 0x4
+#endif
+
 //-----------------------------------------------------------------------------
 // forward declarations
 //-----------------------------------------------------------------------------

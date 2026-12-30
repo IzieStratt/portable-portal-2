@@ -1708,6 +1708,11 @@ void CMaterialSystem::ReleaseShaderObjects( int nChangeFlags )
 
 	m_HardwareRenderContext.OnReleaseShaderObjects();
 
+#ifdef PORTAL2_POLISHED
+	if ( nChangeFlags & MATERIAL_RESTORE_SIZE_CHANGED )
+		return;
+#endif
+
 	if ( ( nChangeFlags & MATERIAL_RESTORE_VERTEX_FORMAT_CHANGED ) == 0 ) 
 	{
 		g_pOcclusionQueryMgr->FreeOcclusionQueryObjects();
@@ -1731,6 +1736,15 @@ void CMaterialSystem::ReleaseShaderObjects( int nChangeFlags )
 
 void CMaterialSystem::RestoreShaderObjects( CreateInterfaceFn shaderFactory, int nChangeFlags )
 {
+#ifdef PORTAL2_POLISHED
+	if ( nChangeFlags & MATERIAL_RESTORE_SIZE_CHANGED )
+	{
+		g_pShaderAPI->SetAnisotropicLevel( GetCurrentConfigForVideoCard().m_nForceAnisotropicLevel );
+		TextureManager()->ResizeRenderTargets();
+		return;
+	}
+#endif
+
 #if !defined( _PS3 ) && !defined( _OSX )
 	if ( shaderFactory )
 	{
@@ -2178,11 +2192,14 @@ bool CMaterialSystem::OverrideConfig( const MaterialSystem_Config_t &_config, bo
 	MaterialSystem_Config_t config = _config;
 
 	// It's illegal to create a window larger than the screen resolution
+	// a web page can move to a larger screen than it started on
+#if !defined( PORTAL2_POLISHED ) || !defined( __wasm__ )
 	if ( config.Windowed() )
 	{
 		config.m_VideoMode.m_Width = clamp( config.m_VideoMode.m_Width, 0, m_nAdapterInfo.m_nWidth );
 		config.m_VideoMode.m_Height = clamp( config.m_VideoMode.m_Height, 0, m_nAdapterInfo.m_nHeight );
 	}
+#endif
 
 	bool bRedownloadLightmaps = false;
 	bool bRedownloadTextures = false;

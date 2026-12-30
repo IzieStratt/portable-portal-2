@@ -488,8 +488,8 @@ CVProfPanel::CVProfPanel( vgui::Panel *pParent, const char *pElementName )
 
 	int x = VPROF_INDENT_X;
 	int y = VPROF_INDENT_Y;
-	int wide = videomode->GetModeWidth() - x * 2;
-	int tall = videomode->GetModeHeight() - y * 2;
+	int wide = videomode->GetModeUIWidth() - x * 2;
+	int tall = videomode->GetModeUIHeight() - y * 2;
 	SetBgColor(Color(0, 0, 0, 175));
 
 	// Initialize the top title.

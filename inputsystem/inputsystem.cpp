@@ -1043,7 +1043,7 @@ void CInputSystem::FindNewDevices( void )
 						bFound = true;
 				} 
 			}
-#else
+#elif !defined( PORTAL2_POLISHED ) // sdl reports new devices itself
 			InitializeJoysticks();
 #endif
 			if ( bFound )

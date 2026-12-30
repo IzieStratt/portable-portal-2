@@ -38,6 +38,10 @@ void VGui_GetEngineRenderBounds( int slot, int &x, int &y, int &w, int &h, int &
 void VGui_GetHudBounds( int slot, int &x, int &y, int &w, int &h );
 int VGUI_FindSlotForRootPanel( vgui::Panel *pRoot );
 void VGui_GetTrueScreenSize( int &w, int &h );
+// The bounds above are in the units of the interface. Views and textures of the screen are in pixels
+float VGui_GetPixelsPerUnit();
+int VGui_PixelsToUnits( int nPixels );
+void VGui_UnitsToPixels( int &x, int &y, int &w, int &h );
 void VGui_OnScreenSizeChanged();
 bool VGui_IsSplitScreen();
 bool VGui_IsSplitScreenPIP();

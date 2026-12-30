@@ -107,7 +107,11 @@ inline ScriptFunctionBindingStorageType_t ScriptConvertFreeFuncPtrToVoid( FUNCPT
 		convert.pFunc = pFunc;
 		if ( !convert.fn8.iToc )
 			return convert.fn8.stype;
-#ifdef PLATFORM_ARM
+#ifdef __wasm__
+		// function pointers are table indices, which can be odd but never reach the top bit
+		if ( convert.fn8.iToc == 1 )
+			return (ScriptFunctionBindingStorageType_t)( (uintptr_t)convert.fn8.stype | 0x80000000 );
+#elif defined( PLATFORM_ARM )
 		// bit 0 of iToc marks a virtual function and stype is then a small, even vtable offset
 		if ( convert.fn8.iToc & 1 )
 		{
@@ -158,7 +162,14 @@ inline FUNCPTR_TYPE ScriptConvertFreeFuncPtrFromVoid( ScriptFunctionBindingStora
 
 		FuncPtrConvertMI convert;
 		convert.pFunc = 0;
-#ifdef PLATFORM_ARM
+#ifdef __wasm__
+		if ( (uintptr_t)p & 0x80000000 )
+		{
+			convert.fn8.stype = (ScriptFunctionBindingStorageType_t)( (uintptr_t)p & 0x7fffffff );
+			convert.fn8.iToc = 1;
+			return convert.pFunc;
+		}
+#elif defined( PLATFORM_ARM )
 		if ( (uintptr_t)p & 1 )
 		{
 			const int nHalfBits = sizeof( uintptr_t ) * 4;

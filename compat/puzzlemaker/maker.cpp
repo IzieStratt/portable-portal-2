@@ -381,8 +381,32 @@ class CTranslatedPuzzleMaker : public IPuzzleMaker
 	// retail runs the library's constructors with the client's, but here they need the engine's interfaces
 	static uint32_t Self()
 	{
-		static uint32_t s_self = StartLibrary();
+		if ( s_self )
+			return s_self;
+		bool bLate = IsAsleep();
+		s_self = StartLibrary();
+		if ( bLate )
+		{
+			if ( s_pFrame )
+				PM_Virtual( s_self, POST_INIT, 1, PM_Interface( "Frame", s_pFrame ) );
+			if ( s_pScheme )
+				PM_Virtual( s_self, APPLY_SCHEME_SETTINGS, 1, PM_Interface( "IScheme", s_pScheme ) );
+			if ( s_bInLevel )
+			{
+				PM_Virtual( s_self, LEVEL_INIT_PRE_ENTITY );
+				PM_Virtual( s_self, LEVEL_INIT_POST_ENTITY );
+			}
+		}
 		return s_self;
+	}
+	// browsers download what the library loads in every level, so there it starts with the first call that an idle one can't answer
+	static bool IsAsleep()
+	{
+#ifdef __EMSCRIPTEN__
+		return !s_self;
+#else
+		return false;
+#endif
 	}
 	static void Do( int nSlot ) { PM_Virtual( Self(), nSlot ); }
 	static void Do( int nSlot, int a0 ) { PM_Virtual( Self(), nSlot, 1, a0 ); }
@@ -393,14 +417,25 @@ class CTranslatedPuzzleMaker : public IPuzzleMaker
 		PM_Virtual( self, nSlot, 1, CTemporary( pText ) );
 	}
 	static bool Ask( int nSlot ) { return ( PM_Virtual( Self(), nSlot ) & 0xFF ) != 0; }
+	static bool Ask( int nSlot, bool bAsleep ) { return IsAsleep() ? bAsleep : Ask( nSlot ); }
+
+	static uint32_t s_self;
+	static CPuzzleMakerFrame *s_pFrame;
+	static vgui::IScheme *s_pScheme;
+	static bool s_bInLevel;
 
 public:
 	virtual void Connect( IFileSystem *, IVEngineClient *, IMaterialSystem *, CGlobalVarsBase *, IMDLCache *, IVModelInfoClient *, IVModelRender *, IStudioRender *,
 		vgui::ISurface *, vgui::IInput *, vgui::IVGUILocalize *, IProcessUtils *, ICvar *, IGameEventManager2 * ) {}
-	virtual void ApplySchemeSettings( vgui::IScheme *pScheme ) { Do( APPLY_SCHEME_SETTINGS, PM_Interface( "IScheme", pScheme ) ); }
+	virtual void ApplySchemeSettings( vgui::IScheme *pScheme )
+	{
+		s_pScheme = pScheme;
+		if ( !IsAsleep() )
+			Do( APPLY_SCHEME_SETTINGS, PM_Interface( "IScheme", pScheme ) );
+	}
 	virtual void Show( bool bShow ) { Do( SHOW, bShow ); }
-	virtual bool IsVisible() { return Ask( IS_VISIBLE ); }
-	virtual bool FrameUpdate( bool bIgnore ) { return ( PM_Virtual( Self(), FRAME_UPDATE, 1, bIgnore ) & 0xFF ) != 0; }
+	virtual bool IsVisible() { return Ask( IS_VISIBLE, false ); }
+	virtual bool FrameUpdate( bool bIgnore ) { return !IsAsleep() && ( PM_Virtual( Self(), FRAME_UPDATE, 1, bIgnore ) & 0xFF ) != 0; }
 	virtual void RenderPuzzleMaker( FlashlightState_t *pFlashlight, CTextureReference *pDepthTexture, CTextureReference *pColorTexture, VMatrix *pWorldToShadow )
 	{
 		uint32_t self = Self();
@@ -417,8 +452,12 @@ public:
 	}
 	virtual void RenderPuzzleMakerGlow() { Do( RENDER_GLOW ); }
 	virtual void RenderPuzzleMakerUI( int xOrigin, int yOrigin ) { Do( RENDER_UI, xOrigin, yOrigin ); }
-	virtual bool ShouldRenderWorld() { return Ask( SHOULD_RENDER_WORLD ); }
-	virtual void UpdateSnapshot( ITexture *pTexture ) { Do( UPDATE_SNAPSHOT, PM_Interface( "ITexture", pTexture ) ); }
+	virtual bool ShouldRenderWorld() { return Ask( SHOULD_RENDER_WORLD, true ); }
+	virtual void UpdateSnapshot( ITexture *pTexture )
+	{
+		if ( !IsAsleep() )
+			Do( UPDATE_SNAPSHOT, PM_Interface( "ITexture", pTexture ) );
+	}
 	virtual bool GetDepthShadowState( FlashlightState_t &flashlightState )
 	{
 		uint32_t self = Self();
@@ -440,14 +479,14 @@ public:
 	virtual void SavePuzzle( bool bGenerateFileName ) { Do( SAVE_PUZZLE, bGenerateFileName ); }
 	virtual void CompilePuzzle() { Do( COMPILE_PUZZLE ); }
 	virtual void CancelCompile() { Do( CANCEL_COMPILE ); }
-	virtual bool IsCompiling() { return Ask( IS_COMPILING ); }
+	virtual bool IsCompiling() { return Ask( IS_COMPILING, false ); }
 	virtual void SetActive( bool bActive ) { Do( SET_ACTIVE, bActive ); }
-	virtual bool GetActive() const { return Ask( GET_ACTIVE ); }
+	virtual bool GetActive() const { return Ask( GET_ACTIVE, false ); }
 	virtual bool HasUnsavedChanges() { return Ask( HAS_UNSAVED_CHANGES ); }
-	virtual bool HasUncompiledChanges() { return Ask( HAS_UNCOMPILED_CHANGES ); }
+	virtual bool HasUncompiledChanges() { return Ask( HAS_UNCOMPILED_CHANGES, false ); }
 	virtual bool HasErrors() { return Ask( HAS_ERRORS ); }
 	virtual bool IsOverLimits() { return Ask( IS_OVER_LIMITS ); }
-	virtual bool IsSaving() { return Ask( IS_SAVING ); }
+	virtual bool IsSaving() { return Ask( IS_SAVING, false ); }
 	virtual void TakeScreenshotAsync( ScreenshotCallback_t pCallback, bool bUsePuzzleName, bool bAutoSave )
 	{
 		uint32_t self = Self();
@@ -483,9 +522,9 @@ public:
 		for ( int i = 0; i < ARRAYSIZE( s_puzzleStrings ); i++ )
 			PM_Free( pCopy->strings[i][0] );
 	}
-	virtual bool CanShowInGameMenu() { return Ask( CAN_SHOW_IN_GAME_MENU ); }
-	virtual void RestartSounds() { Do( RESTART_SOUNDS ); }
-	virtual void StopSounds() { Do( STOP_SOUNDS ); }
+	virtual bool CanShowInGameMenu() { return Ask( CAN_SHOW_IN_GAME_MENU, true ); }
+	virtual void RestartSounds() { if ( !IsAsleep() ) Do( RESTART_SOUNDS ); }
+	virtual void StopSounds() { if ( !IsAsleep() ) Do( STOP_SOUNDS ); }
 	virtual float GetCurrentCompileProgress( int *pnFailedErrorCode, CUtlString *pstrFailedProcess, PuzzleCompileSteps *peCompileStep )
 	{
 		uint32_t self = Self();
@@ -516,18 +555,33 @@ public:
 			vecTags.AddToTail( S( G32( G32( tags ) + 4 * i ) ) );
 		PM_Free( G32( tags ) );
 	}
-	virtual bool RequestQuitGame( PuzzleMakerQuitReason_t reason ) { return ( PM_Virtual( Self(), REQUEST_QUIT_GAME, 1, reason ) & 0xFF ) != 0; }
+	virtual bool RequestQuitGame( PuzzleMakerQuitReason_t reason ) { return IsAsleep() || ( PM_Virtual( Self(), REQUEST_QUIT_GAME, 1, reason ) & 0xFF ) != 0; }
 	virtual bool CanQuitGame() { return Ask( CAN_QUIT_GAME ); }
 	virtual void QuitGame() { Do( QUIT_GAME ); }
 	virtual void PostInit( CPuzzleMakerFrame *pFrame )
 	{
+		s_pFrame = pFrame;
+		if ( IsAsleep() )
+			return;
 		uint32_t self = Self();
 		PM_Virtual( self, POST_INIT, 1, PM_Interface( "Frame", pFrame ) );
 	}
-	virtual void LevelInitPreEntity() { Do( LEVEL_INIT_PRE_ENTITY ); }
-	virtual void LevelInitPostEntity() { Do( LEVEL_INIT_POST_ENTITY ); }
-	virtual void LevelShutdownPostEntity() { Do( LEVEL_SHUTDOWN_POST_ENTITY ); }
-	virtual void Shutdown() { Do( SHUTDOWN ); }
+	virtual void LevelInitPreEntity() { if ( !IsAsleep() ) Do( LEVEL_INIT_PRE_ENTITY ); }
+	virtual void LevelInitPostEntity()
+	{
+		s_bInLevel = true;
+		if ( !IsAsleep() )
+			Do( LEVEL_INIT_POST_ENTITY );
+	}
+	virtual void LevelShutdownPostEntity()
+	{
+		s_bInLevel = false;
+		if ( IsAsleep() )
+			engine->ClientCmd_Unrestricted( "unpause nomsg" );
+		else
+			Do( LEVEL_SHUTDOWN_POST_ENTITY );
+	}
+	virtual void Shutdown() { if ( !IsAsleep() ) Do( SHUTDOWN ); }
 	virtual void LoadPuzzle_Dev( const char *name ) { Do( LOAD_PUZZLE_DEV, name ); }
 	virtual void SavePuzzle_Dev( const char *name ) { Do( SAVE_PUZZLE_DEV, name ); }
 	virtual void ExportPuzzle_Dev( const char *name ) { Do( EXPORT_PUZZLE_DEV, name ); }
@@ -541,6 +595,11 @@ public:
 	}
 	virtual bool IsInCoopSession() { return Ask( IS_IN_COOP_SESSION ); }
 };
+
+uint32_t CTranslatedPuzzleMaker::s_self;
+CPuzzleMakerFrame *CTranslatedPuzzleMaker::s_pFrame;
+vgui::IScheme *CTranslatedPuzzleMaker::s_pScheme;
+bool CTranslatedPuzzleMaker::s_bInLevel;
 
 static CTranslatedPuzzleMaker s_puzzleMaker;
 IPuzzleMaker *g_pPuzzleMaker = &s_puzzleMaker;

@@ -5657,8 +5657,8 @@ CColorCorrectionUIPanel::CColorCorrectionUIPanel( vgui::Panel *parent ) : BaseCl
 	int w = 350;
 	int h = 480;
 
-	int x = videomode->GetModeWidth() - w - 10;
-	int y = videomode->GetModeHeight() - h - 10;
+	int x = videomode->GetModeUIWidth() - w - 10;
+	int y = videomode->GetModeUIHeight() - h - 10;
 	SetBounds( x, y, w, h );
 
 	m_pOperationListPanel->PopulateList( );

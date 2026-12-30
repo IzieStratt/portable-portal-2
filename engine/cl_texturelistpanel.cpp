@@ -2241,7 +2241,7 @@ CTextureListPanel::CTextureListPanel( vgui::Panel *parent ) :
 {
 	// Need parent here, before loading up textures, so getSurfaceBase 
 	//  will work on this panel ( it's null otherwise )
-	SetSize( videomode->GetModeWidth() - 20, videomode->GetModeHeight() - 20 );
+	SetSize( videomode->GetModeUIWidth() - 20, videomode->GetModeUIHeight() - 20 );
 	SetPos( 10, 10 );
 	SetVisible( true );
 	SetCursor( null );

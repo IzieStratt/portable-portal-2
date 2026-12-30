@@ -2024,6 +2024,10 @@ bool CShaderDeviceDx8::InitDevice( void* hwnd, int nAdapter, const ShaderDeviceI
 	//}
 	//#endif
 	
+#ifdef __wasm__
+	// global constructors ran on the page's thread, which never draws
+	SetCurrentThreadAsOwner();
+#endif
 	// windowed
 	if ( !CreateD3DDevice( (VD3DHWND)hwnd, nAdapter, info ) )
 		return false;
@@ -2844,6 +2848,34 @@ void CShaderDeviceDx8::ReacquireResourcesInternal( bool bResetState, bool bForce
 }
 
 
+#if defined( PORTAL2_POLISHED ) && defined( DX_TO_GL_ABSTRACTION )
+//-----------------------------------------------------------------------------
+// OpenGL keeps everything when only the size changes. Returns false if more than that changes
+//-----------------------------------------------------------------------------
+bool CShaderDeviceDx8::ResizeBackBuffer( const ShaderDeviceInfo_t &info )
+{
+	D3DPRESENT_PARAMETERS old = m_PresentParameters;
+	SetPresentParameters( (VD3DHWND)m_hWnd, m_DisplayAdapter, info );
+	D3DPRESENT_PARAMETERS wanted = m_PresentParameters;
+	m_PresentParameters.BackBufferWidth = old.BackBufferWidth;
+	m_PresentParameters.BackBufferHeight = old.BackBufferHeight;
+	bool bOnlySize = info.m_bWindowed && !memcmp( &m_PresentParameters, &old, sizeof( old ) );
+	m_PresentParameters = bOnlySize ? wanted : old;
+	if ( !bOnlySize )
+		return false;
+
+	LOCK_SHADERAPI();
+	ShaderUtil()->ReleaseShaderObjects( MATERIAL_RESTORE_SIZE_CHANGED );
+	g_pShaderAPI->ReleaseShaderObjects( false );
+	if ( FAILED( Dx9Device()->Reset( &m_PresentParameters ) ) )
+		Error( "Could not resize the back buffer to %d x %d\n", wanted.BackBufferWidth, wanted.BackBufferHeight );
+	ResetRenderState();
+	g_pShaderAPI->RestoreShaderObjects();
+	ShaderUtil()->RestoreShaderObjects( NULL, MATERIAL_RESTORE_SIZE_CHANGED );
+	return true;
+}
+#endif
+
 //-----------------------------------------------------------------------------
 // Changes the window size
 //-----------------------------------------------------------------------------
@@ -2864,6 +2896,10 @@ bool CShaderDeviceDx8::ResizeWindow( const ShaderDeviceInfo_t &info )
 	SetPresentParameters( (HWND)m_hWnd, m_DisplayAdapter, info, true );
 
 	g_pShaderDeviceMgr->InvokeModeChangeCallbacks();
+#if defined( PORTAL2_POLISHED ) && defined( DX_TO_GL_ABSTRACTION )
+	if ( ResizeBackBuffer( info ) )
+		return true;
+#endif
 	ReleaseResources();
 
 	SetPresentParameters( (VD3DHWND)m_hWnd, m_DisplayAdapter, info );
@@ -3030,8 +3066,10 @@ void CShaderDeviceDx8::CheckDeviceLost( bool bOtherAppInitializing )
 #ifdef _DEBUG
 		Warning( "mode change!\n" );
 #endif
+#if !defined( PORTAL2_POLISHED ) || !defined( DX_TO_GL_ABSTRACTION )
 		// now purge unreferenced materials
 		g_pShaderUtil->UncacheUnusedMaterials( true );
+#endif
 
 		ResizeWindow( m_PendingVideoModeChangeConfig );
 	}

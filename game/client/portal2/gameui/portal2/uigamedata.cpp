@@ -1705,6 +1705,11 @@ CEG_NOINLINE void CUIGameData::InitiateOnlineCoopPlay( CBaseModFrame *pCaller, c
 
 	CEG_PROTECT_MEMBER_FUNCTION( CUIGameData_InitiateOnlineCoopPlay );
 
+#if defined( __wasm__ ) && defined( PORTAL2_POLISHED )
+	if ( InitiateBrowserCoopPlay( szType, szGameMode ) )
+		return;
+#endif
+
 #if !defined( _GAMECONSOLE )
 #ifndef NO_STEAM
 	if ( !( steamapicontext && steamapicontext->SteamUser() && steamapicontext->SteamMatchmaking() ) )

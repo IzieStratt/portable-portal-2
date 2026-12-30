@@ -220,6 +220,7 @@ void CPuzzleMakerFrame::Paint( void )
 		CViewSetup viewSetup;
 		viewSetup.x = viewSetup.y = viewSetup.width = viewSetup.height = 0;
 		g_pVGuiSurface->GetScreenSize( viewSetup.width, viewSetup.height );
+		VGui_UnitsToPixels( viewSetup.x, viewSetup.y, viewSetup.width, viewSetup.height );
 		g_GlowObjectManager.RenderGlowEffects( &viewSetup, GLOW_FOR_ALL_SPLIT_SCREEN_SLOTS, true );
 
 

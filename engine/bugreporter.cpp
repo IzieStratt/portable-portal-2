@@ -818,8 +818,8 @@ CBugUIPanel::CBugUIPanel( bool bIsPublic, vgui::Panel *parent ) :
 	int w = GetWide();
 	int h = GetTall();
 
-	int x = ( videomode->GetModeWidth() - w ) / 2;
-	int y = ( videomode->GetModeHeight() - h ) / 2;
+	int x = ( videomode->GetModeUIWidth() - w ) / 2;
+	int y = ( videomode->GetModeUIHeight() - h ) / 2;
 
 	// Hidden by default
 	SetVisible( false );
@@ -848,8 +848,8 @@ void CBugUIPanel::Init()
 		int w = GetWide();
 		int h = GetTall();
 	
-		int x = ( videomode->GetModeWidth() - w ) / 2;
-		int y = ( videomode->GetModeHeight() - h ) / 2;
+		int x = ( videomode->GetModeUIWidth() - w ) / 2;
+		int y = ( videomode->GetModeUIHeight() - h ) / 2;
 
 
 		SetPos( x, y );

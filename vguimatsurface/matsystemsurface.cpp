@@ -188,8 +188,8 @@ void CMatEmbeddedPanel::OnThink()
 	int x, y, width, height;
 	CMatRenderContextPtr pRenderContext( g_pMaterialSystem );
 	pRenderContext->GetViewport( x, y, width, height );
-	SetSize( width, height );
-	SetPos( x, y );
+	SetSize( g_MatSystemSurface.PixelsToUnits( width ), g_MatSystemSurface.PixelsToUnits( height ) );
+	SetPos( g_MatSystemSurface.PixelsToUnits( x ), g_MatSystemSurface.PixelsToUnits( y ) );
 	Repaint();
 }
 
@@ -217,6 +217,9 @@ CMatSystemSurface::CMatSystemSurface() : m_pEmbeddedPanel(NULL), m_pWhite(NULL),
 	m_bAppDrivesInput = false;
 	m_nLastInputPollCount = 0;
 	m_flApparentDepth = STEREO_INVALID;
+#ifdef PORTAL2_POLISHED
+	m_flPixelsPerUnit = 1.0f;
+#endif
 
 	m_hCurrentFont = NULL;
 	m_pRestrictedPanel = NULL;
@@ -741,7 +744,18 @@ bool CMatSystemSurface::HandleInputEvent( const InputEvent_t &event )
 		g_pIInput->UpdateButtonState( event );
 	}
 
-	return InputHandleInputEvent( GetInputContext(), event );
+	InputEvent_t unitEvent = event;
+	if ( event.m_nType == IE_AnalogValueChanged && event.m_nData == MOUSE_XY )
+	{
+		unitEvent.m_nData2 = floor( event.m_nData2 / GetPixelsPerUnit() );
+		unitEvent.m_nData3 = floor( event.m_nData3 / GetPixelsPerUnit() );
+	}
+	else if ( event.m_nType == IE_LocateMouseClick )
+	{
+		unitEvent.m_nData = floor( event.m_nData / GetPixelsPerUnit() );
+		unitEvent.m_nData2 = floor( event.m_nData2 / GetPixelsPerUnit() );
+	}
+	return InputHandleInputEvent( GetInputContext(), unitEvent );
 }
 
 
@@ -873,10 +887,10 @@ void CMatSystemSurface::StartDrawing( void )
 	CMatRenderContextPtr pRenderContext( g_pMaterialSystem );
 	pRenderContext->GetViewport( x, y, width, height);
 
-	m_pSurfaceExtents[0] = x;
-	m_pSurfaceExtents[1] = y;
-	m_pSurfaceExtents[2] = x + width;
-	m_pSurfaceExtents[3] = y + height;
+	m_pSurfaceExtents[0] = PixelsToUnits( x );
+	m_pSurfaceExtents[1] = PixelsToUnits( y );
+	m_pSurfaceExtents[2] = PixelsToUnits( x + width );
+	m_pSurfaceExtents[3] = PixelsToUnits( y + height );
 
 	pRenderContext->MatrixMode( MATERIAL_PROJECTION );
 	pRenderContext->PushMatrix();
@@ -884,7 +898,8 @@ void CMatSystemSurface::StartDrawing( void )
 	pRenderContext->Scale( 1, -1, 1 );
 	
 	//___stop___();
-	pRenderContext->Ortho( g_flPixelOffsetX, g_flPixelOffsetY, width + g_flPixelOffsetX, height + g_flPixelOffsetY, -1.0f, 1.0f ); 
+	pRenderContext->Ortho( g_flPixelOffsetX / GetPixelsPerUnit(), g_flPixelOffsetY / GetPixelsPerUnit(),
+		( width + g_flPixelOffsetX ) / GetPixelsPerUnit(), ( height + g_flPixelOffsetY ) / GetPixelsPerUnit(), -1.0f, 1.0f ); 
 
 	// make sure there is no translation and rotation laying around
 	pRenderContext->MatrixMode( MATERIAL_MODEL );
@@ -1162,11 +1177,11 @@ void CMatSystemSurface::DrawTexturedLineInternal( const Vertex_t &a, const Verte
 
 	Vertex_t verts[2] = { a, b };
 	
-	verts[0].m_Position.x += m_nTranslateX + g_flPixelOffsetX;
-	verts[0].m_Position.y += m_nTranslateY + g_flPixelOffsetY;
+	verts[0].m_Position.x += m_nTranslateX + g_flPixelOffsetX / GetPixelsPerUnit();
+	verts[0].m_Position.y += m_nTranslateY + g_flPixelOffsetY / GetPixelsPerUnit();
 	
-	verts[1].m_Position.x += m_nTranslateX + g_flPixelOffsetX;
-	verts[1].m_Position.y += m_nTranslateY + g_flPixelOffsetY;
+	verts[1].m_Position.x += m_nTranslateX + g_flPixelOffsetX / GetPixelsPerUnit();
+	verts[1].m_Position.y += m_nTranslateY + g_flPixelOffsetY / GetPixelsPerUnit();
 
 	Vertex_t clippedVerts[2];
 
@@ -1254,12 +1269,12 @@ void CMatSystemSurface::DrawPolyLine( int *px, int *py ,int n )
 		if (!ClipLine( verts, clippedVerts ))
 			continue;
 
-		meshBuilder.Position3f( clippedVerts[0].m_Position.x+ g_flPixelOffsetX, clippedVerts[0].m_Position.y + g_flPixelOffsetY, m_flZPos );
+		meshBuilder.Position3f( clippedVerts[0].m_Position.x + g_flPixelOffsetX / GetPixelsPerUnit(), clippedVerts[0].m_Position.y + g_flPixelOffsetY / GetPixelsPerUnit(), m_flZPos );
 		meshBuilder.Color4ubv( m_DrawColor );
 		meshBuilder.TexCoord2fv( 0, clippedVerts[0].m_TexCoord.Base() );
 		meshBuilder.AdvanceVertexF<VTX_HAVEPOS | VTX_HAVECOLOR, 1>();
 
-		meshBuilder.Position3f( clippedVerts[1].m_Position.x+ g_flPixelOffsetX, clippedVerts[1].m_Position.y + g_flPixelOffsetY, m_flZPos );
+		meshBuilder.Position3f( clippedVerts[1].m_Position.x + g_flPixelOffsetX / GetPixelsPerUnit(), clippedVerts[1].m_Position.y + g_flPixelOffsetY / GetPixelsPerUnit(), m_flZPos );
 		meshBuilder.Color4ubv( m_DrawColor );
 		meshBuilder.TexCoord2fv( 0, clippedVerts[1].m_TexCoord.Base() );
 		meshBuilder.AdvanceVertexF<VTX_HAVEPOS | VTX_HAVECOLOR, 1>();
@@ -2236,6 +2251,13 @@ HFont CMatSystemSurface::CreateFont()
 //-----------------------------------------------------------------------------
 bool CMatSystemSurface::SetFontGlyphSet(HFont font, const char *windowsFontName, int tall, int weight, int blur, int scanlines, int flags, int nRangeMin, int nRangeMax)
 {
+	if ( GetPixelsPerUnit() != 1.0f )
+	{
+		// the schemes stop at 127, and larger glyphs may not fit a texture page
+		tall = MIN( RoundFloatToInt( tall * GetPixelsPerUnit() ), MAX( tall, 127 ) );
+		blur = RoundFloatToInt( blur * GetPixelsPerUnit() );
+		scanlines = RoundFloatToInt( scanlines * GetPixelsPerUnit() );
+	}
 	return FontManager().SetFontGlyphSet(font, windowsFontName, tall, weight, blur, scanlines, flags, nRangeMin, nRangeMax);
 }
 
@@ -2244,7 +2266,7 @@ bool CMatSystemSurface::SetFontGlyphSet(HFont font, const char *windowsFontName,
 //-----------------------------------------------------------------------------
 bool CMatSystemSurface::SetBitmapFontGlyphSet(HFont font, const char *windowsFontName, float scalex, float scaley, int flags)
 {
-	return FontManager().SetBitmapFontGlyphSet(font, windowsFontName, scalex, scaley, flags);
+	return FontManager().SetBitmapFontGlyphSet(font, windowsFontName, scalex * GetPixelsPerUnit(), scaley * GetPixelsPerUnit(), flags);
 }
 
 //-----------------------------------------------------------------------------
@@ -2252,7 +2274,7 @@ bool CMatSystemSurface::SetBitmapFontGlyphSet(HFont font, const char *windowsFon
 //-----------------------------------------------------------------------------
 int CMatSystemSurface::GetFontTall(HFont font)
 {
-	return FontManager().GetFontTall(font);
+	return PixelsToUnits( FontManager().GetFontTall(font) );
 }
 
 //-----------------------------------------------------------------------------
@@ -2260,7 +2282,7 @@ int CMatSystemSurface::GetFontTall(HFont font)
 //-----------------------------------------------------------------------------
 int CMatSystemSurface::GetFontAscent(HFont font, wchar_t wch)
 {
-	return FontManager().GetFontAscent(font,wch);
+	return PixelsToUnits( FontManager().GetFontAscent(font,wch) );
 }
 
 //-----------------------------------------------------------------------------
@@ -2279,6 +2301,14 @@ bool CMatSystemSurface::IsFontAdditive(HFont font)
 void CMatSystemSurface::GetCharABCwide(HFont font, int ch, int &a, int &b, int &c)
 {
 	FontManager().GetCharABCwide(font, ch, a, b, c);
+	if ( GetPixelsPerUnit() != 1.0f )
+	{
+		// every way to measure or draw text has to advance by the same whole number of units
+		int wide = floor( ( a + b + c ) / GetPixelsPerUnit() + 0.5f );
+		a = floor( a / GetPixelsPerUnit() + 0.5f );
+		c = floor( c / GetPixelsPerUnit() + 0.5f );
+		b = wide - a - c;
+	}
 }
 
 //-----------------------------------------------------------------------------
@@ -2286,7 +2316,7 @@ void CMatSystemSurface::GetCharABCwide(HFont font, int ch, int &a, int &b, int &
 //-----------------------------------------------------------------------------
 int CMatSystemSurface::GetCharacterWidth(HFont font, int ch)
 {
-	return FontManager().GetCharacterWidth(font, ch);
+	return floor( FontManager().GetCharacterWidth(font, ch) / GetPixelsPerUnit() + 0.5f );
 }
 
 //-----------------------------------------------------------------------------
@@ -2295,6 +2325,12 @@ int CMatSystemSurface::GetCharacterWidth(HFont font, int ch)
 void CMatSystemSurface::GetKernedCharWidth( HFont font, wchar_t ch, wchar_t chBefore, wchar_t chAfter, float &wide, float &abcA, float &abcC )
 {
 	FontManager().GetKernedCharWidth(font, ch, chBefore, chAfter, wide, abcA, abcC );
+	if ( GetPixelsPerUnit() != 1.0f )
+	{
+		wide = floor( wide / GetPixelsPerUnit() + 0.5f );
+		abcA /= GetPixelsPerUnit();
+		abcC /= GetPixelsPerUnit();
+	}
 }
 
 
@@ -2303,7 +2339,31 @@ void CMatSystemSurface::GetKernedCharWidth( HFont font, wchar_t ch, wchar_t chBe
 //-----------------------------------------------------------------------------
 void CMatSystemSurface::GetTextSize(HFont font, const wchar_t *text, int &wide, int &tall)
 {
-	FontManager().GetTextSize(font, text, wide, tall);
+	if ( GetPixelsPerUnit() == 1.0f || !text )
+	{
+		FontManager().GetTextSize(font, text, wide, tall);
+		return;
+	}
+
+	// the rules of CFontManager::GetTextSize, with the widths that DrawPrintText advances by
+	wide = 0;
+	tall = GetFontTall( font );
+	int nLine = 0;
+	for ( int i = 0; text[i]; i++ )
+	{
+		if ( text[i] == '\n' )
+		{
+			tall += GetFontTall( font );
+			nLine = 0;
+		}
+		else if ( text[i] != '&' )
+		{
+			float flWide, flabcA, flabcC;
+			GetKernedCharWidth( font, text[i], i ? text[i - 1] : 0, text[i + 1], flWide, flabcA, flabcC );
+			nLine += flWide;
+			wide = MAX( wide, nLine );
+		}
+	}
 }
 
 //-----------------------------------------------------------------------------
@@ -2750,7 +2810,7 @@ void CMatSystemSurface::DrawSetTextColor(Color col)
 //-----------------------------------------------------------------------------
 void CMatSystemSurface::DrawSetTextScale(float sx, float sy)
 {
-	FontManager().SetFontScale( m_hCurrentFont, sx, sy );
+	FontManager().SetFontScale( m_hCurrentFont, sx * GetPixelsPerUnit(), sy * GetPixelsPerUnit() );
 }
 
 //-----------------------------------------------------------------------------
@@ -2834,6 +2894,7 @@ bool CMatSystemSurface::DrawGetUnicodeCharRenderInfo( wchar_t ch, FontCharRender
 	info.valid = true;
 	info.ch = ch;
 	DrawGetTextPos(info.x, info.y);
+	int nPenX = info.x;
 
 	info.currentFont = m_hCurrentFont;
 	info.fontTall = GetFontTall(m_hCurrentFont);
@@ -2871,10 +2932,36 @@ bool CMatSystemSurface::DrawGetUnicodeCharRenderInfo( wchar_t ch, FontCharRender
 	info.verts = &m_BatchedCharVerts[ m_nBatchedCharVertCount ];
 	InitVertex( info.verts[0], info.x, info.y, texCoords[0], texCoords[1] );
 	InitVertex( info.verts[1], info.x + fontWide, info.y + info.fontTall, texCoords[2], texCoords[3] );
+	PlaceGlyph( info.verts, nPenX + m_nTranslateX, info.y + m_nTranslateY, ch );
 
 	info.shouldclip = true;
 
 	return info.valid;
+}
+
+//-----------------------------------------------------------------------------
+// Purpose: gives a glyph its exact size in pixels, starting on a whole pixel
+//-----------------------------------------------------------------------------
+void CMatSystemSurface::PlaceGlyph( Vertex_t *pVerts, int x, int y, wchar_t ch )
+{
+	float flScale = GetPixelsPerUnit();
+	if ( flScale == 1.0f )
+		return;
+
+	int a, b, c;
+	FontManager().GetCharABCwide( m_hCurrentFont, ch, a, b, c );
+	float flLeft = floor( x * flScale + 0.5f );
+	float flTop = floor( y * flScale + 0.5f );
+	if ( FontManager().GetFontUnderlined( m_hCurrentFont ) )
+	{
+		b += a + c;
+	}
+	else
+	{
+		flLeft += a;
+	}
+	pVerts[0].m_Position.Init( flLeft / flScale, flTop / flScale );
+	pVerts[1].m_Position.Init( ( flLeft + b ) / flScale, ( flTop + FontManager().GetFontTall( m_hCurrentFont ) ) / flScale );
 }
 
 //-----------------------------------------------------------------------------
@@ -2970,7 +3057,7 @@ void CMatSystemSurface::DrawPrintText(const wchar_t *text, int iTextLen, FontDra
 			chBefore = text[i-1];
 		if ( i < iTextLen )
 			chAfter = text[i+1];
-		FontManager().GetKernedCharWidth( m_hCurrentFont, ch, chBefore, chAfter, flWide, flabcA, flabcC );
+		GetKernedCharWidth( m_hCurrentFont, ch, chBefore, chAfter, flWide, flabcA, flabcC );
 		
 		int textureWide = abcB;
 		if ( bUnderlined )
@@ -3013,6 +3100,7 @@ void CMatSystemSurface::DrawPrintText(const wchar_t *text, int iTextLen, FontDra
 			ul.m_Position.y = y;
 			lr.m_Position.x = ul.m_Position.x +  textureWide;
 			lr.m_Position.y = ul.m_Position.y + iTall;
+			PlaceGlyph( &ul, x + iTotalWidth, y, ch );
 
 			// Gets at the texture coords for this character in its texture page
 			/*
@@ -3065,7 +3153,34 @@ void CMatSystemSurface::GetScreenSize(int &iWide, int &iTall)
 	int x, y;
 	CMatRenderContextPtr pRenderContext( g_pMaterialSystem );
 	pRenderContext->GetViewport( x, y, iWide, iTall );
+	iWide = PixelsToUnits( iWide );
+	iTall = PixelsToUnits( iTall );
 }
+
+//-----------------------------------------------------------------------------
+// Rounds up, so that a panel of this size covers every pixel
+//-----------------------------------------------------------------------------
+int CMatSystemSurface::PixelsToUnits( int nPixels ) const
+{
+	return GetPixelsPerUnit() == 1.0f ? nPixels : (int)ceil( nPixels / GetPixelsPerUnit() - 0.001f );
+}
+
+#ifdef PORTAL2_POLISHED
+// with less than a pixel for each unit, the fixed-size fonts would be unreadable
+static float GetWantedPixelsPerUnit()
+{
+#ifdef USE_SDL
+	if ( g_pLauncherMgr )
+		return MAX( 1.0f, g_pLauncherMgr->GetPixelsPerPoint() );
+#endif
+	return 1.0f;
+}
+
+bool CMatSystemSurface::HasPixelsPerUnitChanged() const
+{
+	return m_flPixelsPerUnit != GetWantedPixelsPerUnit();
+}
+#endif
 
 bool CMatSystemSurface::ForceScreenSizeOverride( bool bState, int wide, int tall )
 {
@@ -3111,6 +3226,14 @@ bool CMatSystemSurface::IsScreenPosOverrideActive( void )
 //-----------------------------------------------------------------------------
 void CMatSystemSurface::OnScreenSizeChanged( int nOldWidth, int nOldHeight )
 {
+#ifdef PORTAL2_POLISHED
+	bool bNewDensity = HasPixelsPerUnitChanged();
+	nOldWidth = PixelsToUnits( nOldWidth );
+	nOldHeight = PixelsToUnits( nOldHeight );
+	m_flPixelsPerUnit = GetWantedPixelsPerUnit();
+#else
+	const bool bNewDensity = false;
+#endif
 	int iNewWidth, iNewHeight;
 	GetScreenSize( iNewWidth, iNewHeight );
 
@@ -3126,10 +3249,18 @@ void CMatSystemSurface::OnScreenSizeChanged( int nOldWidth, int nOldHeight )
 	// only the pc can support a resolution change
 	// the schemes/fonts are size based, these need to be redone before the panels make font queries
 	// scheme manager will early out if video size change not truly detected (need to match that logic, otherwise fonts won't get rebuilt)
-	if ( IsPC() && ( iNewWidth != nOldWidth || iNewHeight != nOldHeight ) )
+	if ( IsPC() && ( iNewWidth != nOldWidth || iNewHeight != nOldHeight || bNewDensity ) )
 	{
+#ifdef PORTAL2_POLISHED
+		// a window comes here many times a second while it is resized. of a scheme, only the fonts depend on the size
+		g_FontTextureCache.Clear();
+		m_iBoundTexture = -1;
+		scheme()->ReloadFonts( bNewDensity ? iNewHeight : -1 );
+		FontManager().ClearUnusedFonts();
+#else
 		// schemes are size based and need to be redone
 		ReloadSchemes();
+#endif
 	}
 
 	// Run a frame of the GUI to notify all subwindows of the message size change
@@ -3403,12 +3534,14 @@ void CMatSystemSurface::PlaySound(const char *pFileName)
 //-----------------------------------------------------------------------------
 void CMatSystemSurface::SetCursorPos(int x, int y)
 {
-	CursorSetPos( GetInputContext(), x, y );
+	CursorSetPos( GetInputContext(), ceil( x * GetPixelsPerUnit() ), ceil( y * GetPixelsPerUnit() ) );
 }
 
 void CMatSystemSurface::GetCursorPos(int &x, int &y)
 {
 	CursorGetPos( GetInputContext(), x, y );
+	x = floor( x / GetPixelsPerUnit() );
+	y = floor( y / GetPixelsPerUnit() );
 }
 
 void CMatSystemSurface::SetCursor(HCursor hCursor)
@@ -3856,7 +3989,7 @@ void CMatSystemSurface::Begin3DPaint( int iLeft, int iTop, int iRight, int iBott
 	// FIXME: Set the viewport to match the clip rectangle?
 	// Set the viewport to match the scissor rectangle
 	pRenderContext->PushRenderTargetAndViewport( m_FullScreenBuffer, 
-		0, 0, iRight - iLeft, iBottom - iTop );
+		0, 0, RoundFloatToInt( ( iRight - iLeft ) * GetPixelsPerUnit() ), RoundFloatToInt( ( iBottom - iTop ) * GetPixelsPerUnit() ) );
 
 	pRenderContext->CullMode( MATERIAL_CULLMODE_CW );
 
@@ -3980,7 +4113,7 @@ void CMatSystemSurface::DrawFullScreenBuffer( int nLeft, int nTop, int nRight, i
 	DrawSetTexture( bIgnoreAlphaWhenCompositing ? m_nFullScreenBufferMaterialIgnoreAlphaId : m_nFullScreenBufferMaterialId );
 
 	float u0, u1, v0, v1;
-	GetFullScreenTexCoords( 0, 0, nRight - nLeft, nBottom - nTop, &u0, &v0, &u1, &v1 );
+	GetFullScreenTexCoords( 0, 0, RoundFloatToInt( ( nRight - nLeft ) * GetPixelsPerUnit() ), RoundFloatToInt( ( nBottom - nTop ) * GetPixelsPerUnit() ), &u0, &v0, &u1, &v1 );
 	DrawTexturedSubRect( nLeft, nTop, nRight, nBottom, u0, v0, u1, v1 );
 
 	m_DrawColor[0] = oldColor[0];

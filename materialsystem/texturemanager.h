@@ -82,6 +82,9 @@ public:
 	// These two are used when we lose our video memory due to a mode switch etc
 	virtual void ReleaseTextures( bool bReleaseManaged = true ) = 0;
 	virtual void RestoreRenderTargets( void ) = 0;
+#ifdef PORTAL2_POLISHED
+	virtual void ResizeRenderTargets( void ) = 0;
+#endif
 	virtual void RestoreNonRenderTargetTextures( void ) = 0;
 
 	// delete any texture that has a refcount <= 0

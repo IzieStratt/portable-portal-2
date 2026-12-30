@@ -45,6 +45,10 @@ public:
 
 	// clears the current font list, frees any resources
 	void ClearAllFonts();
+#ifdef PORTAL2_POLISHED
+	// frees the resources that no font handle uses anymore
+	void ClearUnusedFonts();
+#endif
 
 	HFont CreateFont();
 	bool SetFontGlyphSet(HFont font, const char *windowsFontName, int tall, int weight, int blur, int scanlines, int flags);

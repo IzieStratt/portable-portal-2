@@ -11,6 +11,7 @@
 #include "vgui_controls/imagepanel.h"
 #include "vgenericconfirmation.h"
 #include <vgui/iinput.h>
+#include <vgui/isystem.h>
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
@@ -228,6 +229,12 @@ void CPuzzleMakerCompileDialog::CompileFailed( int nFailedErrorCode, const char 
 
 void CompileErrorHelpPressed()
 {
+#ifdef PORTAL2_POLISHED
+	CloseUI();
+	vgui::system()->ShellExecute( "open", "https://www.thinkwithportals.com/puzzlemaker/compile_error.php" );
+	return;
+#endif
+
 	if ( steamapicontext && steamapicontext->SteamFriends() )
 	{
 		if( steamapicontext->SteamUtils() && steamapicontext->SteamUtils()->IsOverlayEnabled() )

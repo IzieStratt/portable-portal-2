@@ -63,6 +63,11 @@ public:
 	// (it doesn't include the window borders)
 	virtual int				GetModeWidth() const = 0;
 	virtual int				GetModeHeight() const = 0;
+
+	// The same in the units of the interface
+	virtual int				GetModeUIWidth() const = 0;
+	virtual int				GetModeUIHeight() const = 0;
+
 	virtual	bool			IsWindowedMode() const = 0;
 	virtual	bool			NoWindowBorder() const = 0;
 
@@ -87,8 +92,8 @@ public:
 //-----------------------------------------------------------------------------
 // Utilities for virtual screen coordinates
 //-----------------------------------------------------------------------------
-#define XRES(x)	( x  * ( ( float )videomode->GetModeWidth() / 640.0 ) )
-#define YRES(y)	( y  * ( ( float )videomode->GetModeHeight() / 480.0 ) )
+#define XRES(x)	( x  * ( ( float )videomode->GetModeUIWidth() / 640.0 ) )
+#define YRES(y)	( y  * ( ( float )videomode->GetModeUIHeight() / 480.0 ) )
 
 
 //-----------------------------------------------------------------------------

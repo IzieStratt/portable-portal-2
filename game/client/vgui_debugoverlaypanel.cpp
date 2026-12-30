@@ -6,6 +6,7 @@
 // $NoKeywords: $
 //=============================================================================//
 #include "cbase.h"
+#include "vgui_int.h"
 #include "idebugoverlaypanel.h"
 #include "overlaytext.h"
 #include <vgui/ivgui.h>
@@ -128,8 +129,8 @@ void CDebugOverlay::Paint()
 			{
 				if ( !debugoverlay->ScreenPosition( pCurrText->origin, screenPos ) ) 
 				{
-					float xPos = screenPos[0];
-					float yPos = screenPos[1] + ( pCurrText->lineOffset * m_LineSpacing ); 
+					float xPos = screenPos[0] / VGui_GetPixelsPerUnit();
+					float yPos = screenPos[1] / VGui_GetPixelsPerUnit() + ( pCurrText->lineOffset * m_LineSpacing ); 
 					g_pMatSystemSurface->DrawColoredText( m_hFont, xPos, yPos, r, g, b, a, pCurrText->text );
 				}
 			}
@@ -137,8 +138,8 @@ void CDebugOverlay::Paint()
 			{
 				if ( !debugoverlay->ScreenPosition( pCurrText->flXPos,pCurrText->flYPos, screenPos ) ) 
 				{	
-					float xPos = screenPos[0];
-					float yPos = screenPos[1] + ( pCurrText->lineOffset * m_LineSpacing );
+					float xPos = screenPos[0] / VGui_GetPixelsPerUnit();
+					float yPos = screenPos[1] / VGui_GetPixelsPerUnit() + ( pCurrText->lineOffset * m_LineSpacing );
 					g_pMatSystemSurface->DrawColoredText( m_hFont, xPos, yPos, r, g, b, a, pCurrText->text );
 				}
 			}

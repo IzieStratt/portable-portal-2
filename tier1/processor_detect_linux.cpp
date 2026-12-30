@@ -11,7 +11,7 @@
 #include "tier0/memdbgon.h"
 
 
-#if defined(__aarch64__) || defined(__arm__)
+#if defined(__aarch64__) || defined(__arm__) || defined(__wasm__)
 #define cpuid(in,a,b,c,d) do { (a)=0; (b)=0; (c)=0; (d)=0; } while(0)
 #elif defined(__x86_64__)
 #define cpuid(in,a,b,c,d)												\

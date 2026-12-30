@@ -33,7 +33,7 @@ public:
 	Video(vgui::Panel *parent, const char *panelName);
 	~Video();
 
-	void SetDefaults();
+	virtual void SetDefaults();
 	void DiscardChangesAndClose();
 	void AcceptPowerSavingsWarningCallback( void );
 
@@ -44,7 +44,7 @@ protected:
 	virtual void	OnCommand( const char *command );
 	virtual void	OnThink();
 
-private:
+protected:
 	void	GetSettings( bool bRecommendedSettings );
 	bool	GetRecommendedSettings( void );
 	void	SetupState( bool bRecommendedSettings );
@@ -55,7 +55,7 @@ private:
 	void	ShowPowerSavingsWarning();
 	void	SetPowerSavingsState();
 
-private:
+protected:
 	int					m_nNumResolutionModes;
 	ResolutionMode_t	m_nResolutionModes[ MAX_DYNAMIC_VIDEO_MODES ];
 
@@ -94,6 +94,10 @@ private:
 
 	bool	m_bAcceptPowerSavingsWarning;
 };
+
+#ifdef __wasm__
+CBaseModFrame *CreateBrowserVideo( vgui::Panel *pParent, const char *pName );
+#endif
 
 };
 

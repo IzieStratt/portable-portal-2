@@ -5,6 +5,7 @@
 //=====================================================================================//
 
 #include "cbase.h"
+#include "vgui_int.h"
 
 #include "basemodpanel.h"
 
@@ -785,7 +786,11 @@ CBaseModFrame* CBaseModPanel::OpenWindow( const WINDOW_TYPE & wt, CBaseModFrame 
 			break;
 
 		case WT_VIDEO:
+#if defined( __wasm__ ) && defined( PORTAL2_POLISHED )
+			m_Frames[wt] = CreateBrowserVideo( this, "Video" );
+#else
 			m_Frames[wt] = new Video(this, "Video");
+#endif
 			break;
 
 		case WT_STEAMCLOUDCONFIRM:
@@ -905,7 +910,11 @@ CBaseModFrame* CBaseModPanel::OpenWindow( const WINDOW_TYPE & wt, CBaseModFrame 
 			break;
 
 		case WT_ADVANCEDVIDEO:
+#if defined( __wasm__ ) && defined( PORTAL2_POLISHED )
+			m_Frames[wt] = CreateBrowserAdvancedVideo( this, "AdvancedVideo" );
+#else
 			m_Frames[wt] = new CAdvancedVideo( this, "AdvancedVideo" );
+#endif
 			break;
 
 		case WT_KEYBINDINGS:
@@ -2826,7 +2835,10 @@ void CBaseModPanel::ApplySchemeSettings(IScheme *pScheme)
 #endif // PORTAL2_PUZZLEMAKER
 
 	// set up the radial menu to record correctly in playest demos - must be done before demo starts recording
-	engine->RegisterDemoCustomDataCallback( "RadialMenuMouseCallback", RadialMenuMouseCallback );
+#ifdef PORTAL2_POLISHED
+	if ( !m_bSetup )
+#endif
+		engine->RegisterDemoCustomDataCallback( "RadialMenuMouseCallback", RadialMenuMouseCallback );
 
 	// caller's can know ApplySchemeSettings() has finalized
 	// and thus rely on the above members
@@ -3280,10 +3292,10 @@ bool CBaseModPanel::RenderMovie( BIKMaterial_t hBIKMaterial )
 	pRenderContext->GetViewport( vx, vy, vw, vh );
 
 	// map from screen pixel coords to -1..1
-	flRightX = FLerp( -1, 1, 0, vw, flRightX );
-	flLeftX = FLerp( -1, 1, 0, vw, flLeftX );
-	flTopY = FLerp( 1, -1, 0, vh ,flTopY );
-	flBottomY = FLerp( 1, -1, 0, vh, flBottomY );
+	flRightX = FLerp( -1, 1, 0, vw, flRightX * VGui_GetPixelsPerUnit() );
+	flLeftX = FLerp( -1, 1, 0, vw, flLeftX * VGui_GetPixelsPerUnit() );
+	flTopY = FLerp( 1, -1, 0, vh ,flTopY * VGui_GetPixelsPerUnit() );
+	flBottomY = FLerp( 1, -1, 0, vh, flBottomY * VGui_GetPixelsPerUnit() );
 
 	for ( int corner=0; corner<4; corner++ )
 	{

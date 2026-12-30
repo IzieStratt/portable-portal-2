@@ -72,6 +72,9 @@ BaseClass(parent, panelName)
 	m_iGPUDetail = 0;
 	m_iCPUDetail = 0;
 	m_iQueuedMode = -1;
+#ifdef PORTAL2_POLISHED
+	m_pDescribed = NULL;
+#endif
 
 	SetFooterEnabled( true );
 	UpdateFooter();
@@ -99,6 +102,9 @@ void CAdvancedVideo::ApplySchemeSettings( vgui::IScheme *pScheme )
 	m_drpCPUDetail = dynamic_cast< BaseModHybridButton* >( FindChildByName( "DrpCPUDetail" ) );
 
 	SetupState( false );
+#ifdef PORTAL2_POLISHED
+	m_pDescribed = NULL;
+#endif
 
 	if ( m_drpModelDetail )
 	{
@@ -1104,6 +1110,34 @@ void CAdvancedVideo::OnThink()
 		m_bEnableApply = m_bDirtyValues;
 		UpdateFooter();
 	}
+
+#ifdef PORTAL2_POLISHED
+	// the layout file describes anti-aliasing beside every row
+	static const char *s_pDescriptions[][3] =
+	{
+		{ "DrpAntialias", "#L4D360UI_VideoOptions_Antialiasing", "#PORTAL2_VideoOptions_Antialiasing_Info" },
+		{ "DrpFiltering", "#GameUI_Filtering_Mode", "#PORTAL2_VideoOptions_Filtering_Info" },
+		{ "DrpVSync", "#GameUI_Wait_For_VSync", "#PORTAL2_VideoOptions_WaitForVSync_Info" },
+		{ "DrpQueuedMode", "#L4D360UI_VideoOptions_Queued_Mode", "#PORTAL2_VideoOptions_QueuedMode_Info" },
+		{ "DrpShaderDetail", "#GameUI_Shader_Detail", "#PORTAL2_VideoOptions_ShaderDetail_Info" },
+		{ "DrpCPUDetail", "#L4D360UI_VideoOptions_CPU_Detail", "#PORTAL2_VideoOptions_CPUDetail_Info" },
+		{ "DrpModelDetail", "#L4D360UI_VideoOptions_Model_Texture_Detail", "#PORTAL2_VideoOptions_ModelDetail_Info" },
+		{ "DrpPagedPoolMem", "#L4D360UI_VideoOptions_Paged_Pool_Mem", "#L4D360UI_VideoOptions_Paged_Pool_Mem_Info" },
+	};
+	vgui::Label *pTitle = dynamic_cast< vgui::Label* >( FindChildByName( "LblDescriptionTitle" ) );
+	vgui::Label *pText = dynamic_cast< vgui::Label* >( FindChildByName( "LblDescription" ) );
+	if ( pTitle && pText && m_ActiveControl && m_ActiveControl != m_pDescribed )
+	{
+		m_pDescribed = m_ActiveControl;
+		for ( int i = 0; i < ARRAYSIZE( s_pDescriptions ); i++ )
+		{
+			if ( V_stricmp( m_ActiveControl->GetName(), s_pDescriptions[i][0] ) )
+				continue;
+			pTitle->SetText( s_pDescriptions[i][1] );
+			pText->SetText( s_pDescriptions[i][2] );
+		}
+	}
+#endif
 }
 
 void CAdvancedVideo::UpdateFooter()

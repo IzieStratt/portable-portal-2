@@ -23,7 +23,8 @@ extern "C" {
 #define PM_OUTSIDE 0x40000000u
 
 extern uint8_t *pm_memory;
-#define G( va ) ( pm_memory + (uint32_t)( va ) )
+// integers, because this wraps when the window lies below its 32-bit addresses
+#define G( va ) ( (uint8_t *)( (uintptr_t)pm_memory + (uint32_t)( va ) ) )
 #define G32( va ) ( *(uint32_t *)G( va ) )
 
 void pm_memory_init( void );

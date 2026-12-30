@@ -120,6 +120,15 @@ public:
 
 	// Sets texture RGBA with linear scaling (normally it's pointsampling on the DrawSetTextureRGBA call)
 	virtual void DrawSetTextureRGBALinear( int id, const unsigned char *rgba, int wide, int tall ) = 0;
+
+#ifdef PORTAL2_POLISHED
+	// Panels, fonts and the cursor are measured in units of this many screen pixels, at least 1
+	virtual float GetPixelsPerUnit() const = 0;
+	virtual int PixelsToUnits( int nPixels ) const = 0;
+
+	// True until the next OnScreenSizeChanged when the density of the screen is a new one
+	virtual bool HasPixelsPerUnitChanged() const = 0;
+#endif
 };
 
 

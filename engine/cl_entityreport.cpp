@@ -270,8 +270,8 @@ CEntityReportPanel::CEntityReportPanel( vgui::Panel *parent ) :
 {
 	// Need parent here, before loading up textures, so getSurfaceBase 
 	//  will work on this panel ( it's null otherwise )
-	int nWidth = videomode->GetModeWidth();
-	int nHeight = videomode->GetModeHeight();
+	int nWidth = videomode->GetModeUIWidth();
+	int nHeight = videomode->GetModeUIHeight();
 
 	if ( IsGameConsole() )
 	{
@@ -472,8 +472,8 @@ void CEntityReportPanel::Paint()
 	int colwidth = er_colwidth.GetInt();
 	int maxname = er_maxname.GetInt();
 	int rowheight = vgui::surface()->GetFontTall( m_hFont );
-	int screenw = videomode->GetModeWidth();
-	int screenh = videomode->GetModeHeight();
+	int screenw = videomode->GetModeUIWidth();
+	int screenh = videomode->GetModeUIHeight();
 
 	if ( IsGameConsole() )
 	{

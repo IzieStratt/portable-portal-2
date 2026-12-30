@@ -355,6 +355,10 @@ void CAudioDeviceSDLAudio::AudioCallback(Uint8 *stream, int len)
 			#endif
 
 			memcpy(stream, buf, writeLen);
+#ifdef __wasm__
+			// if the mixer falls behind, what follows is silence and not the same sound again
+			memset(m_pBuffer + m_readPos, 0, writeLen);
+#endif
 			stream += writeLen;
 			len -= writeLen;
 			Assert(len >= 0);

@@ -45,6 +45,10 @@ public:
 	// returns the number of fonts in this amalgam
 	int GetCount();
 
+#ifdef PORTAL2_POLISHED
+	font_t *GetFont( int i ) { return m_Fonts[i].pWin32Font; }
+#endif
+
 	// returns true if this font is underlined
 	bool GetUnderlined();
 

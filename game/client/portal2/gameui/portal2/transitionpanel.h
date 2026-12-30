@@ -132,6 +132,9 @@ private:
 	bool	m_bForwardHint;
 	bool	m_bAllowTransitions;
 	bool	m_bQuietTransitions;
+#ifdef PORTAL2_POLISHED
+	int		m_nResizedFrame;
+#endif
 
 	WINDOW_TYPE	m_WindowTypeHint;
 	WINDOW_TYPE	m_PreviousWindowTypeHint;

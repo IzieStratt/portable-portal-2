@@ -110,6 +110,10 @@ public:
 #endif
 	
 	virtual double GetPrevGLSwapWindowTime() = 0;
+
+#if defined( PORTAL2_POLISHED ) && defined( USE_SDL )
+	virtual float GetPixelsPerPoint() = 0;
+#endif
 };
 
 extern ILauncherMgr *g_pLauncherMgr;

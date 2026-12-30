@@ -48,6 +48,9 @@ CBaseModTransitionPanel::CBaseModTransitionPanel( const char *pPanelName ) :
 	m_bTransitionActive = false;
 	m_bAllowTransitions = false;
 	m_bQuietTransitions = false;
+#ifdef PORTAL2_POLISHED
+	m_nResizedFrame = 0;
+#endif
 
 	m_pFromScreenMaterial = materials->FindMaterial( "console/rt_background", TEXTURE_GROUP_OTHER, true );
 	m_pFromScreenMaterial->IncrementReferenceCount();
@@ -80,6 +83,11 @@ void CBaseModTransitionPanel::ApplySchemeSettings( vgui::IScheme *pScheme )
 	m_nPinFromBottom = vgui::scheme()->GetProportionalScaledValue( atoi( pScheme->GetResourceString( "Dialog.PinFromBottom" ) ) );
 	m_nPinFromLeft = vgui::scheme()->GetProportionalScaledValue( atoi( pScheme->GetResourceString( "Dialog.PinFromLeft" ) ) );
 
+#ifdef PORTAL2_POLISHED
+	// at a new size the tiles belong to other windows, which is not a transition
+	TerminateEffect();
+	m_nResizedFrame = m_nFrameCount + 1;
+#endif
 	BuildTiles();
 
 	int screenWide, screenTall;
@@ -367,6 +375,10 @@ void CBaseModTransitionPanel::ScanTilesForTransition()
 {
 	// track incoming state needed for edge-triggers
 	bool bTransitionActive = m_bTransitionActive;
+	bool bQuiet = m_bQuietTransitions;
+#ifdef PORTAL2_POLISHED
+	bQuiet |= m_nFrameCount <= m_nResizedFrame;
+#endif
 
 	// scan to start effect
 	for ( int i = m_Tiles.Count() - 1; i >= 0; i-- )
@@ -382,7 +394,7 @@ void CBaseModTransitionPanel::ScanTilesForTransition()
 					m_Tiles[i].m_nFrameCount = 0;
 				}
 
-				if ( !m_bQuietTransitions )
+				if ( !bQuiet )
 				{
 					m_Tiles[i].m_bDirty = true;
 					m_bTransitionActive = true;
@@ -396,7 +408,7 @@ void CBaseModTransitionPanel::ScanTilesForTransition()
 			m_Tiles[i].m_nCurrentWindow = WT_NONE;
 			m_Tiles[i].m_nFrameCount = 0;
 
-			if ( !m_bQuietTransitions )
+			if ( !bQuiet )
 			{
 				m_Tiles[i].m_bDirty = true;
 				m_bTransitionActive = true;

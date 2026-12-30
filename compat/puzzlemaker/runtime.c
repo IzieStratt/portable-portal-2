@@ -4,7 +4,10 @@
 #include "memory.h"
 #include <stdio.h>
 #include <stdlib.h>
-#ifdef _WIN32
+#include <string.h>
+#ifdef __EMSCRIPTEN__
+#include <malloc.h>
+#elif defined( _WIN32 )
 #include <windows.h>
 #else
 #include <sys/mman.h>
@@ -34,7 +37,10 @@ void recomp_unimpl( const char *what, uint32_t va ) { fail( what, va ); }
 
 void pm_commit( uint32_t va, uint32_t size )
 {
-#ifdef _WIN32
+#ifdef __EMSCRIPTEN__
+	memset( G( va ), 0, size );
+	if ( 0 )
+#elif defined( _WIN32 )
 	if ( !VirtualAlloc( G( va ), size, MEM_COMMIT, PAGE_READWRITE ) )
 #else
 	if ( mprotect( G( va ), size, PROT_READ | PROT_WRITE ) )
@@ -44,7 +50,11 @@ void pm_commit( uint32_t va, uint32_t size )
 
 void pm_memory_init( void )
 {
-#ifdef _WIN32
+#ifdef __EMSCRIPTEN__
+	// browsers only spend memory on the parts that are used
+	void *window = memalign( 1 << 16, PM_WINDOW_SIZE );
+	if ( !window )
+#elif defined( _WIN32 )
 	void *window = VirtualAlloc( NULL, PM_WINDOW_SIZE, MEM_RESERVE, PAGE_NOACCESS );
 	if ( !window )
 #else

@@ -11,6 +11,7 @@
 // $NoKeywords: $
 //=============================================================================//
 #include "cbase.h"
+#include "vgui_int.h"
 #include "fx_discreetline.h"
 #include "materialsystem/imaterial.h"
 #include "materialsystem/imesh.h"
@@ -113,7 +114,7 @@ void CFXDiscreetLine::Draw( double frametime )
 	// Better, more visible tracers
 	if ( tracer_extra.GetBool() )
 	{
-		float flScreenWidth = ScreenWidth();
+		float flScreenWidth = ScreenWidth() * VGui_GetPixelsPerUnit();
 		float flHalfScreenWidth = flScreenWidth * 0.5f;
 		
 		float zCoord = CurrentViewForward().Dot( vecStart - CurrentViewOrigin() );

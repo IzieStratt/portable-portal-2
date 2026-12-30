@@ -64,6 +64,12 @@ void CFontTextureCache::Clear()
 
 	for ( int i = 0; i < m_PageList.Count(); ++i )
 	{
+#ifdef PORTAL2_POLISHED
+		for ( int type = 0; type < FONT_DRAW_TYPE_COUNT; ++type )
+		{
+			TextureDictionary()->DestroyTexture( m_PageList[i].textureID[type] );
+		}
+#endif
 		if ( m_PageList[i].pPackedFontTextureCache )
 		{
 			delete m_PageList[i].pPackedFontTextureCache;

@@ -228,6 +228,9 @@ public:
 	int GetNumOnlineFriends() const { return m_numOnlineFriends; }
 
 	void InitiateOnlineCoopPlay( CBaseModFrame *pCaller, char const *szType, char const *szGameMode, char const *szMapName = NULL );
+#if defined( __wasm__ ) && defined( PORTAL2_POLISHED )
+	bool InitiateBrowserCoopPlay( char const *szType, char const *szGameMode );
+#endif
 	void InitiateSplitscreenPartnerDetection( const char* szGameMode, char const *szMapName = NULL );
 	bool AllowSplitscreenMainMenu();
 

@@ -293,7 +293,7 @@ public:
 		}
 	
 		GetPropertySheet()->SetTabWidth(72);
-		SetPos( videomode->GetModeWidth() - GetWide() - 10 , 10 );
+		SetPos( videomode->GetModeUIWidth() - GetWide() - 10 , 10 );
 		SetVisible( true );
 
 		LoadControlSettings( "resource\\DebugOptionsPanel.res" );
@@ -333,7 +333,7 @@ CDebugSystemPanel::CDebugSystemPanel( Panel *parent, const char *panelName )
 	: BaseClass( parent, panelName )
 {
 
-	SetBounds( 0, 0, videomode->GetModeWidth(), videomode->GetModeHeight() );
+	SetBounds( 0, 0, videomode->GetModeUIWidth(), videomode->GetModeUIHeight() );
 
 	// Show arrow cursor while in this mode
 	SetCursor( vgui::dc_arrow );

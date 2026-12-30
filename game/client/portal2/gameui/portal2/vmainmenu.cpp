@@ -1109,6 +1109,11 @@ CEG_NOINLINE void MainMenu::ApplySchemeSettings( IScheme *pScheme )
 
 	LoadControlSettings( pSettings );
 
+#ifdef PORTAL2_POLISHED
+	// its shop and items come from steam, which is off in every build
+	SetControlVisible( "BtnEconUI", false );
+#endif
+
 	CEG_PROTECT_MEMBER_FUNCTION( MainMenu_ApplySchemeSettings );
 
 #ifdef _GAMECONSOLE

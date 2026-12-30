@@ -734,7 +734,7 @@ def build(build_dir, out):
         _write(vmf, text)
         for tool in (["vbsp", "-lightifmissing"], ["vvis", "-fast"],
                      ["vrad", "-fast", "-both", "-bounce", "0"]):
-            command = [str(tools / tool[0]), *tool[1:], "-game", str(game), str(vmf.with_suffix(""))]
+            command = [str(tools / tool[0]), *tool[1:], "-game", str(game), str(vmf)]
             done = subprocess.run(command, env=env, cwd=tools, text=True, errors="replace", timeout=300,
                                   stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
             if done.returncode:

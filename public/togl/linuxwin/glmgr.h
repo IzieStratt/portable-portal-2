@@ -1519,7 +1519,9 @@ class GLMContext
 				m_nBoundGLBuffer[kGLMVertexBuffer] = nGLName;
 				gGL->glBindBufferARB( GL_ARRAY_BUFFER_ARB, nGLName );
 			}
-			else if ( ( curAttribs.m_pPtr == pBuf ) && 
+			// two buffers can have the same revision, because it starts at random
+			else if ( ( curAttribs.m_nGLName == nGLName ) &&
+					  ( curAttribs.m_pPtr == pBuf ) && 
 					  ( curAttribs.m_revision == nRevision ) &&
 				( curAttribs.m_stride == stride ) &&
 				( curAttribs.m_datatype == datatype ) &&
@@ -1529,6 +1531,7 @@ class GLMContext
 				return;
 			}
 
+			curAttribs.m_nGLName = nGLName;
 			curAttribs.m_nCompCount = nCompCount;
 			curAttribs.m_datatype = datatype;
 			curAttribs.m_normalized = normalized;
@@ -1745,6 +1748,7 @@ class GLMContext
 
 		struct VertexAttribs_t
 		{
+			GLuint m_nGLName;
 			GLuint m_nCompCount;
 			GLenum m_datatype;
 			GLboolean m_normalized;

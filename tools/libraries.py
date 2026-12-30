@@ -10,6 +10,7 @@ import os
 import pathlib
 import shutil
 import subprocess
+import sys
 import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -47,6 +48,7 @@ FFMPEG_OPTIONS = """
     --disable-autodetect --disable-network --disable-x86asm --disable-programs --disable-doc
     --disable-avdevice --disable-avfilter --disable-postproc --disable-swscale
 """.split()
+EMSCRIPTEN = ROOT / "build_browser/toolchain/install/emscripten"
 FFMPEG_TARGETS = {
     "mac": ["--cc=clang", "--arch=arm64"],
     "linux-x86_64": ["--arch=x86_64", "--cc=clang --target=x86_64-linux-gnu"],
@@ -55,6 +57,9 @@ FFMPEG_TARGETS = {
                     "--extra-cflags=-mfpu=neon"],
     "win32": ["--arch=x86", "--cross-prefix=i686-w64-mingw32-"],
     "win64": ["--arch=x86_64", "--cross-prefix=x86_64-w64-mingw32-"],
+    "browser": ["--arch=wasm32", "--enable-cross-compile", "--target-os=none", "--disable-asm", "--disable-stripping",
+                "--disable-shared", "--enable-static", *(f"--{tool}={EMSCRIPTEN}/em{tool}" for tool in ("ar", "nm", "ranlib")),
+                f"--cc={EMSCRIPTEN}/emcc", "--extra-cflags=-pthread -fwasm-exceptions -sSUPPORT_LONGJMP=wasm -msimd128"],
 }
 
 LINUX_TRIPLETS = {"linux-x86_64": "x86_64-linux-gnu", "linux-arm64": "aarch64-linux-gnu",
@@ -80,7 +85,8 @@ def commands(name, target, prefix):
             options += ["--enable-cross-compile", "--target-os=mingw32", "--host-cc=clang",
                         "--extra-ldflags=-static-libgcc"]
         # the Mac's app has its own way to hide the folder, see build_macos.py
-        hide = [] if target == "mac" else [["sed", "-i", f"s|{prefix}|.|g", "config.h"]]
+        # a mac's sed takes -i only with an ending for the old file
+        hide = [] if target == "mac" else [["sed", "-i.bak", f"s|{prefix}|.|g", "config.h"]]
         return [["./configure", f"--prefix={prefix}", *options], *hide, ["make", "install"]]
     if name == "sdl2" and target == "mac":
         return [["./configure", f"--prefix={prefix}", "--disable-static", "--disable-video-x11",
@@ -155,7 +161,7 @@ def build(target, folder, jobs):
     folder = pathlib.Path(folder).resolve()
     windows = target.startswith("win")
     todo = {}
-    for name in MAC_LIBRARIES if target == "mac" else ("ffmpeg",) if windows else LINUX_LIBRARIES:
+    for name in MAC_LIBRARIES if target == "mac" else ("ffmpeg",) if windows or target == "browser" else LINUX_LIBRARIES:
         recipe = json.dumps([SOURCES[name], commands(name, target, "PREFIX"), os.environ.get("MACOSX_DEPLOYMENT_TARGET")])
         built = folder / f"{name}.built"
         if not built.exists() or built.read_text() != recipe:
@@ -169,6 +175,8 @@ def build(target, folder, jobs):
         # only the system's own tools, so that nothing else on this machine ends up in a library
         env = {"PATH": f"{work}/tools/bin:/usr/bin:/bin:/usr/sbin:/sbin", "HOME": str(work), "LC_ALL": "C",
                "MAKEFLAGS": f"-j{jobs}", "CMAKE_BUILD_PARALLEL_LEVEL": str(jobs),
+               # the system's python is too old for emscripten
+               "EMSDK_PYTHON": sys.executable,
                **{name: os.environ[name] for name in ("DEVELOPER_DIR", "MACOSX_DEPLOYMENT_TARGET") if name in os.environ}}
         for name, recipe in todo.items():
             print(f"Compiling {name} {SOURCES[name][0]} for {target}", flush=True)

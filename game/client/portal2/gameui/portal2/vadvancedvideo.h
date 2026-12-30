@@ -57,7 +57,7 @@ protected:
 	virtual void	OnCommand( const char *pCommand );
 	virtual void	OnThink();
 
-private:
+protected:
 	void	GetCurrentSettings( void );
 	bool	GetRecommendedSettings( void );
 	void	UpdateFooter();
@@ -75,7 +75,7 @@ private:
 	void	SetCPUDetailState();
 	void	SetModelDetailState();
 
-private:
+protected:
 	int					m_nNumAAModes;
 	AAMode_t			m_nAAModes[ MAX_DYNAMIC_AA_MODES ];
 
@@ -104,7 +104,14 @@ private:
 
 	VideoWarning_e	m_VideoWarning;
 	bool			m_bAcceptWarning[VW_MAXWARNINGS];
+#ifdef PORTAL2_POLISHED
+	vgui::Panel		*m_pDescribed;
+#endif
 };
+
+#ifdef __wasm__
+CBaseModFrame *CreateBrowserAdvancedVideo( vgui::Panel *pParent, const char *pName );
+#endif
 
 };
 

@@ -317,7 +317,7 @@ class CTransitionEffectPanel : public EditablePanel
 public:
 	CTransitionEffectPanel( Panel *pParent, const char *pName ) : BaseClass( pParent, pName )
 	{
-		SetBounds( 0, 0, videomode->GetModeWidth(), videomode->GetModeHeight() );
+		SetBounds( 0, 0, videomode->GetModeUIWidth(), videomode->GetModeUIHeight() );
 		SetPaintBorderEnabled( false );
 		SetPaintBackgroundEnabled( false );
 		SetPaintEnabled( true );
@@ -769,7 +769,7 @@ bool CEngineVGui::SetVGUIDirectories()
 
 void CEngineVGui::PreparePanel( Panel *panel, int nZPos, bool bVisible /*= true*/ )
 {
-	panel->SetBounds( 0, 0, videomode->GetModeWidth(), videomode->GetModeHeight() );
+	panel->SetBounds( 0, 0, videomode->GetModeUIWidth(), videomode->GetModeUIHeight() );
 	panel->SetPaintBorderEnabled(false);
 	panel->SetPaintBackgroundEnabled(false);
 	panel->SetPaintEnabled(false);
@@ -875,6 +875,12 @@ void CEngineVGui::Init()
 	// Start the App running
 	ivgui()->Start();
 	ivgui()->SetSleep(false);
+
+#ifdef PORTAL2_POLISHED
+	// some panels, such as the console, are placed only once
+	if ( g_pMatSystemSurface->HasPixelsPerUnitChanged() )
+		surface()->OnScreenSizeChanged( videomode->GetModeWidth(), videomode->GetModeHeight() );
+#endif
 
 	bool bTools = CommandLine()->CheckParm( "-tools" ) != NULL;
 
@@ -1013,7 +1019,7 @@ void CEngineVGui::Init()
 
 	// Make sure this is on top of everything
 	staticFocusOverlayPanel = new CFocusOverlayPanel( staticPanel, "FocusOverlayPanel" );
-	staticFocusOverlayPanel->SetBounds( 0, 0, videomode->GetModeWidth(), videomode->GetModeHeight() );
+	staticFocusOverlayPanel->SetBounds( 0, 0, videomode->GetModeUIWidth(), videomode->GetModeUIHeight() );
 	staticFocusOverlayPanel->SetZPos( 150 );
 	staticFocusOverlayPanel->MoveToFront();
 
@@ -2046,6 +2052,15 @@ void CEngineVGui::Simulate()
 			pRenderContext->Viewport( 0, 0, w, h );
 		}
 
+#ifdef PORTAL2_POLISHED
+		// a window can move to another screen and keep its size in pixels
+		if ( g_pMatSystemSurface->HasPixelsPerUnitChanged() )
+		{
+			surface()->OnScreenSizeChanged( w, h );
+			game->OnScreenSizeChanged( w, h );
+		}
+#endif
+
 		staticGameUIFuncs->RunFrame();
 		surface()->CalculateMouseVisible();
 		{
@@ -2220,6 +2235,10 @@ void CEngineVGui::Paint( PaintMode_t mode )
 #error
 #endif
 	Panel *panel = staticPanel;
+#ifdef PORTAL2_POLISHED
+	w = g_pMatSystemSurface->PixelsToUnits( w );
+	h = g_pMatSystemSurface->PixelsToUnits( h );
+#endif
 	panel->SetBounds(0, 0, w, h);
 	panel->Repaint();
 
@@ -2619,8 +2638,8 @@ bool CFocusOverlayPanel::DrawKeyFocusPanel( void )
 		int x, y, x1, y1;
 		ipanel()->GetClipRect( g_KeyFocusPanel, x, y, x1, y1 );
 
-		if ( (x1 - x) == videomode->GetModeWidth() && 
-			 (y1 - y) == videomode->GetModeHeight() )
+		if ( (x1 - x) == videomode->GetModeUIWidth() && 
+			 (y1 - y) == videomode->GetModeUIHeight() )
 		{
 			x++;
 			y++;
@@ -2675,8 +2694,8 @@ bool CFocusOverlayPanel::DrawFocusPanelList( void )
 		int x, y, x1, y1;
 		ipanel()->GetClipRect( vpanel, x, y, x1, y1 );
 
-		if ( (x1 - x) == videomode->GetModeWidth() && 
-			 (y1 - y) == videomode->GetModeHeight() )
+		if ( (x1 - x) == videomode->GetModeUIWidth() && 
+			 (y1 - y) == videomode->GetModeUIHeight() )
 		{
 			x += fullscreeninset;
 			y += fullscreeninset;

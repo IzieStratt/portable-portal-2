@@ -986,6 +986,7 @@ void CViewRender::Render( vrect_t *rect )
 			// Using this API gives us a chance to "inset" the 3d views as needed for splitscreen
 			int insetX, insetY;
 			VGui_GetEngineRenderBounds( hh, view.x, view.y, view.width, view.height, insetX, insetY );
+			VGui_UnitsToPixels( view.x, view.y, view.width, view.height );
 			
 			float aspectRatio = engineAspectRatio * 0.75f;	 // / (4/3)
 			view.fov = ScaleFOVByWidthRatio( view.fov,  aspectRatio );
@@ -1059,6 +1060,7 @@ void CViewRender::Render( vrect_t *rect )
 			{
 				CViewSetup hudViewSetup;
 				VGui_GetHudBounds( hh, hudViewSetup.x, hudViewSetup.y, hudViewSetup.width, hudViewSetup.height );
+				VGui_UnitsToPixels( hudViewSetup.x, hudViewSetup.y, hudViewSetup.width, hudViewSetup.height );
 				RenderView( view, hudViewSetup, nClearFlags, flags );
 			}
 

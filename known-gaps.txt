@@ -7,7 +7,7 @@
 # message to the owner names it, so move it only after telling them. harmless: nobody notices.
 
 [chosen]
-stand-in:steam@build_macos/stubs/steam_api_stub.cpp  All: no matchmaking, achievements, workshop or online co-op
+stand-in:steam@build_macos/stubs/steam_api_stub.cpp  All: no matchmaking, achievements, workshop or online co-op. The polished browser version has rooms on the website for co-op
 setting:NO_STEAM@build_macos.py            Mac, Linux: the same, in the game's own code
 note:workshop menus@game/client/portal2/gameui/portal2  All: the menus for subscribed maps, quick play, rating maps and publishing puzzles are there but find nothing, because they need Steam
 note:leaderboards@game/client              All: no leaderboards or saved best scores in Challenge Mode, which need Steam
@@ -15,25 +15,22 @@ note:head tracking@tools/windows/build.py  Windows: no TrackIR, whose library ex
 note:texture compression@utils/vbsp        All: textures that Valve's code would compress stay uncompressed. The libraries exist only prebuilt
 project:puzzlemaker*@tools/windows/build.py   Windows: the Puzzle Maker's own project has no source in the leak. Its compiled library takes its place
 note:dedicated server@dedicated            Mac, Linux: no dedicated server. Decided on 2026-12-29. Windows builds one that nobody has run
+note:startup movie@browser/platform/main.cpp  Browser, polished: Valve's startup movie does not play
 
 [told]
 stand-in:languages@build_macos/stubs/localize_impl.cpp  All: menus and text are only in English. Valve's library has no source in the leak
 note:puzzle maker help@game/client/portal2/hud_puzzlemaker_saving.cpp  Puzzle Maker: Help does nothing. Valve opens those pages through Steam
 note:buildcubemaps@engine                  All: the buildcubemaps command makes no cubemaps
 skip:retail levels@tools/*                 All: without the game files, the tests play no retail level
-stand-in:movies@browser/platform/movies.cpp  Browser: no movie plays, and the main menu has a still picture
-folder:media@browser/content.py            Browser: the movie files are not served
-note:saved games@browser/platform/files.js  Browser: saved games are gone when the page closes. Only puzzles are kept
-option:-nojoy@browser/index.html           Browser: controllers do nothing. Turned off to stop a repeating error
-option:+sv_cheats@browser/index.html       Browser: cheats are always on. Left over from the first test
 note:edge smoothing@browser/platform/gl.cpp  Browser: edges cannot be smoothed
-note:compressed files@browser/serve.py     Browser: downloads are bigger than they need to be
-note:settings@browser/platform/files.js    Browser: settings are gone after a reload
-option:-noip@browser/index.html            Browser: no network play. Opening the network stopped the game
-note:other browsers@browser/index.html     Browser: only Chrome and browsers built on it run the game
+option:-noip@browser/index.html            Browser: no network play in a retail build, or on a page without a relay. Opening the network stopped the game
+note:other browsers@browser/index.html     Browser: only Chrome, browsers built on it and Safari 27 run the game. Firefox does not, and Safari was only looked at
+note:rumble@browser/platform                Browser: controllers do not rumble. No real controller was tried
+note:robot enrichment@game/client/portal2   Browser, polished: the menu entry is hidden, because its shop needs Steam
 note:voice chat@engine/audio               All: no voice chat in co-op, because Valve's code records and sends voice through Steam
 
 [not-told]
+note:online co-op@browser/client/coop.cpp   Browser: rooms work only for standard co-op, not for Challenge Mode or community maps, and start by the host's progress alone
 option:+mat_queue_mode@browser/index.html  Browser: slower drawing, because it shares the game's thread
 note:fonts@browser/platform/fontconfig.cpp  Browser: every system font is the same font
 note:browser tests@tools/tests/browser     Browser: tools/test-targets.sh does not run the browser tests
@@ -86,7 +83,7 @@ project:simdtest@tools/windows/build.py    a test program
 project:vpc@tools/windows/build.py         the project generator, which runs prebuilt
 file:pathmatch.cpp@browser/build.py        browser/platform/paths.cpp finds files of any case
 file:coroutine.cpp@browser/build.py        only code that talks to Valve's servers uses it
-option:-novid@browser/index.html           skips a movie that could not play. Take it out when movies play
+file:processutils_posix.cpp@browser/build.py  browser/maptools/processes.cpp starts the map tools
 option:-condebug@browser/index.html        writes the log
 option:-windowed@browser/index.html        the page is the window
 option:+sv_lan@browser/index.html          no internet server list

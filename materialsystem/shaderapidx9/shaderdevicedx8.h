@@ -278,6 +278,9 @@ protected:
 
 	// Changes the window size
 	bool ResizeWindow( const ShaderDeviceInfo_t &info );
+#if defined( PORTAL2_POLISHED ) && defined( DX_TO_GL_ABSTRACTION )
+	bool ResizeBackBuffer( const ShaderDeviceInfo_t &info );
+#endif
 
 	// Deals with the frame synching object
 	void AllocFrameSyncObjects( void );

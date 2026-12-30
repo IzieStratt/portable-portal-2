@@ -504,6 +504,9 @@ public:
 	void ReleaseTextures( bool bReleaseManaged = true );
 	void RestoreNonRenderTargetTextures( void );
 	void RestoreRenderTargets( void );
+#ifdef PORTAL2_POLISHED
+	void ResizeRenderTargets( void );
+#endif
 
 	// delete any texture that has a refcount <= 0
 	void RemoveUnusedTextures( void );
@@ -957,6 +960,32 @@ void CTextureManager::RestoreNonRenderTargetTextures()
 		}
 	}
 }
+
+#ifdef PORTAL2_POLISHED
+//-----------------------------------------------------------------------------
+// Recreates the render targets whose size follows the back buffer
+//-----------------------------------------------------------------------------
+void CTextureManager::ResizeRenderTargets()
+{
+	for ( int i = m_TextureList.First(); i != m_TextureList.InvalidIndex(); i = m_TextureList.Next( i ) )
+	{
+		ITextureInternal *pTexture = m_TextureList[i];
+		if ( !pTexture->IsRenderTarget() )
+			continue;
+		int nWidth = pTexture->GetMappingWidth(), nHeight = pTexture->GetMappingHeight();
+		pTexture->OnRestore();
+		if ( pTexture->GetMappingWidth() != nWidth || pTexture->GetMappingHeight() != nHeight )
+			pTexture->Download();
+	}
+
+	if ( m_pFullScreenTexture )
+	{
+		g_pShaderAPI->SetFullScreenTextureHandle( m_pFullScreenTexture->GetTextureHandle( 0 ) );
+	}
+
+	CacheExternalStandardRenderTargets();
+}
+#endif
 
 //-----------------------------------------------------------------------------
 // Restore just the render targets (cause we've got video memory again)

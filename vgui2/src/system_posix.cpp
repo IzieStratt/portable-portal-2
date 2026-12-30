@@ -33,9 +33,13 @@
 #elif defined(LINUX)
 #include <sys/vfs.h>
 #endif
+#ifdef __wasm__
+#include <emscripten.h>
+#endif
 
 #ifdef USE_SDL
 #include "SDL_clipboard.h"
+#include "SDL_misc.h"
 #endif
 
 #define PROTECTED_THINGS_DISABLE
@@ -269,9 +273,15 @@ long CSystem::GetTimeMillis()
 //-----------------------------------------------------------------------------
 void CSystem::ShellExecute(const char *command, const char *file)
 {
+#if defined( PORTAL2_POLISHED ) && defined( __wasm__ )
+	MAIN_THREAD_EM_ASM( { window.open( UTF8ToString( $0 ), '_blank', 'noopener' ); }, file );
+#elif defined( PORTAL2_POLISHED )
+	SDL_OpenURL( file );
+#else
 	char szRealCommand[ 1024 ];
 	Q_snprintf( szRealCommand, sizeof(szRealCommand), "open %s", file );
 	system( szRealCommand );
+#endif
 }
 
 void CSystem::ShellExecuteEx( const char *command, const char *file, const char *pParams )

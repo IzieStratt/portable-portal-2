@@ -191,6 +191,7 @@ inline void ThreadPause()
 {
 #if defined( COMPILER_PS3 )
 	__db16cyc();
+#elif defined( __wasm__ )
 #elif defined( PLATFORM_ARM )
 	__asm__ __volatile__( "yield" );
 #elif defined( COMPILER_GCC )

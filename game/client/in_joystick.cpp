@@ -1216,6 +1216,15 @@ void CInput::JoyStickForwardSideControl( float forward, float side, float &joyFo
 void CInput::JoyStickMove( float frametime, CUserCmd *cmd )
 {
 	// complete initialization if first time in ( needed as cvars are not available at initialization time )
+#ifdef PORTAL2_POLISHED
+	// and again for a controller that was plugged in since, because its axes depend on its type
+	static int s_nJoysticks;
+	if ( s_nJoysticks != inputsystem->GetJoystickCount() )
+	{
+		s_nJoysticks = inputsystem->GetJoystickCount();
+		m_fJoystickAdvancedInit = false;
+	}
+#endif
 	if ( !m_fJoystickAdvancedInit )
 	{
 		Joystick_Advanced( false );

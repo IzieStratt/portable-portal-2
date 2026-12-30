@@ -5,6 +5,7 @@
 //=============================================================================
 
 #include "cbase.h"
+#include "vgui_int.h"
 #include <vgui/ivgui.h>
 #include "vgui/iinput.h"
 #include <vgui/isurface.h>
@@ -648,10 +649,10 @@ float VideoPanel::DrawMovieFrame( void )
 	pRenderContext->GetViewport( vx, vy, vw, vh );
 
 	// map from screen pixel coords to -1..1
-	flRightX = FLerp( -1, 1, 0, vw, flRightX );
-	flLeftX = FLerp( -1, 1, 0, vw, flLeftX );
-	flTopY = FLerp( 1, -1, 0, vh ,flTopY );
-	flBottomY = FLerp( 1, -1, 0, vh, flBottomY );
+	flRightX = FLerp( -1, 1, 0, vw, flRightX * VGui_GetPixelsPerUnit() );
+	flLeftX = FLerp( -1, 1, 0, vw, flLeftX * VGui_GetPixelsPerUnit() );
+	flTopY = FLerp( 1, -1, 0, vh ,flTopY * VGui_GetPixelsPerUnit() );
+	flBottomY = FLerp( 1, -1, 0, vh, flBottomY * VGui_GetPixelsPerUnit() );
 
 	for ( int corner=0; corner<4; corner++ )
 	{

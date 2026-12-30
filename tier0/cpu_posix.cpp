@@ -92,7 +92,7 @@ uint64 GetCPUFreqFromPROC()
 uint64 CalculateCPUFreq()
 {
 #ifdef PLATFORM_ARM
-#ifdef __arm__
+#if defined( __arm__ ) || defined( __wasm__ )
 	return 1000000000; // Plat_Rdtsc counts nanoseconds here
 #else
 	uint64 freq = 0;

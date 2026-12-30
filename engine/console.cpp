@@ -83,7 +83,12 @@ static ConVar con_trace( "con_trace", "0", FCVAR_MATERIAL_SYSTEM_THREAD, "Print 
 static ConVar con_notifytime( "con_notifytime","8", FCVAR_MATERIAL_SYSTEM_THREAD, "How long to display recent console text to the upper part of the game window" );
 static ConVar con_times("contimes", "8", FCVAR_MATERIAL_SYSTEM_THREAD, "Number of console lines to overlay for debugging." );
 static ConVar con_drawnotify( "con_drawnotify", IsGameConsole() ? "0" : "1", 0, "Disables drawing of notification area (for taking screenshots)." );
-static ConVar con_enable("con_enable", "0", FCVAR_ARCHIVE, "Allows the console to be activated.");
+#if defined( __wasm__ ) && defined( PORTAL2_POLISHED )
+#define CON_ENABLE_DEFAULT "1"
+#else
+#define CON_ENABLE_DEFAULT "0"
+#endif
+static ConVar con_enable("con_enable", CON_ENABLE_DEFAULT, FCVAR_ARCHIVE, "Allows the console to be activated.");
 static ConVar con_filter_enable ( "con_filter_enable","0", FCVAR_MATERIAL_SYSTEM_THREAD, "Filters console output based on the setting of con_filter_text. 1 filters completely, 2 displays filtered text brighter than other text." );
 static ConVar con_filter_text ( "con_filter_text","", FCVAR_MATERIAL_SYSTEM_THREAD, "Text with which to filter console spew. Set con_filter_enable 1 or 2 to activate." );
 static ConVar con_filter_text_out ( "con_filter_text_out","", FCVAR_MATERIAL_SYSTEM_THREAD, "Text with which to filter OUT of console spew. Set con_filter_enable 1 or 2 to activate." );
@@ -1037,7 +1042,7 @@ void Con_NXPrintf( const struct con_nprint_s *info, const char *fmt, ... )
 CConPanel::CConPanel( vgui::Panel *parent ) : CBasePanel( parent, "CConPanel" )
 {
 	// Full screen assumed
-	SetSize( videomode->GetModeWidth(), videomode->GetModeHeight() );
+	SetSize( videomode->GetModeUIWidth(), videomode->GetModeUIHeight() );
 	SetPos( 0, 0 );
 	SetVisible( true );
 	SetCursor( null );
@@ -1298,8 +1303,8 @@ void CConPanel::DrawNotify( void )
 
 	if ( IsGameConsole() )
 	{
-		x += videomode->GetModeWidth() / 20;
-		y += videomode->GetModeHeight() / 20;
+		x += videomode->GetModeUIWidth() / 20;
+		y += videomode->GetModeUIHeight() / 20;
 	}
 
 	if ( !m_hFontFixed )
@@ -1409,8 +1414,8 @@ int CConPanel::ProcessNotifyLines( int &left, int &top, int &right, int &bottom,
 	int count = 0;
 	int y = 20;
 
-	int nXMargin = IsGameConsole() ? videomode->GetModeWidth() / 20 : 10;
-	int nYMargin = IsGameConsole() ? videomode->GetModeHeight() / 20 : 20;
+	int nXMargin = IsGameConsole() ? videomode->GetModeUIWidth() / 20 : 10;
+	int nYMargin = IsGameConsole() ? videomode->GetModeUIHeight() / 20 : 20;
 	int nFontTall;
 
 	if ( IsX360() )
@@ -1439,9 +1444,9 @@ int CConPanel::ProcessNotifyLines( int &left, int &top, int &right, int &bottom,
 			vgui::HFont font = da_notify[i].fixed_width_font ? m_hFontFixed : m_hFont ;
 
 			len = DrawTextLen( font, da_notify[i].szNotify );
-			x = videomode->GetModeWidth() - nXMargin - len;
+			x = videomode->GetModeUIWidth() - nXMargin - len;
 
-			if ( y + nFontTall > videomode->GetModeHeight() - nYMargin )
+			if ( y + nFontTall > videomode->GetModeUIHeight() - nYMargin )
 				return count;
 
 			count++;

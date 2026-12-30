@@ -145,6 +145,23 @@ void CPuzzleMakerMenu::ApplySchemeSettings( vgui::IScheme *pScheme )
 	}
 	*/
 
+#ifdef PORTAL2_POLISHED
+	// these need steam, which is off in every build
+	SetControlVisible( "AvatarSpinner", false );
+	SetControlVisible( "BtnPlayTestChambers", false );
+	SetControlVisible( "BtnPlayCoopChambers", false );
+	SetControlVisible( "BtnGoToWorkshop", false );
+	Panel *pFirst = FindChildByName( "BtnPlayTestChambers" );
+	Panel *pCreate = FindChildByName( "BtnTestChambers" );
+	if ( pFirst && pCreate )
+	{
+		int x, y;
+		pFirst->GetPos( x, y );
+		pCreate->SetPinCorner( PIN_TOPLEFT, x, y );
+		pCreate->NavigateTo();
+	}
+#endif
+
 	UpdateFooter();
 }
 

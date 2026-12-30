@@ -55,7 +55,8 @@
 #define PLATFORM_PPC 1
 #endif
 
-#if defined( __aarch64__ ) || defined( __arm__ )
+// webassembly takes every branch that avoids x86 assembly
+#if defined( __aarch64__ ) || defined( __arm__ ) || defined( __wasm__ )
 #define PLATFORM_ARM 1
 #endif
 
@@ -1572,7 +1573,7 @@ inline uint64 Plat_Rdtsc()
 	uint64 val;
 	__asm__ __volatile__ ( "mrs %0, cntvct_el0" : "=r" (val) );
 	return val;
-#elif defined( __arm__ )
+#elif defined( __arm__ ) || defined( __wasm__ )
 	// ARMv7 does not guarantee user access to a cycle or timer register
 	struct timespec now;
 	clock_gettime( CLOCK_MONOTONIC, &now );

@@ -103,6 +103,25 @@ void CFontManager::ClearAllFonts()
 	m_FontAmalgams.RemoveAll();
 }
 
+#ifdef PORTAL2_POLISHED
+void CFontManager::ClearUnusedFonts()
+{
+	CUtlVector<font_t *> used;
+	for ( int i = 0; i < m_FontAmalgams.Count(); i++ )
+	{
+		for ( int j = 0; j < m_FontAmalgams[i].GetCount(); j++ )
+			used.AddToTail( m_FontAmalgams[i].GetFont( j ) );
+	}
+	for ( int i = m_Win32Fonts.Count(); i--; )
+	{
+		if ( used.HasElement( m_Win32Fonts[i] ) )
+			continue;
+		delete m_Win32Fonts[i];
+		m_Win32Fonts.FastRemove( i );
+	}
+}
+#endif
+
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------

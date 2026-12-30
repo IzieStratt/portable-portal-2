@@ -2528,6 +2528,7 @@ void CViewRender::GetLetterBoxRectangles( int nSlot, const CViewSetup &view, CUt
 	// This uses the full screen size, not the hud or 3d inset size
 	int x, y, w, h;
 	VGui_GetPanelBounds( nSlot, x, y, w, h );
+	VGui_UnitsToPixels( x, y, w, h );
 
 	int right = x + w;
 	int bottom = y + h;
@@ -2612,6 +2613,7 @@ void CViewRender::SetupMain3DView( int nSlot, const CViewSetup &view, const CVie
 			letterBoxViewSetup.x = 0;
 			letterBoxViewSetup.y = 0;
 			VGui_GetTrueScreenSize( letterBoxViewSetup.width, letterBoxViewSetup.height );
+			VGui_UnitsToPixels( letterBoxViewSetup.x, letterBoxViewSetup.y, letterBoxViewSetup.width, letterBoxViewSetup.height );
 			render->Push2DView( pRenderContext, letterBoxViewSetup, 0, pRenderTarget, GetFrustum() );
 		
 			DrawLetterBoxRectangles( nSlot, letterbox );
@@ -2696,8 +2698,8 @@ void PositionHudPanels( CUtlVector< vgui::VPANEL > &list, const CViewSetup &view
 		vgui::VPANEL root = list[ i ];
 		if ( root != 0 )
 		{
-			vgui::ipanel()->SetPos( root, view.x, view.y );
-			vgui::ipanel()->SetSize( root, view.width, view.height );
+			vgui::ipanel()->SetPos( root, VGui_PixelsToUnits( view.x ), VGui_PixelsToUnits( view.y ) );
+			vgui::ipanel()->SetSize( root, VGui_PixelsToUnits( view.width ), VGui_PixelsToUnits( view.height ) );
 		}
 	}
 }
@@ -6397,8 +6399,11 @@ void CFreezeFrameView::Setup( const CViewSetup &shadowViewIn )
 {
 	BaseClass::Setup( shadowViewIn );
 
+	int nLeft = 0, nTop = 0;
 	VGui_GetTrueScreenSize( m_nScreenSize[ 0 ], m_nScreenSize[ 1 ] );
+	VGui_UnitsToPixels( nLeft, nTop, m_nScreenSize[ 0 ], m_nScreenSize[ 1 ] );
 	VGui_GetPanelBounds( GET_ACTIVE_SPLITSCREEN_SLOT(), m_nSubRect[ 0 ], m_nSubRect[ 1 ], m_nSubRect[ 2 ], m_nSubRect[ 3 ] );
+	VGui_UnitsToPixels( m_nSubRect[ 0 ], m_nSubRect[ 1 ], m_nSubRect[ 2 ], m_nSubRect[ 3 ] );
 
 	KeyValues *pVMTKeyValues = new KeyValues( "UnlitGeneric" );
 	pVMTKeyValues->SetString( "$basetexture", IsGameConsole() ? "_rt_FullFrameFB1" : "_rt_FullScreen" );

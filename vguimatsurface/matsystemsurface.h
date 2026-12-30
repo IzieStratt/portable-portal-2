@@ -368,12 +368,21 @@ public:
 
 	virtual void DrawTexturedRectEx( DrawTexturedRectParms_t *pDrawParms );
 
+#ifdef PORTAL2_POLISHED
+	virtual float GetPixelsPerUnit() const { return m_flPixelsPerUnit; }
+	virtual bool HasPixelsPerUnitChanged() const;
+#else
+	float GetPixelsPerUnit() const { return 1.0f; }
+#endif
+	int PixelsToUnits( int nPixels ) const;
+
 	// Methods of ILocalizeTextQuery
 public:
 	virtual int ComputeTextWidth( const wchar_t *pString );
 
 private:
 	void DrawRenderCharInternal( const FontCharRenderInfo& info );
+	void PlaceGlyph( Vertex_t *pVerts, int x, int y, wchar_t ch );
 
 private:
 	enum { BASE_HEIGHT = 480, BASE_WIDTH = 640 };
@@ -450,6 +459,10 @@ private:
 	// the apparent depth we should draw the current object at.
 	// values <= STEREO_NOOP will be ignored, other values will scale by a matrix
 	float			m_flApparentDepth;
+
+#ifdef PORTAL2_POLISHED
+	float			m_flPixelsPerUnit;
+#endif
 
 	// The size of the window to draw into
 	int				m_pSurfaceExtents[4];

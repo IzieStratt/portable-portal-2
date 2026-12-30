@@ -1,0 +1,397 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<link rel="icon" href="data:," id="icon">
+<title>Portal 2 in a browser</title>
+<style>
+	body { margin: 0; height: 100dvh; background: #000; color: #ddd; font: 14px/1.4 system-ui; overflow: hidden }
+	/* place() sets the size and shape. until then a click anywhere has to reach the canvas, or it loses the keys */
+	canvas { position: absolute; width: 100%; height: 100%; outline: none }
+	/* the game hides the pointer as soon as it wants the mouse */
+	canvas.free { cursor: default !important }
+	/* the game's startup picture, with the dots of its loading screen where it draws them. its interface is 480 units high */
+	#loading { --unit: calc( 100dvh / 480 ); position: fixed; inset: 0; pointer-events: none }
+	#loading img { position: absolute; width: 100%; height: 100% }
+	#loading img + img { top: calc( 390 * var( --unit ) ); left: calc( 50% - 120 * var( --unit ) ); width: calc( 240 * var( --unit ) ); height: calc( 60 * var( --unit ) ) }
+	#dots { position: absolute; right: calc( 11 * var( --unit ) ); bottom: calc( 11 * var( --unit ) ); display: flex; gap: calc( 3 * var( --unit ) ) }
+	#dots i { width: calc( 8 * var( --unit ) ); height: calc( 8 * var( --unit ) ); background: url( content/loading/dots.png ) 0 0 / 400% 100%; opacity: 0.31 }
+	#dots i.done { background-position: calc( -8 * var( --unit ) ) 0; opacity: 1 }
+	/* only for what the game cannot say itself, because it does not run */
+	#failure:not( :empty ) { position: fixed; top: 50%; left: 50%; transform: translate( -50%, -50% ); width: max-content; max-width: 80vw; padding: 16px 24px;
+		background: #000; font-size: 20px; text-align: center }
+</style>
+<canvas id="canvas" tabindex="0"></canvas>
+<div id="loading" hidden><div id="dots"></div></div>
+<div id="failure"></div>
+<script src="isolate.js"></script>
+<script>
+const query = new URLSearchParams( location.search );
+const canvas = document.getElementById( 'canvas' );
+const failure = document.getElementById( 'failure' );
+const loading = document.getElementById( 'loading' );
+const dots = Array.from( { length: 15 }, () => document.getElementById( 'dots' ).appendChild( document.createElement( 'i' ) ) );
+const pagePixels = () => [ innerWidth, innerHeight ].map( ( size ) => Math.round( size * devicePixelRatio ) );
+// a polished build's video settings can lower this
+let renderScale = Number( localStorage.getItem( 'renderScale' ) ) || 100;
+// the game stops when it saves with a picture less than 256 pixels high
+const pictureScale = () => Math.max( renderScale, 25600 / Math.max( pagePixels()[1], 1 ) );
+const gamePixels = () => pagePixels().map( ( size ) => Math.round( size * pictureScale() / 100 ) );
+let picture = gamePixels();
+// polished builds draw at the page's size. until the game has caught up with a change, its last picture keeps its own size
+const polished = () => !!Module._Page_Resize;
+let shownScale = pictureScale();
+function place()
+{
+	const page = pagePixels();
+	if ( polished() )
+	{
+		const [ width, height ] = page.map( ( size ) => Math.round( size * shownScale / 100 ) );
+		Object.assign( canvas.style, { left: 0, top: 0, width: `${ width }px`, height: `${ height }px`, objectFit: 'none', objectPosition: '0 0',
+			transformOrigin: '0 0', transform: `scale( ${ 100 / shownScale / devicePixelRatio } )` } );
+		return;
+	}
+	// in other builds one game pixel is one screen pixel, unless the picture is larger than the page
+	const scale = Math.min( 1, page[0] / picture[0], page[1] / picture[1] );
+	const [ width, height ] = picture.map( ( size ) => Math.round( size * scale ) );
+	canvas.style.width = `${ width / devicePixelRatio }px`;
+	canvas.style.height = `${ height / devicePixelRatio }px`;
+	canvas.style.left = `${ Math.floor( ( page[0] - width ) / 2 ) / devicePixelRatio }px`;
+	canvas.style.top = `${ Math.floor( ( page[1] - height ) / 2 ) / devicePixelRatio }px`;
+}
+// the interface has the same size on the page at any render scale
+const pixelsPerPoint = () => devicePixelRatio * pictureScale() / 100;
+let asked = String( [ ...picture, pixelsPerPoint() ] );
+function follow()
+{
+	const wanted = [ ...gamePixels(), pixelsPerPoint() ];
+	if ( !polished() || String( wanted ) === asked || !wanted[0] || !wanted[1] )
+		return;
+	asked = String( wanted );
+	Module._Page_Resize( ...wanted );
+}
+function resized()
+{
+	place();
+	follow();
+}
+window.addEventListener( 'resize', resized );
+// on another screen the density can change without the size
+function followDensity()
+{
+	matchMedia( `( resolution: ${ devicePixelRatio }dppx )` ).addEventListener( 'change', () => {
+		resized();
+		followDensity();
+	}, { once: true } );
+}
+followDensity();
+let options = query.get( 'args' ) ?? '-game portal2 -condebug -noip -windowed +mat_queue_mode 0 +sv_lan 1';
+if ( !/ -w /.test( options ) )
+	options += ` -w ${ picture[0] } -h ${ picture[1] }`;
+// without a map the game opens its main menu
+const map = options.match( /\+map (\S+)/ )?.[1] ?? query.get( 'map' ) ?? '';
+if ( map && !options.includes( '+map ' ) )
+	options += ` +map ${ map }`;
+// always the newest list, because it says which stored files are out of date
+const base = new URL( 'content', document.baseURI ).href;
+const listed = fetch( `${ base }/files.txt`, { cache: 'no-cache' } ).then( ( reply ) => reply.ok ? reply.text() : Promise.reject() );
+listed.catch( () => fail( 'The list of game files did not load. Reload the page to try again' ) );
+const program = Object.assign( document.createElement( 'script' ), { src: 'web/portal2.js' } );
+canvas.focus();
+function fail( text )
+{
+	loading.hidden = true;
+	failure.textContent = text;
+}
+window.lines = [];
+function print( text )
+{
+	if ( text === lines.at( -1 ) || !text.trim() )
+		return;
+	lines.push( text );
+	console.log( text );
+}
+// the engine writes its console to a file in memory
+let shown = 0;
+function showConsole()
+{
+	let text;
+	try { text = Module.FS.readFile( '/game/portal2/console.log', { encoding: 'utf8' } ); } catch { return; }
+	if ( text.length < shown )
+		shown = 0;
+	const end = text.lastIndexOf( '\n' ) + 1;
+	if ( end > shown )
+		text.slice( shown, end ).split( '\n' ).forEach( print );
+	shown = Math.max( shown, end );
+}
+// an earlier version of this page kept the settings itself
+async function moveSettings()
+{
+	for ( const name of [ 'config.cfg', 'video.txt' ] )
+	{
+		const old = `/game/portal2/cfg/${ name }`, text = localStorage.getItem( old );
+		if ( !text )
+			continue;
+		let folder = await navigator.storage.getDirectory();
+		for ( const part of [ 'written', 'portal2', 'cfg' ] )
+			folder = await folder.getDirectoryHandle( part, { create: true } );
+		const file = await ( await folder.getFileHandle( name, { create: true } ) ).createWritable();
+		// that version had a console of its own, so its setting for the game's console meant nothing
+		await file.write( text.replace( /^con_enable .*\n/m, '' ) );
+		await file.close();
+		localStorage.removeItem( old );
+	}
+}
+// when each saved game was written, in seconds
+async function saveTimes()
+{
+	const times = [];
+	async function list( folder, path )
+	{
+		for await ( const [ name, entry ] of folder.entries() )
+		{
+			if ( entry.kind === 'directory' )
+				await list( entry, `${ path }${ name }/` );
+			else
+				times.push( `${ Math.floor( ( await entry.getFile() ).lastModified / 1000 ) } ${ path }${ name }` );
+		}
+	}
+	await list( await ( await navigator.storage.getDirectory() ).getDirectoryHandle( 'save', { create: true } ), '' );
+	return times.join( '\n' );
+}
+if ( !crossOriginIsolated )
+	fail( 'This page needs shared memory, which this browser or connection does not allow' );
+else if ( !WebAssembly.Suspending || !document.createElement( 'canvas' ).getContext( 'webgl2' )?.getExtension( 'WEBGL_clip_cull_distance' ) )
+	fail( 'This browser cannot run the game. It needs Chrome 137, Safari 27, or a newer version of either. Open the link you were given in one of those browsers' );
+// about how large the program is. a host that compresses it does not say
+const programBytes = 40e6;
+async function countProgram( reply )
+{
+	let bytes = 0;
+	for await ( const part of reply.body )
+	{
+		bytes += part.length;
+		// the game's files come next, so the last dot stays dark
+		dots.slice( 0, -1 ).forEach( ( dot, i, { length } ) => dot.classList.toggle( 'done', i < bytes / programBytes * length ) );
+	}
+}
+var Module = {
+	canvas,
+	print, printErr: print,
+	arguments: options.split( ' ' ),
+	preRun: [ () => {
+		Module.addRunDependency( 'files' );
+		listed.then( ( list ) => {
+			Module.files = `${ base }\n${ map || 'menu' }\n${ list }`;
+			Module.removeRunDependency( 'files' );
+		} );
+		Module.addRunDependency( 'saves' );
+		moveSettings().catch( print ).then( saveTimes ).catch( () => '' ).then( ( times ) => {
+			Module.saveTimes = times;
+			Module.removeRunDependency( 'saves' );
+		} );
+	} ],
+	// emscripten's own way does not tell how much has arrived
+	instantiateWasm( imports, receive )
+	{
+		fetch( program.src.replace( /js$/, 'wasm' ) ).then( async ( reply ) => {
+			countProgram( reply.clone() ).catch( () => {} );
+			const { instance, module } = await WebAssembly.instantiateStreaming( reply, imports );
+			receive( instance, module );
+		} ).catch( ( error ) => {
+			print( String( error ) );
+			fail( 'The game did not load. Reload the page to try again' );
+		} );
+		return {};
+	},
+	onFirstPicture() { loading.hidden = true; },
+	// the game calls this before its first frame at a new resolution
+	onResolution( width, height )
+	{
+		picture = [ width, height ];
+		shownScale = pictureScale();
+		place();
+		follow();
+	},
+	renderScale: () => renderScale,
+	setRenderScale( percent )
+	{
+		localStorage.setItem( 'renderScale', renderScale = percent );
+		follow();
+	},
+	// the browser's own full screen is not the page's, and only its user can end it
+	isFullscreen: () => !!document.fullscreenElement || matchMedia( '(display-mode: fullscreen)' ).matches,
+	setFullscreen( wanted )
+	{
+		( wanted ? document.documentElement.requestFullscreen() : document.exitFullscreen() ).catch( () => {} );
+		// in full screen esc would otherwise leave it instead of going to the game. holding esc still leaves
+		if ( wanted )
+			navigator.keyboard?.lock( [ 'Escape' ] ).catch( () => {} );
+	},
+	// whether the game wants the mouse for itself or shows a cursor
+	onCapture( wanted )
+	{
+		captureWanted = wanted;
+		wanted ? capture() : document.exitPointerLock();
+		showPointer();
+	},
+	onRuntimeInitialized()
+	{
+		setInterval( showConsole, 1000 );
+	},
+	// loading the page again frees all of the game's memory
+	onQuit()
+	{
+		sessionStorage.setItem( 'quit', true );
+		location.reload();
+	},
+	onAbort( reason ) { fail( `Stopped: ${ reason }` ); },
+};
+// without this, a browser short of space can delete what the game wrote
+navigator.storage?.persist();
+// after its user freed the mouse, and before the first time, the browser gives it only soon after a click or key
+let captureWanted = false, needsClick = true;
+const captured = () => document.pointerLockElement === canvas;
+function capture()
+{
+	if ( captured() || document.activeElement !== canvas )
+		return;
+	// a level can load for longer than a click counts. a page that had the mouse and gave it back can always take it again,
+	// so a click in a menu does that at once
+	if ( !captureWanted && !( needsClick && navigator.userActivation.isActive ) )
+		return;
+	// the movement keeps the system's acceleration, as on a mac
+	canvas.requestPointerLock().then( () => captureWanted || document.exitPointerLock(), () => {
+		// for 1.25 s after esc the browser always refuses
+		if ( navigator.userActivation.isActive )
+			setTimeout( capture, 500 );
+	} );
+}
+function showPointer()
+{
+	canvas.classList.toggle( 'free', captureWanted && !captured() );
+}
+document.addEventListener( 'pointerlockchange', () => {
+	needsClick = !captured() && ( needsClick || captureWanted );
+	showPointer();
+	// the browser keeps the esc key that frees the mouse, so the page opens the menu in the game's place
+	if ( !captured() && captureWanted )
+		runCommand( 'gameui_activate' );
+} );
+// until the game has the mouse, moving it does not turn the view, and the click that captures it is not a shot
+for ( const type of [ 'mousedown', 'mousemove' ] )
+{
+	window.addEventListener( type, ( event ) => {
+		if ( event.target === canvas && captureWanted && !captured() )
+			event.stopImmediatePropagation();
+	}, true );
+}
+// sdl counts movement in pixels of the picture. the view has to turn as far at any render scale
+let restX = 0, restY = 0;
+window.addEventListener( 'mousemove', ( event ) => {
+	const scale = canvas.getBoundingClientRect().width * devicePixelRatio / picture[0];
+	const x = event.movementX * scale + restX, y = event.movementY * scale + restY;
+	restX = x % 1;
+	restY = y % 1;
+	Object.defineProperties( event, { movementX: { value: Math.trunc( x ) }, movementY: { value: Math.trunc( y ) } } );
+}, true );
+canvas.addEventListener( 'click', () => {
+	canvas.focus();
+	capture();
+} );
+// a click can come before this script
+capture();
+canvas.addEventListener( 'contextmenu', ( event ) => event.preventDefault() );
+// text boxes know only ctrl, so cmd becomes ctrl. browsers never report that a key was released while cmd is down
+let ctrlSent = false, pasteKey = false;
+const sendKey = ( type, key, code, keyCode ) => canvas.dispatchEvent( new KeyboardEvent( type, { key, code, keyCode, ctrlKey: true, bubbles: true, cancelable: true } ) );
+function pressShortcut( key )
+{
+	const letter = key.toUpperCase();
+	for ( const type of [ 'keydown', 'keyup' ] )
+		sendKey( type, key, `Key${ letter }`, letter.charCodeAt( 0 ) );
+}
+// the game looks at ctrl only when it handles the letter, up to a frame later
+function holdCtrl()
+{
+	if ( !ctrlSent )
+		sendKey( 'keydown', 'Control', 'ControlLeft', 17 );
+	ctrlSent = true;
+}
+function releaseCtrl()
+{
+	if ( ctrlSent )
+		sendKey( 'keyup', 'Control', 'ControlLeft', 17 );
+	ctrlSent = false;
+}
+window.addEventListener( 'keyup', ( event ) => event.key === 'Meta' && releaseCtrl(), true );
+window.addEventListener( 'blur', releaseCtrl );
+window.addEventListener( 'paste', ( event ) => {
+	event.preventDefault();
+	const fromKeys = pasteKey;
+	pasteKey = false;
+	if ( captureWanted )
+		return;
+	Module.ccall( 'Page_SetClipboard', null, [ 'string' ], [ event.clipboardData.getData( 'text' ) ] );
+	// the browser's own menu can paste too
+	if ( !fromKeys )
+	{
+		holdCtrl();
+		setTimeout( releaseCtrl, 100 );
+	}
+	pressShortcut( 'v' );
+} );
+// the game gets keys on another thread, too late to stop the page from using them
+window.addEventListener( 'keydown', ( event ) => {
+	if ( !event.isTrusted )
+		return;
+	// after a menu closed with esc, which browsers do not count as permission, the next key or click takes the mouse
+	capture();
+	if ( !captureWanted && ( event.ctrlKey || event.metaKey ) && !event.altKey && /^[acvxz]$/i.test( event.key ) )
+	{
+		event.stopImmediatePropagation();
+		if ( event.metaKey )
+			holdCtrl();
+		pasteKey = event.key.toLowerCase() === 'v';
+		// for v, the browser sends its paste event next
+		if ( !pasteKey )
+		{
+			event.preventDefault();
+			pressShortcut( event.key );
+		}
+		return;
+	}
+	// sdl makes text from the keypress events, which come only if this event goes through
+	if ( !event.metaKey && ( event.key.length > 1 || event.ctrlKey || event.altKey ) )
+		event.preventDefault();
+}, true );
+window.addEventListener( 'keypress', ( event ) => event.preventDefault(), true );
+function runCommand( text )
+{
+	Module.ccall( 'Page_Command', null, [ 'string' ], [ text ] );
+}
+</script>
+<script>
+// a page cannot close itself. after quitting it stays black, and the next click or key starts the game again
+if ( sessionStorage.getItem( 'quit' ) )
+{
+	sessionStorage.removeItem( 'quit' );
+	for ( const type of [ 'click', 'keydown' ] )
+		window.addEventListener( type, ( event ) => event.metaKey || event.ctrlKey || event.altKey || location.reload() );
+}
+else if ( !failure.textContent )
+{
+	listed.then( async ( list ) => {
+		// the game's own icon and startup picture. the home-made map has neither
+		if ( / icon\.png$/m.test( list ) )
+			document.getElementById( 'icon' ).href = `${ base }/icon.png`;
+		if ( / loading\/picture\.png$/m.test( list ) )
+		{
+			// before the program, which takes long on a slow connection
+			const [ back, logo ] = await Promise.all( [ 'picture', 'logo', 'dots' ].map( ( name ) => new Promise( ( onload, onerror ) =>
+				Object.assign( new Image(), { onload() { onload( this ); }, onerror, src: `${ base }/loading/${ name }.png` } ) ) ) );
+			loading.prepend( back, logo );
+			loading.hidden = false;
+		}
+	} ).catch( () => {} ).then( () => failure.textContent || document.body.append( program ) );
+}
+</script>

@@ -47,6 +47,10 @@ ConVar sdl_double_click_time( "sdl_double_click_time", "400" );
 
 #if defined( DX_TO_GL_ABSTRACTION )
 COpenGLEntryPoints *gGL = NULL;
+
+#ifdef __wasm__
+extern "C" float Page_GetPixelsPerPoint( int width, int height );
+#endif
 #endif
 
 #if defined( WIN32 ) && defined( DX_TO_GL_ABSTRACTION )
@@ -198,6 +202,13 @@ public:
 	virtual void GetNativeDisplayInfo( int nDisplay, uint &nWidth, uint &nHeight, uint &nRefreshHz ); // Retrieve the size of the monitor (desktop)
 	virtual void RenderedSize( uint &width, uint &height, bool set );	// either set or retrieve rendered size value (from dxabstract)
 	virtual void DisplayedSize( uint &width, uint &height );			// query backbuffer size (window size whether FS or windowed)
+#ifdef PORTAL2_POLISHED
+#ifdef __wasm__
+	virtual float GetPixelsPerPoint() { return Page_GetPixelsPerPoint( m_WindowWidth, m_WindowHeight ); }
+#else
+	virtual float GetPixelsPerPoint() { return m_flMouseYScale; }
+#endif
+#endif
 
 #if defined( DX_TO_GL_ABSTRACTION )
 	virtual void GetDesiredPixelFormatAttribsAndRendererInfo( uint **ptrOut, uint *countOut, GLMRendererInfoFields *rendInfoOut );
