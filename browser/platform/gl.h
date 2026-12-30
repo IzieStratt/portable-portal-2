@@ -99,8 +99,8 @@ extern const GLenum g_TextureTargets[TARGET_COUNT];
 
 void ParseShader( Shader_t &shader );
 std::string VertexText( const Shader_t &vertex, const Shader_t &fragment );
-// alphaFunc is GL_ALWAYS when the alpha test is off
-std::string FragmentText( const Shader_t &fragment, GLenum alphaFunc );
+// alphaFunc is GL_ALWAYS when the alpha test is off. bTrim discards what lies behind the clip planes
+std::string FragmentText( const Shader_t &fragment, GLenum alphaFunc, bool bTrim );
 
 // textures.cpp
 struct Texture_t

@@ -84,7 +84,7 @@ function followDensity()
 	}, { once: true } );
 }
 followDensity();
-let options = query.get( 'args' ) ?? '-game portal2 -condebug -noip -windowed +mat_queue_mode 0 +sv_lan 1';
+let options = query.get( 'args' ) ?? '-game portal2 -condebug -noip -windowed +mat_queue_mode 0 +sv_lan 1 +cl_showfps 1';
 if ( !/ -w /.test( options ) )
 	options += ` -w ${ picture[0] } -h ${ picture[1] }`;
 // without a map the game opens its main menu
