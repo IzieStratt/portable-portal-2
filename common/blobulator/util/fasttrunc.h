@@ -3,7 +3,7 @@
 
 #include <float.h>
 
-#ifdef IS_WINDOWS_PC
+#if defined( IS_WINDOWS_PC ) && !defined( PLATFORM_64BITS )
 
 // Truncating a float by casting to an int i = (int)f
 // is extremely slow because it calls a function that does the work
@@ -95,10 +95,12 @@ return i;
 // X360TBD: 360 asm implementations?
 
 // TODO (ilya): Verify that these work. Are there faster versions?
+#if !defined( __GNUC__ )
 inline int round(float a)
 {
 	return (int)(a + 0.5f);
 }
+#endif
 inline int Trunc2(double a) 
 {
 	return (int)a;
@@ -108,10 +110,12 @@ inline int Trunc3( float x )
 	return (int)x;
 }
 #define round_down trunc
+#if !defined( __GNUC__ )
 inline int trunc( float x ) 
 {
 	return (int)x;
 }
+#endif
 inline int round_up( float x ) 
 {
 	return (int)(x + 1.0f);

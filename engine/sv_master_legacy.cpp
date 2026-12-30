@@ -810,7 +810,8 @@ void CMaster::InitConnection( void )
 	}
 
 #if !defined( NO_STEAM )
-	if ( !m_hSteamDLL )
+	// this loads steam without steam_api, so ask steam_api first
+	if ( !m_hSteamDLL && SteamAPI_IsSteamRunning() )
 	{
 #if defined( _WIN32 ) || defined( CYGWIN_WINDOWS_TARGET )
 		const char *pchSteamInstallPath = SteamAPI_GetSteamInstallPath();

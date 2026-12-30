@@ -1243,8 +1243,10 @@ void CStdioFile::FS_setbufsize( unsigned nBytes )
 	else
 	{
 		setvbuf( m_pFile, NULL, _IONBF,  0 );
+#if _MSC_VER < 1900
 		// hack to make microsoft stdio not always read one stray byte on odd sized files
 		m_pFile->_bufsiz = 1;
+#endif
 	}
 #endif
 }
@@ -1680,7 +1682,7 @@ size_t CWin32ReadOnlyFile::FS_fread( void *dest, size_t destSize, size_t size )
 	if ( m_hFileUnbuffered != INVALID_HANDLE_VALUE )
 	{
 		const int destBaseAlign = ( IsX360() ) ? 4 : m_SectorSize;
-		bool bDestBaseIsAligned = ( (DWORD)dest % destBaseAlign == 0 );
+		bool bDestBaseIsAligned = ( (size_t)dest % destBaseAlign == 0 );
 		bool bCanReadUnbufferedDirect = ( bDestBaseIsAligned && ( destSize % m_SectorSize == 0 ) && ( m_ReadPos % m_SectorSize == 0 ) );
 
 		if ( bCanReadUnbufferedDirect )

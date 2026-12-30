@@ -183,7 +183,8 @@ void CDeltaEntityCache::AddDeltaBits( int nEntityIndex, int nDeltaTick, int nBit
 		if ( ((char*)(pNew) + sizeof(DeltaEntityEntry_s) + nBufferSize) > pEnd )
 			return;	// data wouldn't fit into cache anymore, don't add new entries
 
-		pEntry->pNext = pEntry = pNew;
+		pEntry->pNext = pNew;
+		pEntry = pNew;
 	}
 
 	pEntry->pNext = NULL; // link to next

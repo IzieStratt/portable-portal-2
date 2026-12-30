@@ -1375,10 +1375,10 @@ void CGame::SetGameWindow( void *hWnd )
 	m_bExternallySuppliedWindow = true;
 #if defined( WIN32 ) && !defined( USE_SDL )
 	SetMainWindow( (HWND)hWnd );
-#elif defined( OSX )
+#elif defined( PLATFORM_COCOA )
 	SetUserFocusWindow( (WindowRef)hWnd );
 #elif defined( _PS3 )
-#elif defined( LINUX )
+#elif defined( LINUX ) || defined( USE_SDL )
 	SDL_RaiseWindow( (SDL_Window *)hWnd );
 #elif defined( _WIN32 )
 	SDL_RaiseWindow( (SDL_Window *)hWnd );
@@ -2471,7 +2471,7 @@ void CGame::GetDesktopInfo( int &width, int &height, int &refreshrate )
 	width = m_iDesktopWidth;
 	height = m_iDesktopHeight;
 	refreshrate = m_iDesktopRefreshRate;
-#elif defined(OSX)
+#elif defined( PLATFORM_COCOA )
 	if ( m_iDesktopWidth == 0 )
 			{
 		CGDirectDisplayID mainDisplay = CGMainDisplayID();
@@ -2485,11 +2485,11 @@ void CGame::GetDesktopInfo( int &width, int &height, int &refreshrate )
 	refreshrate = m_iDesktopRefreshRate;
 #elif defined(USE_SDL)
 	SDL_Window *window = (SDL_Window *) g_pLauncherMgr->GetWindowRef();
-	SDL_DisplayMode mode;
-	SDL_GetDesktopDisplayMode(SDL_GetWindowDisplayIndex(window), &mode);
-	width = mode.w;
-	height = mode.h;
-	refreshrate = mode.refresh_rate;
+	uint nWidth, nHeight, nRefreshHz;
+	g_pLauncherMgr->GetNativeDisplayInfo( SDL_GetWindowDisplayIndex(window), nWidth, nHeight, nRefreshHz );
+	width = nWidth;
+	height = nHeight;
+	refreshrate = nRefreshHz;
 #elif defined(_PS3)
 #else
 #error

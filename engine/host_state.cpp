@@ -724,6 +724,9 @@ void CHostState::FrameUpdate( float time )
 
 	if ( setjmp (host_abortserver) )
 	{
+#ifdef POSIX
+		Cbuf_ReleaseLock();
+#endif
 		Init();
 		return;
 	}

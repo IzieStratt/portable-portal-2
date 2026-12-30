@@ -299,6 +299,22 @@ void Cbuf_Execute()
 
 
 //-----------------------------------------------------------------------------
+// Releases the lock after a longjmp out of Cbuf_Execute
+//-----------------------------------------------------------------------------
+#ifdef POSIX
+void Cbuf_ReleaseLock()
+{
+	// visual c++'s longjmp runs destructors, which release it
+	LOCK_COMMAND_BUFFER();
+	while ( s_CommandBufferMutex.GetDepth() > 1 )
+	{
+		s_CommandBufferMutex.Unlock();
+	}
+}
+#endif
+
+
+//-----------------------------------------------------------------------------
 // Purpose: 
 // Input  : *param - 
 // Output : static char const

@@ -235,7 +235,7 @@ public:
 
 			if ( data )
 			{
-				g_DrawTreeSelectedPanel = (data) ? (VPANEL)data->GetInt( "PanelPtr", 0 ) : 0;
+				g_DrawTreeSelectedPanel = ivgui()->HandleToPanel( data->GetInt( "PanelPtr", INVALID_PANEL ) );
 			}
 			else
 			{
@@ -355,7 +355,7 @@ void VGui_RecursivePrintTree(
 	}
 
 	pVal->SetString( "Text", name.String() );
-	pVal->SetInt( "PanelPtr", current );
+	pVal->SetInt( "PanelPtr", ivgui()->PanelToHandle( current ) );
 
 	pNewParent = pVal;
 	
@@ -391,7 +391,7 @@ bool UpdateItemState(
 	}
 
 	// Ok, this is a new panel.
-	VPANEL vPanel = pSub->GetInt( "PanelPtr" );
+	VPANEL vPanel = ivgui()->HandleToPanel( pSub->GetInt( "PanelPtr" ) );
 
 	int iBaseColor[3] = { 255, 255, 255 };
 	if ( ipanel->IsPopup( vPanel ) )

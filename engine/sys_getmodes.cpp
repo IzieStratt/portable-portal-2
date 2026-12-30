@@ -405,7 +405,7 @@ int CVideoMode_Common::FindVideoMode( int nDesiredWidth, int nDesiredHeight, boo
 
 		g_pLauncherMgr->GetNativeDisplayInfo( -1, nWidth, nHeight, nRefreshHz );
 
-		if ( nDesiredWidth <= 0 || nDesiredHeight <= 0 )
+		if ( nDesiredWidth <= 0 || nDesiredHeight <= 0 || !IsFullscreenShape( nDesiredWidth, nDesiredHeight, nWidth, nHeight ) )
 		{
 			nDesiredWidth = nWidth;
 			nDesiredHeight = nHeight;
@@ -893,7 +893,7 @@ void CVideoMode_Common::InvalidateWindow()
     {
 #if defined( WIN32 ) && !defined( USE_SDL )
         InvalidateRect( (HWND)game->GetMainWindow(), NULL, FALSE );
-#elif OSX
+#elif defined( PLATFORM_COCOA )
         int x,y,w,t;
         game->GetWindowRect( &x,&y,&w,&t);
         Rect bounds = { 0,0,w,t}; // inval is in local co-ords
@@ -979,8 +979,10 @@ void CVideoMode_Common::DrawNullBackground( void *hHDC, int w, int h )
 #if !defined( _WIN32 ) && !defined( _PS3 )
 
 typedef unsigned char BYTE;
+#if !defined(PLATFORM_64BITS)
 typedef signed long LONG;
 typedef unsigned long ULONG;
+#endif
 
 typedef char * LPSTR;
 
@@ -1302,10 +1304,10 @@ void CVideoMode_Common::AdjustWindow( int nWidth, int nHeight, int nBPP, bool bW
 	
 
 #if defined( WIN32 ) && !defined( USE_SDL )
-#elif defined(OSX)
+#elif defined( PLATFORM_COCOA )
 	g_pLauncherMgr->SizeWindow( WindowRect.right - WindowRect.left, WindowRect.bottom - WindowRect.top );
 #elif defined(USE_SDL)
-	if( g_pLauncherMgr->IsWindowFullScreen() != !bWindowed )
+	if( !bWindowed || g_pLauncherMgr->IsWindowFullScreen() )
 	{
 		g_pLauncherMgr->SetWindowFullScreen( !bWindowed, WindowRect.right - WindowRect.left, WindowRect.bottom - WindowRect.top );
 		CenterEngineWindow( game->GetMainWindow(),
@@ -1314,6 +1316,11 @@ void CVideoMode_Common::AdjustWindow( int nWidth, int nHeight, int nBPP, bool bW
 	}
 
 	g_pLauncherMgr->SizeWindow( WindowRect.right - WindowRect.left, WindowRect.bottom - WindowRect.top );
+
+#ifdef OSX
+	// the size in points is only known once the window has it
+	CenterEngineWindow( game->GetMainWindow(), nWidth, nHeight );
+#endif
 
 #ifdef LINUX
 	if( bWindowed )
@@ -1466,6 +1473,9 @@ void CVideoMode_Common::CenterEngineWindow( void *hWndCenter, int width, int hei
 	CGRect displayRect = CGDisplayBounds (activeDspys[0]);
 	int wide = displayRect.size.width;
 	int tall = displayRect.size.height;
+
+	// width and height are in pixels, displays and window positions in points
+	SDL_GetWindowSize( (SDL_Window *)hWndCenter, &width, &height );
 	
 	CenterX = (wide - width) / 2;
 	CenterY = (tall - height) / 2;
@@ -1494,6 +1504,10 @@ void CVideoMode_Common::CenterEngineWindow( void *hWndCenter, int width, int hei
 	// Get the displayindex, and center our window on that display.
 	static ConVarRef sdl_displayindex( "sdl_displayindex" );
 	int displayindex = sdl_displayindex.IsValid() ? sdl_displayindex.GetInt() : 0;
+	if ( displayindex < 0 )
+	{
+		displayindex = MAX( 0, SDL_GetWindowDisplayIndex( (SDL_Window *)hWndCenter ) );
+	}
 
 	SDL_DisplayMode mode;
 	SDL_GetCurrentDisplayMode( displayindex, &mode );
@@ -2420,8 +2434,8 @@ void CVideoMode_MaterialSystem::RestoreVideo( void )
 #if defined( WIN32 ) && !defined( USE_SDL )
     ShowWindow( (HWND)game->GetMainWindow(), SW_SHOWNORMAL );
 #elif OSX
-    ShowWindow( (WindowRef)game->GetMainWindow() );
-    CollapseWindow( (WindowRef)game->GetMainWindow(), false );
+    SDL_ShowWindow( (SDL_Window *)game->GetMainWindow() );
+    SDL_RestoreWindow( (SDL_Window *)game->GetMainWindow() );
 #elif defined( _PS3 )
 #elif LINUX
 // 	XMapWindow( g_pLauncherMgr->GetDisplay(), (Window)game->GetMainWindow() );
@@ -2450,12 +2464,7 @@ void CVideoMode_MaterialSystem::ReleaseFullScreen( void )
     ChangeDisplaySettings( NULL, 0 );
     ShowWindow( (HWND)game->GetMainWindow(), SW_MINIMIZE );
 #elif OSX
-    CollapseWindow( (WindowRef)game->GetMainWindow(), true );
-
-	if (!CommandLine()->FindParm("-keepmousehooked"))
-	{
-		 //CGAssociateMouseAndMouseCursorPosition (TRUE);
-	}
+	// minimizing drops the game out of its fullscreen space
 	CGDisplayShowCursor (kCGDirectMainDisplay);
 #elif LINUX
 //	XUnmapWindow( g_pLauncherMgr->GetDisplay(), (Window)game->GetMainWindow() );

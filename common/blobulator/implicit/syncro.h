@@ -15,7 +15,7 @@ __forceinline void BlrGetLock(volatile LONG* lock)
 	{
 		while(true)
 		{
-			_asm pause;  // pause instruction in spin-loop
+			YieldProcessor();  // pause instruction in spin-loop
 			if (*lock == 0) // spin on dirty read, not on lock
 			{
 				if (InterlockedCompareExchange(lock, 1, 0) == 0)

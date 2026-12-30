@@ -300,7 +300,7 @@ void LightweightRenderer::DrawDebugInfo(IVDebugOverlay & debugOverlay, int nDebu
 
 int LightweightRenderer::GetDebugId() const
 {
-	return (int)(this) & 0xffff;
+	return (int)( (uintp)(this) & 0xffff ); // 64-bit: pointer-sized cast
 }
 
 void LightweightRenderer::RecalculateConstants() const
@@ -1084,8 +1084,7 @@ bool CSectionBlobRenderer::SeedY(int nStartX, int nStartY, int nStartZ, int nMax
 		}
 		if (nMinY > Y_SIZE)
 		{
-			fY -= 
-			fY -= m_fCubeWidth * (float)(nMinY - Y_SIZE);
+			fY = 0.0f; // the leak subtracts fY from itself here
 			nMinY = Y_SIZE;
 		}
 		if (nMinY < 0)

@@ -89,6 +89,10 @@ void Cbuf_AddExecutionMarker( ECommandTarget_t eTarget, ECmdExecutionMarker mark
 //-----------------------------------------------------------------------------
 void Cbuf_Execute();
 
+#ifdef POSIX
+void Cbuf_ReleaseLock();
+#endif
+
 ECommandTarget_t Cbuf_GetCurrentPlayer();
 
 //===========================================================================

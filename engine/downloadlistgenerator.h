@@ -14,6 +14,7 @@
 #include "utlvector.h"
 #include "utlsymbol.h"
 #include "networkstringtable.h"
+#include "tier1/checksum_crc.h"
 
 #define DOWNLOADABLE_FILE_TABLENAME	"downloadables"
 #define MAX_DOWNLOADABLE_FILES 8192
@@ -29,7 +30,7 @@ enum ConsistencyType
 struct ExactFileUserData
 {
 	unsigned char consistencyType;
-	unsigned long crc;
+	CRC32_t crc;
 };
 
 struct ModelBoundsUserData

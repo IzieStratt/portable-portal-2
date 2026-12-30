@@ -15,6 +15,8 @@ int FileSelect(const struct dirent *ent)
 {
 	const char *mask=selectBuf;
 	const char *name=ent->d_name;
+	const char *afterStar=NULL;
+	const char *retry=NULL;
 	
 	//printf("Test:%s %s\n",mask,name);
 	
@@ -22,50 +24,45 @@ int FileSelect(const struct dirent *ent)
 	
 	if(!strcmp(selectBuf,"*.*")) return 1;
 	
-	while( *mask && *name )
+	while( *name )
 	{
-		if(*mask=='*')
+		if( *mask=='*' )
 		{
-			mask++; // move to the next char in the mask
-			if(!*mask) // if this is the end of the mask its a match 
-			{
-				return 1;
-			}
-			while(*name && toupper(*name)!=toupper(*mask)) 
-			{ // while the two don't meet up again
-				name++;
-			}
-			if(!*name) 
-			{ // end of the name
-				break; 
-			}
+			afterStar = ++mask;
+			retry = name;
 		}
-		else if (*mask!='?')
-		{
-			if( toupper(*mask) != toupper(*name) )
-			{	// mismatched!
-				return 0;
-			}
-			else
-			{	
-				mask++;
-				name++;
-				if( !*mask && !*name) 
-				{ // if its at the end of the buffer
-					return 1;
-				}
-				
-			}
-			
-		}
-		else /* mask is "?", we don't care*/
+		else if( *mask=='?' || toupper(*mask)==toupper(*name) )
 		{
 			mask++;
 			name++;
 		}
-	}	
-	
-	return( !*mask && !*name ); // both of the strings are at the end
+		else if( afterStar )
+		{ // let the last star take one more char
+			mask = afterStar;
+			name = ++retry;
+		}
+		else
+		{
+			return 0;
+		}
+	}
+
+	while( *mask=='*' )
+		mask++;
+	return !*mask;
+}
+
+// FillDataStruct returns the list from the end, and NTFS lists names in upper case order
+int ReverseNameSort(const struct dirent **a, const struct dirent **b)
+{
+	const char *x=(*a)->d_name;
+	const char *y=(*b)->d_name;
+	while( *x && toupper(*x)==toupper(*y) )
+	{
+		x++;
+		y++;
+	}
+	return toupper((unsigned char)*y) - toupper((unsigned char)*x);
 }
 
 int FillDataStruct(FIND_DATA *dat)
@@ -140,7 +137,7 @@ HANDLE FindFirstFile( const char *fileName, FIND_DATA *dat)
 		Q_strncpy(selectBuf,fileName+strlen(dir)+1, sizeof( selectBuf ) );
 		Q_strncpy(dat->cBaseDir,dir, sizeof( dat->cBaseDir ) );
 		dat->namelist = NULL;
-		n = scandir(dir, &dat->namelist, FileSelect, alphasort);
+		n = scandir(dir, &dat->namelist, FileSelect, ReverseNameSort);
 		if (n < 0)
 		{
 			// silently return, nothing interesting
@@ -159,7 +156,7 @@ HANDLE FindFirstFile( const char *fileName, FIND_DATA *dat)
 	}
 	
 	//	printf("Returning: %i \n",iret);
-	return (HANDLE)iret;
+	return (HANDLE)(intp)iret;
 }
 
 bool FindNextFile(HANDLE handle, FIND_DATA *dat)
@@ -221,8 +218,8 @@ const char *findFileInDirCaseInsensitive(const char *file, char *pFileNameOut)
 	{
 		while( n > 1 )
 		{
-			free( namelist[n] ); // free the malloc'd strings
 			n--;
+			free( namelist[n] ); // free the malloc'd strings
 		}
 
 		Q_snprintf( pFileNameOut, sizeof( fileName ), "%s/%s", dirName, namelist[0]->d_name );

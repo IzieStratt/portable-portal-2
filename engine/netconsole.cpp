@@ -198,7 +198,7 @@ void CNetConsoleMgr::RunFrame( void )
 		}
 
 		// find out how much we have to read
-		unsigned long readLen;
+		unsigned long readLen = 0; // POSIX FIONREAD writes only sizeof(int) bytes.
 		ioctlsocket( hSocket, FIONREAD, &readLen );
 		while( readLen > 0  )
 		{

@@ -990,7 +990,7 @@ void EncodeDataRLE( const uint32* pBuffer, uint32 nDwordCount, CUtlVector< uint3
 	const intp *pEndRLE = pRLE + outList.Count();
 	while ( pRLE < pEndRLE )
 	{
-		int nCount = *pRLE++;
+		int nCount = (int)*pRLE++;
 		if ( nCount < 0 )
 		{
 			// run, insert in output

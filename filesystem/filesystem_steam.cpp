@@ -363,7 +363,8 @@ void CFileSystem_Steam::Shutdown()
 
 void CFileSystem_Steam::LoadAndStartSteam()
 {
-	if ( !m_hSteamDLL )
+	// this loads steam without steam_api, so ask steam_api first
+	if ( !m_hSteamDLL && SteamAPI_IsSteamRunning() )
 	{
 		const char *pchSteamInstallPath = SteamAPI_GetSteamInstallPath();
 		if ( pchSteamInstallPath )
@@ -631,7 +632,7 @@ FILE *CFileSystem_Steam::FS_fopen( const char *filename, const char *options, un
 		f = (SteamHandle_t)steamFile;
 	}
 #endif
-	return (FILE *)f;
+	return (FILE *)(uintp)f;
 }
 
 //-----------------------------------------------------------------------------
@@ -661,7 +662,7 @@ WaitForResourcesHandle_t CFileSystem_Steam::WaitForResources( const char *resour
 	}
 
 	Msg("SteamWaitForResources() failed: %s\n", steamError.szDesc);
-	return (WaitForResourcesHandle_t)FILESYSTEM_INVALID_HANDLE;
+	return (WaitForResourcesHandle_t)(intp)FILESYSTEM_INVALID_HANDLE;
 }
 
 //-----------------------------------------------------------------------------
@@ -773,8 +774,8 @@ void CFileSystem_Steam::FS_fclose( FILE *fp )
 	{
 #endif
 	TSteamError steamError;
-	steam->CloseFile((SteamHandle_t)fp, &steamError);
-	CheckError( (SteamHandle_t)fp, steamError );
+	steam->CloseFile((SteamHandle_t)(uintp)fp, &steamError);
+	CheckError( (SteamHandle_t)(uintp)fp, steamError );
 #ifdef POSIX
 	}
 #endif
@@ -798,8 +799,8 @@ void CFileSystem_Steam::FS_fseek( FILE *fp, int64 pos, int seekType )
 #endif
 	TSteamError steamError;
 	int result;
-	result = steam->SeekFile((SteamHandle_t)fp, (int32)pos, (ESteamSeekMethod)seekType, &steamError);
-	CheckError((SteamHandle_t)fp, steamError);
+	result = steam->SeekFile((SteamHandle_t)(uintp)fp, (int32)pos, (ESteamSeekMethod)seekType, &steamError);
+	CheckError((SteamHandle_t)(uintp)fp, steamError);
 #ifdef POSIX
 	}
 #endif
@@ -823,10 +824,10 @@ long CFileSystem_Steam::FS_ftell( FILE *fp )
 	long steam_offset;
 	TSteamError steamError;
 
-	steam_offset = steam->TellFile((SteamHandle_t)fp, &steamError);
+	steam_offset = steam->TellFile((SteamHandle_t)(uintp)fp, &steamError);
 	if ( steamError.eSteamError != eSteamErrorNone )
 	{
-		CheckError((SteamHandle_t)fp, steamError);
+		CheckError((SteamHandle_t)(uintp)fp, steamError);
 		return -1L;
 	}
 
@@ -856,7 +857,7 @@ int CFileSystem_Steam::FS_feof( FILE *fp )
 	// Figure out where in the file we currently are...
 	orig_pos = FS_ftell(fp);
 	
-	if ( (SteamHandle_t)fp == g_pLastErrorFile && g_tLastError.eSteamError == eSteamErrorEOF )
+	if ( (SteamHandle_t)(uintp)fp == g_pLastErrorFile && g_tLastError.eSteamError == eSteamErrorEOF )
 		return 1;
 
 	if ( g_tLastError.eSteamError != eSteamErrorNone )
@@ -893,8 +894,8 @@ size_t CFileSystem_Steam::FS_fread( void *dest, size_t destSize, size_t size, FI
 	{
 #endif
 	TSteamError steamError;
-	int blocksRead = steam->ReadFile(dest, 1, size, (SteamHandle_t)fp, &steamError);
-	CheckError((SteamHandle_t)fp, steamError);
+	int blocksRead = steam->ReadFile(dest, 1, size, (SteamHandle_t)(uintp)fp, &steamError);
+	CheckError((SteamHandle_t)(uintp)fp, steamError);
 	return blocksRead; // steam reads in atomic blocks of "size" bytes
 #ifdef POSIX
 	}
@@ -938,8 +939,8 @@ size_t CFileSystem_Steam::FS_fwrite( const void *src, size_t size, FILE *fp )
 	{
 #endif
 	TSteamError steamError;
-	int result = steam->WriteFile(src, 1, size, (SteamHandle_t)fp, &steamError);
-	CheckError((SteamHandle_t)fp, steamError);
+	int result = steam->WriteFile(src, 1, size, (SteamHandle_t)(uintp)fp, &steamError);
+	CheckError((SteamHandle_t)(uintp)fp, steamError);
 	return result;
 #ifdef POSIX
 	}
@@ -1031,7 +1032,7 @@ int CFileSystem_Steam::FS_ferror( FILE *fp )
 		else
 		{
 #endif
-		if ((SteamHandle_t)fp != g_pLastErrorFile)
+		if ((SteamHandle_t)(uintp)fp != g_pLastErrorFile)
 		{
 			// it's asking for an error for a previous file, return no error
 			return 0;
@@ -1061,8 +1062,8 @@ int CFileSystem_Steam::FS_fflush( FILE *fp )
 	{
 #endif
 	TSteamError steamError;
-	int result = steam->FlushFile((SteamHandle_t)fp, &steamError);
-	CheckError((SteamHandle_t)fp, steamError);
+	int result = steam->FlushFile((SteamHandle_t)(uintp)fp, &steamError);
+	CheckError((SteamHandle_t)(uintp)fp, steamError);
 	return result;
 #ifdef POSIX
 	}
@@ -1199,7 +1200,7 @@ HANDLE CFileSystem_Steam::FS_FindFirstFile(const char *findname, WIN32_FIND_DATA
 	}
 	else
 	{
-		hResult = (HANDLE)steamResult;
+		hResult = (HANDLE)(uintp)steamResult;
 		strcpy(dat->cFileName, steamFindInfo.cszName);
 		
 // NEED TO DEAL WITH THIS STUFF!!!  FORTUNATELY HALF-LIFE DOESN'T USE ANY OF IT
@@ -1238,7 +1239,7 @@ bool CFileSystem_Steam::FS_FindNextFile(HANDLE handle, WIN32_FIND_DATA *dat)
 	bool result;
 	TSteamError steamError;
 
-	result = (steam->FindNext((SteamHandle_t)handle, &steamFindInfo, &steamError) == 0);
+	result = (steam->FindNext((SteamHandle_t)(uintp)handle, &steamFindInfo, &steamError) == 0);
 	CheckError(NULL, steamError);
 
 	if ( result )
@@ -1258,7 +1259,7 @@ bool CFileSystem_Steam::FS_FindNextFile(HANDLE handle, WIN32_FIND_DATA *dat)
 bool CFileSystem_Steam::FS_FindClose(HANDLE handle)
 {
 	TSteamError steamError;
-	int result = (steam->FindClose((SteamHandle_t)handle, &steamError) == 0); 
+	int result = (steam->FindClose((SteamHandle_t)(uintp)handle, &steamError) == 0); 
 	CheckError(NULL, steamError);
 	return result != 0;
 }

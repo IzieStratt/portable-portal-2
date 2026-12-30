@@ -350,7 +350,7 @@ DWORD WINAPI ThreadFunc( LPVOID lpParam )
 				#endif
 
 			  ) break;
-			_asm pause;
+			YieldProcessor();
 		}
 
 		BlrGetLock(&taskListLock);

@@ -578,7 +578,7 @@ bool CEngineAPI::Connect( CreateInterfaceFn factory )
 
 	g_pHammer = (IHammer*)factory( INTERFACEVERSION_HAMMER, NULL );
 
-#if defined(OSX)
+#ifdef PLATFORM_COCOA
 	g_pLauncherMgr = (ILauncherMgr *)factory( COCOAMGR_INTERFACE_VERSION, NULL );
 #endif
 #ifdef USE_SDL
@@ -754,7 +754,7 @@ InitReturnVal_t CEngineAPI::Init()
 	m_bRunningSimulation = false;
 
 	// Initialize the FPU control word
-#if defined(WIN32) && !defined( DEDICATED ) && !defined( _X360 )
+#if defined(COMPILER_MSVC32) && !defined( DEDICATED )
 	_asm
 	{
 		fninit
@@ -972,12 +972,14 @@ void CEngineAPI::PumpMessagesEditMode( bool &bIdle, long &lIdleCount )
 		OSErr ret = SendEventToEventTarget (theEvent, theTarget);
 		if ( ret != noErr )
 		{
+		#if !defined(USE_SDL)
 			EventRecord clevent;
 			ConvertEventRefToEventRecord( theEvent, &clevent);
 			if ( clevent.what==kHighLevelEvent ) 
 			{
 				AEProcessAppleEvent( &clevent );
 			}
+		#endif
 		}
 	 
 		ReleaseEvent(theEvent);
