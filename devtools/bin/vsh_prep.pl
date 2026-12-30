@@ -584,7 +584,7 @@ $filename =~ s/-----.*$//;
 #
 # Get the shader binary version number from a header file.
 #
-open FILE, "<$g_SourceDir\\public\\materialsystem\\shader_vcs_version.h" || die;
+open FILE, "<$g_SourceDir/public/materialsystem/shader_vcs_version.h" || die;
 while( $line = <FILE> )
 {
 	if( $line =~ m/^\#define\s+SHADER_VCS_VERSION_NUMBER\s+(\d+)\s*$/ )
